@@ -1,4 +1,4 @@
-import { CATALOG } from './catalog'
+import { CATALOG, slugify } from './catalog'
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
@@ -15,9 +15,14 @@ export type Problem = {
   // Written in our own words (LeetCode's text is copyrighted). `code` and **bold** render; "- " lines are bullets.
   description: { statement: string; examples: (Test & { explanation?: string })[]; constraints: string[] }
   starter: string
-  fn: string // Solution method under test, or the class name for design problems
+  fn: string // Solution method under test, or the class name for design/Codec problems
   design?: boolean
-  compare?: 'exact' | 'sorted' | 'nested-sorted'
+  // Judge settings, interpreted by src/harness.py (see docs/PROBLEM_FORMAT.md).
+  compare?: 'exact' | 'sorted' | 'nested-sorted' | 'float'
+  adapt?: { args?: (string | null)[]; ret?: string; inplace?: number }
+  prelude?: string
+  checker?: string
+  generator?: string
   tests: Test[]
   hints: string[]
   brute: string
@@ -31,7 +36,16 @@ export type Pattern = { id: string; name: string; tagline: string; intro: { titl
 
 import patternData from './patterns.json'
 export const patterns = patternData as Pattern[]
-export const patternById = (id: string) => patterns.find(p => p.id === id)!
+// Patterns without a lesson yet (lessons are added one pattern at a time) get a name from the catalog.
+export const patternById = (id: string): Pattern =>
+  patterns.find(p => p.id === id) ?? {
+    id,
+    name: CATALOG.find(e => slugify(e.category) === id)?.category ?? id,
+    tagline: '',
+    intro: [],
+    quiz: [],
+  }
+export const hasLesson = (id: string) => patterns.some(p => p.id === id)
 
 const files = import.meta.glob<Problem>('./problems/*.json', { eager: true, import: 'default' })
 const rank = (id: string) => CATALOG.findIndex(e => e.slug === id)

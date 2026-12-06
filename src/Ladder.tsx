@@ -7,10 +7,10 @@ import { indentUnit } from '@codemirror/language'
 import { EditorState } from '@codemirror/state'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
-import { patternById, type Problem } from './data'
+import { hasLesson, patternById, type Problem } from './data'
 import Description from './Description'
 import Lesson from './Lesson'
-import { runTests, warmUp, type RunResult } from './runner'
+import { allPassed, runTests, warmUp, type RunResult } from './runner'
 import { sfx } from './sound'
 import type { Attempt, Grade } from './srs'
 import { Icon } from './ui'
@@ -65,7 +65,7 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
     const r = await runTests(p, code)
     setRun(r)
     setRunning(false)
-    const allPass = !r.error && r.results.length > 0 && r.results.every(t => t.pass)
+    const allPass = allPassed(r)
     if (!allPass) sfx.wrong()
     else if (passed) sfx.right()
     if (!passed && allPass) {
@@ -186,7 +186,11 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
         <h1>{p.title}</h1>
         <div className="meta">
           <span className={`pill ${p.difficulty}`}>{p.difficulty}</span>
-          <button className="pill" onClick={() => setStep('lesson')}>{pattern.name}</button>
+          {hasLesson(p.pattern) ? (
+            <button className="pill" onClick={() => setStep('lesson')}>{pattern.name}</button>
+          ) : (
+            <span className="pill">{pattern.name}</span>
+          )}
           <a className="pill" href={p.leetcodeUrl} target="_blank" rel="noreferrer">
             LeetCode <Icon name="external" size={14} />
           </a>
@@ -283,6 +287,8 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
     return show(p.tests[i].ops && Array.isArray(g) ? g.slice(1) : g)
   }
   const passing = run.results.filter(r => r.pass).length
+  const rnd = run.random
+  const big = run.big
   return (
     <>
       <h3 className="section-title">
@@ -299,6 +305,47 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
           </li>
         ))}
       </ul>
+      {(rnd || big) && (
+        <ul className="list results">
+          {rnd && (
+            <li className={`row ${rnd.passed === rnd.total ? 'pass' : 'fail'}`}>
+              <Icon name={rnd.passed === rnd.total ? 'check' : 'x'} size={16} />
+              <span className="grow">
+                <b>Random tests</b>
+                <small>
+                  {rnd.timeout
+                    ? 'Timed out on random inputs. Infinite loop?'
+                    : rnd.passed === rnd.total
+                      ? `${rnd.total} of ${rnd.total} passed`
+                      : `Failed random case ${rnd.passed + 1} of ${rnd.total}`}
+                </small>
+                {rnd.fail && (
+                  <code>
+                    {rnd.fail.case.ops ? 'ops ' + show(rnd.fail.case.ops) + ' ' : ''}input {show(rnd.fail.case.args)} → expected{' '}
+                    {show(rnd.fail.expected)}
+                    <span className="got"> · got {rnd.fail.error ?? show(rnd.fail.got)}</span>
+                  </code>
+                )}
+              </span>
+            </li>
+          )}
+          {big && (
+            <li className={`row ${big.status === 'pass' ? 'pass' : 'fail'}`}>
+              <Icon name={big.status === 'pass' ? 'check' : 'x'} size={16} />
+              <span className="grow">
+                <b>Large inputs</b>
+                <small>
+                  {big.status === 'pass'
+                    ? `Fast enough (${((big.ms ?? 0) / 1000).toFixed(2)}s)`
+                    : big.status === 'slow'
+                      ? `Too slow on maximum-size inputs. Aim for ${p.complexity.time}.`
+                      : `Wrong answer on a maximum-size input${big.error ? `: ${big.error}` : ''}`}
+                </small>
+              </span>
+            </li>
+          )}
+        </ul>
+      )}
       {run.stdout && <pre className="card stdout">{run.stdout}</pre>}
     </>
   )

@@ -2,9 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
 import Ladder, { type PassSummary } from './Ladder'
 import Lesson from './Lesson'
+import Mock from './Mock'
 import Onboarding, { type Setup } from './Onboarding'
 import { LISTS, NC250_PENDING, inList, slugify } from './catalog'
-import { patternById, patterns, problemById, problems, type Problem } from './data'
+import { hasLesson, patternById, patterns, problemById, problems, type Problem } from './data'
 import { ACHIEVEMENTS, medal, type Medal } from './rewards'
 import { setMuted, sfx } from './sound'
 import {
@@ -25,19 +26,22 @@ import {
 import { PALETTES, exportState, importState, load, save, type Palette, type State, type Theme } from './storage'
 import { Heatmap, HeatLegend, Icon, Logo, WeekStrip, type IconName } from './ui'
 
-type Tab = 'today' | 'learn' | 'progress'
+type Tab = 'today' | 'learn' | 'mock' | 'progress'
 type View = { screen: Tab } | { screen: 'problem'; id: string } | { screen: 'lesson'; pattern: string }
 
 const PRACTICE_XP = 10
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'today', label: 'Today', icon: 'today' },
   { id: 'learn', label: 'Learn', icon: 'learn' },
+  { id: 'mock', label: 'Interview', icon: 'mic' },
   { id: 'progress', label: 'Progress', icon: 'progress' },
 ]
 
 const todayOf = (s: State, day: string) => (s.today.day === day ? s.today : { day, newCount: 0, solved: [] })
 const pathProblems = (s: State) => inList(s.path).flatMap(e => problemById.get(e.slug) ?? [])
 const patternProblems = (id: string) => problems.filter(p => p.pattern === id)
+// Every pattern that has at least one problem, lesson or not.
+const allPatterns = [...new Set(problems.map(p => p.pattern))].map(patternById)
 const listName = (id: string) => LISTS.find(l => l.id === id)!.name
 
 // Checklist answers become check-in review cards for every built problem that has no card yet
@@ -90,7 +94,7 @@ export default function App() {
       lessons: s.seenPatterns.length,
       best: bestStreak(s.activity, s.repaired),
       level: lvl,
-      medals: patterns.map(p => medal(patternProblems(p.id), s.cards)),
+      medals: allPatterns.map(p => medal(patternProblems(p.id), s.cards)),
     }
     const fresh = ACHIEVEMENTS.filter(a => !s.badges.includes(a.id) && a.done(stats))
     if (fresh.length) {
@@ -147,7 +151,7 @@ export default function App() {
       <Ladder
         key={p.id}
         problem={p}
-        showLesson={!s.seenPatterns.includes(p.pattern)}
+        showLesson={hasLesson(p.pattern) && !s.seenPatterns.includes(p.pattern)}
         onLessonDone={() =>
           setS(s => logItem(s.seenPatterns.includes(p.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, p.pattern] }))
         }
@@ -177,6 +181,7 @@ export default function App() {
   } else if (view.screen === 'today') content = <Today s={s} day={day} open={open} />
   else if (view.screen === 'learn')
     content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
+  else if (view.screen === 'mock') content = <Mock />
   else content = <Progress s={s} setS={setS} day={day} />
 
   return (
@@ -477,7 +482,7 @@ function Progress({ s, setS, day }: { s: State; setS: (f: State | ((s: State) =>
     .filter(([d]) => d > since)
     .reduce((n, [, c]) => n + c, 0)
   const mastered = Object.values(s.cards).filter(c => c.mastered).length
-  const builtPatterns = patterns.filter(p => patternProblems(p.id).length > 0)
+  const builtPatterns = allPatterns
   return (
     <div className="page">
       <header className="page-head">

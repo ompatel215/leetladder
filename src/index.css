@@ -450,3 +450,6 @@ details.group:not([open]) > summary { opacity: 0.6; }
 @media (max-width: 760px) {
   .tabs .brand { display: none; }
 }
+.page-head h1 .pill { vertical-align: middle; margin-left: 8px; }
+.cta:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; transform: none; }
+.cta .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; }

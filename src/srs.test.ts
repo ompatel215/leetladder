@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { CATALOG, inList } from './catalog'
+import { CATALOG, inList, slugify } from './catalog'
 import { problems, type Problem } from './data'
 import { medal } from './rewards'
 import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, seedCard, streakCount, type Card, type Grade } from './srs'
@@ -116,7 +116,10 @@ test('catalog: list sizes, unique slugs, every built problem is catalogued', () 
   expect(inList('nc150')).toHaveLength(150)
   expect(new Set(CATALOG.map(e => e.slug)).size).toBe(CATALOG.length)
   for (const p of problems) expect(CATALOG.some(e => e.slug === p.id), p.id).toBe(true)
-  expect(problems).toHaveLength(12)
+  for (const p of problems) {
+    const entry = CATALOG.find(e => e.slug === p.id)!
+    expect(p.pattern, p.id).toBe(slugify(entry.category))
+  }
   for (const e of inList('starter')) expect(problems.some(p => p.id === e.slug), e.slug).toBe(true)
 })
 
