@@ -157,17 +157,18 @@ def _load(code, p):
     exec(code, ns)
     if p.get('checker'):
         exec(p['checker'], ns)  # defines __check__(args, got, expected)
-    target = ns[p['fn']] if p.get('design') else getattr(ns['Solution'](), p['fn'])
+    # Design problems (and Codec-style problems with no Solution class) target the class itself.
+    target = ns[p['fn']] if p.get('design') or 'Solution' not in ns else getattr(ns['Solution'](), p['fn'])
     return ns, target
 
 
 def _call(ns, target, p, case):
     args = copy.deepcopy(case['args'])
+    if '__invoke__' in ns:  # escape hatch for unusual signatures (e.g. LCA's node arguments, Codec round trips)
+        return ns['__invoke__'](target, args)
     if p.get('design'):
         obj = target(*args[0])
         return [None] + [getattr(obj, op)(*a) for op, a in zip(case['ops'][1:], args[1:])]
-    if '__invoke__' in ns:  # escape hatch for unusual signatures (e.g. LCA's node arguments)
-        return ns['__invoke__'](target, args)
     ad = p.get('adapt') or {}
     A = _adapters(ns)
     kinds = (ad.get('args') or []) + [None] * len(args)

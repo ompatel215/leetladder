@@ -63,7 +63,7 @@ def verify(path):
     for k in p['lineNotes']:
         if not (k.isdigit() and 1 <= int(k) <= len(lines) and lines[int(k) - 1].strip()):
             errors.append(f'lineNotes key {k} does not point at a non-blank solution line')
-    marker = f"class {p['fn']}" if design else f"def {p['fn']}("
+    marker = f"class {p['fn']}" if design or 'class Solution' not in p['starter'] else f"def {p['fn']}("
     if marker not in p['starter']:
         errors.append(f'starter must contain "{marker}"')
     try:

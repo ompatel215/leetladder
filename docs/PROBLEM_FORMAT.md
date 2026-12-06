@@ -24,7 +24,7 @@ Reference files: `two-sum.json` (checker + generator), `reverse-linked-list.json
 | `videoUrl` | `https://www.youtube.com/results?search_query=neetcode+<title words joined by +>` |
 | `description` | `{ statement, examples, constraints }` (see below) |
 | `starter` | what the editor starts with: LeetCode's exact class/method signature, body `pass` |
-| `fn` | method name (or the class name for design problems) |
+| `fn` | method name; for design problems, or Codec-style problems with no `Solution` class, the class name (the judge then passes the class to `__invoke__`) |
 | `tests` | 6+ hand-picked cases (4+ for design problems), see "Tests" |
 | `hints` | 4 graduated hints: nudge → key insight → pattern name → near-pseudocode |
 | `brute` | a simpler, correct solution (usually worse complexity). It's cross-checked against `solution` on 300 random inputs, so it must be correct |
