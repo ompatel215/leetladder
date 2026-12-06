@@ -3,7 +3,7 @@
 #
 # A problem's tests are hand-written cases plus, when it has a generator, RANDOM_CASES small random
 # inputs and BIG_CASES maximum-size inputs whose expected outputs come from the reference solution.
-import copy, json, random, sys, time, traceback
+import copy, inspect, json, random, sys, time, traceback
 
 RANDOM_CASES = 40
 BIG_CASES = 2
@@ -18,16 +18,20 @@ import heapq, math, bisect, itertools, functools, string, re
 from functools import cache, lru_cache
 from math import inf
 
+__nodes__ = []  # every node stays alive until the judge unlinks it (see _unlink)
+
 class ListNode:
     def __init__(self, val=0, next=None):
         self.val = val
         self.next = next
+        __nodes__.append(self)
 
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
         self.left = left
         self.right = right
+        __nodes__.append(self)
 '''
 
 # Helpers available to every problem's generator: gen(rng, big) -> args list (or {'ops','args'}).
@@ -71,7 +75,14 @@ def rand_bst(rng, n, lo=-1000, hi=1000):
     """Random BST of n distinct values (random insertion order), as a level-order list."""
     if n == 0:
         return []
-    vals = rng.sample(range(lo, hi + 1), n)
+    if hi - lo < 2**30:
+        vals = rng.sample(range(lo, hi + 1), n)
+    else:  # Pyodide is 32-bit: len() of a range this wide overflows
+        seen = set()
+        while len(seen) < n:
+            seen.add(rng.randint(lo, hi))
+        vals = list(seen)
+        rng.shuffle(vals)
     left, right = [-1] * n, [-1] * n
     for i in range(1, n):
         cur = 0
@@ -162,7 +173,23 @@ def _load(code, p):
     return ns, target
 
 
+# Freeing a long node chain recurses once per node, which overflows Pyodide's small stack and kills
+# the interpreter. So nodes are never freed mid-run; afterwards their links are cleared first.
+def _unlink(ns):
+    nodes = ns.get('__nodes__', [])
+    for n in nodes:
+        n.__dict__.clear()
+    nodes.clear()
+
+
 def _call(ns, target, p, case):
+    try:
+        return _call_raw(ns, target, p, case)
+    finally:
+        _unlink(ns)
+
+
+def _call_raw(ns, target, p, case):
     args = copy.deepcopy(case['args'])
     if '__invoke__' in ns:  # escape hatch for unusual signatures (e.g. LCA's node arguments, Codec round trips)
         return ns['__invoke__'](target, args)
@@ -173,6 +200,10 @@ def _call(ns, target, p, case):
     A = _adapters(ns)
     kinds = (ad.get('args') or []) + [None] * len(args)
     real = [A[k][0](a) if k else a for k, a in zip(kinds, args)]
+    # JSON from the browser loses "2.0" -> 2; restore floats where the signature asks for one (Pow(x, n))
+    params = list(inspect.signature(target).parameters.values())
+    real = [float(a) if type(a) is int and i < len(params) and params[i].annotation in (float, 'float') else a
+            for i, a in enumerate(real)]
     res = target(*real)
     if 'inplace' in ad:  # function mutates an argument and returns None; judge the argument
         i = ad['inplace']

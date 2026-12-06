@@ -24,6 +24,11 @@ onmessage = async e => {
   let stdout = ''
   // Only the hand-written tests show print() output; random/big runs would flood it.
   p.setStdout({ batched: (s: string) => stage === 'tests' && (stdout += s + '\n') })
-  const out = JSON.parse(p.globals.get('judge')(code, JSON.stringify(problem), stage))
-  postMessage({ type: 'result', ...out, stdout })
+  try {
+    const out = JSON.parse(p.globals.get('judge')(code, JSON.stringify(problem), stage))
+    postMessage({ type: 'result', ...out, stdout })
+  } catch (err) {
+    // A crash outside the user's code (e.g. a broken generator); reply so the run doesn't hang.
+    postMessage({ type: 'result', judgeError: String(err) })
+  }
 }

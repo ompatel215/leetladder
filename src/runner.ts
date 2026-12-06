@@ -47,6 +47,11 @@ async function stage(msg: object, timeout: number): Promise<any | null> {
   })
 }
 
+const skip = (out: RunResult, r: any) => {
+  console.error('Judge problem, skipping extra checks:', r?.judgeError ?? 'timeout')
+  return out
+}
+
 export async function runTests(p: Problem, code: string): Promise<RunResult> {
   warmUp()
   const loadError = await ready
@@ -54,15 +59,17 @@ export async function runTests(p: Problem, code: string): Promise<RunResult> {
 
   const t = await stage({ stage: 'tests', code, problem: p }, TESTS_TIMEOUT)
   if (!t) return { results: [], stdout: '', error: `Timed out after ${TESTS_TIMEOUT / 1000}s. Infinite loop?` }
+  if (t.judgeError) return { results: [], stdout: '', error: t.judgeError }
   const out: RunResult = t
   if (out.error || !out.results.every(r => r.pass) || !p.generator) return out
 
   const r = await stage({ stage: 'random', code, problem: p }, RANDOM_TIMEOUT)
+  if (r?.judgeError) return skip(out, r) // our bug, not the user's: skip the remaining checks
   out.random = r ?? { passed: 0, total: 40, timeout: true }
   if (!r || r.passed < r.total) return out
 
   const b = await stage({ stage: 'bench', code, problem: p }, BENCH_TIMEOUT)
-  if (!b) return out // reference couldn't finish (our problem, not the user's): skip the speed check
+  if (!b || b.judgeError) return skip(out, b) // reference couldn't finish (our problem, not the user's): skip the speed check
   const big = await stage({ stage: 'big', code, problem: p }, SLOW_FACTOR * b.ms + SLOW_GRACE_MS + SLACK_MS)
   out.big = big ?? { status: 'slow', refMs: b.ms }
   return out
