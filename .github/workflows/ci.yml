@@ -21,6 +21,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Bundle budget (first load)
+        run: |
+          # The entry chunk is what every visitor downloads before seeing anything. Problems and the
+          # editor load on demand (src/data.ts, App.tsx), so keep this small.
+          size=$(gzip -c dist/assets/index-*.js | wc -c)
+          budget=120000
+          echo "Entry chunk: $size bytes gzipped (budget $budget)"
+          [ "$size" -le "$budget" ] || { echo "::error::Entry chunk is over the budget. Lazy-load the new code or raise the budget on purpose."; exit 1; }
 
   content:
     name: Verify problem content

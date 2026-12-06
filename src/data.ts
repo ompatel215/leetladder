@@ -47,7 +47,25 @@ export const patternById = (id: string): Pattern =>
   }
 export const hasLesson = (id: string) => patterns.some(p => p.id === id)
 
-const files = import.meta.glob<Problem>('./problems/*.json', { eager: true, import: 'default' })
+// Only the fields lists and scheduling need are bundled up front (Vite tree-shakes the rest of each
+// JSON file); the full problem loads when it's opened. `?raw` keeps that a separate chunk per problem.
+const field = {
+  title: import.meta.glob<string>('./problems/*.json', { eager: true, import: 'title' }),
+  difficulty: import.meta.glob<Difficulty>('./problems/*.json', { eager: true, import: 'difficulty' }),
+  pattern: import.meta.glob<string>('./problems/*.json', { eager: true, import: 'pattern' }),
+}
+const full = import.meta.glob<string>('./problems/*.json', { query: '?raw', import: 'default' })
+
+export type ProblemMeta = Pick<Problem, 'id' | 'title' | 'difficulty' | 'pattern'>
 const rank = (id: string) => CATALOG.findIndex(e => e.slug === id)
-export const problems = Object.values(files).sort((a, b) => rank(a.id) - rank(b.id))
+export const problems: ProblemMeta[] = Object.keys(field.title)
+  .map(path => ({
+    id: path.slice('./problems/'.length, -'.json'.length),
+    title: field.title[path],
+    difficulty: field.difficulty[path],
+    pattern: field.pattern[path],
+  }))
+  .sort((a, b) => rank(a.id) - rank(b.id))
 export const problemById = new Map(problems.map(p => [p.id, p]))
+
+export const loadProblem = async (id: string): Promise<Problem> => JSON.parse(await full[`./problems/${id}.json`]())

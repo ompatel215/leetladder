@@ -1,10 +1,10 @@
-import type { Problem } from './data'
+import type { ProblemMeta } from './data'
 import type { Card } from './srs'
 
 export type Medal = 'bronze' | 'silver' | 'gold' | null
 
 // Per pattern: bronze = every problem solved once, silver = every one passed a review, gold = all mastered.
-export function medal(ps: Problem[], cards: Record<string, Card>): Medal {
+export function medal(ps: ProblemMeta[], cards: Record<string, Card>): Medal {
   const cs = ps.map(p => cards[p.id])
   if (cs.length === 0 || cs.some(c => !c || c.prior)) return null // unverified checklist work doesn't count
   if (cs.every(c => c.mastered)) return 'gold'
