@@ -1,0 +1,100 @@
+[
+  {
+    "id": "arrays-hashing",
+    "name": "Arrays & Hashing",
+    "primer": [
+      "A hash map (Python dict) or hash set gives O(1) average lookup, insert and delete.",
+      "The core trade: spend O(n) extra memory to turn an O(n²) 'compare every pair' search into a single O(n) pass.",
+      "Signals: 'have I seen this before?', 'count occurrences', 'find the complement', 'group things that are equivalent'.",
+      "Pattern: walk the array once; for each item, ask the map a question, then record the item."
+    ],
+    "quiz": [
+      {
+        "q": "What is the average time to check `x in my_set`?",
+        "choices": ["O(1)", "O(log n)", "O(n)"],
+        "answer": 0,
+        "why": "Hashing jumps straight to the bucket. A list would be O(n)."
+      },
+      {
+        "q": "You need to know if any value appears twice. Best tool?",
+        "choices": ["Sort, then binary search each value", "A set of values seen so far", "Two nested loops"],
+        "answer": 1,
+        "why": "One pass: if the value is already in the set, it's a duplicate. O(n) time."
+      },
+      {
+        "q": "What do you give up by using a hash map?",
+        "choices": ["Correctness", "Extra O(n) memory", "The ability to iterate"],
+        "answer": 1,
+        "why": "Hashing trades space for time."
+      }
+    ]
+  },
+  {
+    "id": "two-pointers",
+    "name": "Two Pointers",
+    "primer": [
+      "Keep two indices, usually one at each end (left, right), and move them toward each other.",
+      "Works when the input is sorted or symmetric, so each comparison tells you which pointer to move.",
+      "Every step discards at least one element, so the whole scan is O(n) with O(1) extra space.",
+      "Signals: sorted array, palindrome, 'pair that sums to', 'maximize area/width'."
+    ],
+    "quiz": [
+      {
+        "q": "In a sorted array, the pair sum is too small. Which pointer moves?",
+        "choices": ["Left pointer right", "Right pointer left", "Both"],
+        "answer": 0,
+        "why": "Moving left rightward picks a bigger value and raises the sum."
+      },
+      {
+        "q": "Extra space for a classic two-pointer scan?",
+        "choices": ["O(1)", "O(n)", "O(n log n)"],
+        "answer": 0,
+        "why": "Just two integers."
+      },
+      {
+        "q": "Why does two pointers usually need sorted input?",
+        "choices": [
+          "Python requires it",
+          "Order tells you which direction improves the answer",
+          "It makes the code shorter"
+        ],
+        "answer": 1,
+        "why": "Without order, a comparison can't tell you which element to discard."
+      }
+    ]
+  },
+  {
+    "id": "stack",
+    "name": "Stack",
+    "primer": [
+      "A stack is Last In, First Out (LIFO): you push to the top and pop from the top. In Python, a list's append() and pop() are both O(1).",
+      "Use it when the most recent unfinished thing is the one to resolve next.",
+      "Signals: matching brackets, undo, nested structure, 'next greater element', evaluating expressions.",
+      "Pattern: push things that are waiting; when the current item resolves the top, pop it."
+    ],
+    "quiz": [
+      {
+        "q": "Push 1, push 2, push 3, then pop. What comes out?",
+        "choices": ["1", "3", "2"],
+        "answer": 1,
+        "why": "Last in, first out."
+      },
+      {
+        "q": "For '([)]', why does a counter of open brackets fail but a stack works?",
+        "choices": [
+          "Counters are slow",
+          "The stack remembers which bracket must close next",
+          "Stacks use less memory"
+        ],
+        "answer": 1,
+        "why": "Order matters: ')' must close the most recent open, which is '['. Mismatch."
+      },
+      {
+        "q": "Cost of `stack.pop()` on a Python list?",
+        "choices": ["O(1)", "O(n)", "O(log n)"],
+        "answer": 0,
+        "why": "Popping from the end needs no shifting."
+      }
+    ]
+  }
+]

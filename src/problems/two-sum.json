@@ -1,0 +1,37 @@
+{
+  "id": "two-sum",
+  "order": 1,
+  "title": "Two Sum",
+  "difficulty": "Easy",
+  "pattern": "arrays-hashing",
+  "lists": ["blind75", "nc150", "nc250"],
+  "leetcodeUrl": "https://leetcode.com/problems/two-sum/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+two+sum",
+  "summary": "Given a list of integers and a target, return the indices of the two different elements that add up to the target. Exactly one valid pair exists. Any order of the two indices is fine.",
+  "starter": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n",
+  "fn": "twoSum",
+  "compare": "sorted",
+  "tests": [
+    { "args": [[2, 7, 11, 15], 9], "expected": [0, 1] },
+    { "args": [[3, 2, 4], 6], "expected": [1, 2] },
+    { "args": [[3, 3], 6], "expected": [0, 1] },
+    { "args": [[-1, -2, -3, -4, -5], -8], "expected": [2, 4] },
+    { "args": [[0, 4, 3, 0], 0], "expected": [0, 3] }
+  ],
+  "hints": [
+    "Brute force checks every pair, which is O(n²). What question could you ask while walking the list just once?",
+    "For each number n, the partner you need is target - n.",
+    "Pattern: hash map. Remember every value you've seen and its index.",
+    "for i, n in enumerate(nums): if target - n is in the map, return both indices; otherwise store map[n] = i."
+  ],
+  "brute": "class Solution:\n    def twoSum(self, nums, target):\n        for i in range(len(nums)):\n            for j in range(i + 1, len(nums)):\n                if nums[i] + nums[j] == target:\n                    return [i, j]",
+  "solution": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        seen = {}\n        for i, n in enumerate(nums):\n            need = target - n\n            if need in seen:\n                return [seen[need], i]\n            seen[n] = i",
+  "lineNotes": {
+    "3": "Map from value to the index where we saw it.",
+    "5": "The partner that would complete the pair with n.",
+    "6": "O(1) check: have we already passed the partner?",
+    "7": "The partner came earlier, so its index goes first.",
+    "8": "Store n *after* checking, so an element can't pair with itself."
+  },
+  "complexity": { "time": "O(n)", "space": "O(n)" }
+}
