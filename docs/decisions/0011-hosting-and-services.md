@@ -1,0 +1,21 @@
+# ADR-0011: Hosting and services: Vercel, GitHub Actions, Sentry, PostHog
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+
+## Context
+A static app that needs preview links per PR, easy rollback, error visibility and product analytics, at hobby-project cost.
+
+## Decision and reasons
+| Need | Choice | Why | Alternatives |
+|---|---|---|---|
+| Hosting | **Vercel** | Preview URL for every PR, one-click rollback, security headers in `vercel.json`, free tier | Cloudflare Pages (similar), GitHub Pages (no previews or headers) |
+| CI | **GitHub Actions** | Lives next to the code and PRs; branch protection uses its checks | CircleCI/Jenkins: another system to run |
+| Errors | **Sentry** | Stack traces per environment (production/preview/dev) | Log-only: no grouping or alerts |
+| Analytics | **PostHog** | Custom events and funnels (does onboarding finish? which patterns stall?); free tier | Vercel Analytics: page views only on the free plan; Google Analytics: heavier, privacy concerns |
+
+Production deploys stay off (previews only) until launch. Sentry and PostHog are wired but stay off until their keys are set, and load lazily so they don't grow the first download. Events are anonymous: `onboarding_completed`, `problem_solved`; no autocapture.
+
+## Consequences
+- Near-zero cost until real traffic.
+- Revisit if: bandwidth for self-hosted Pyodide (~12 MB per new device) outgrows the free tier.
