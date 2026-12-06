@@ -1,0 +1,92 @@
+{
+  "id": "container-with-most-water",
+  "title": "Container With Most Water",
+  "difficulty": "Medium",
+  "pattern": "two-pointers",
+  "leetcodeUrl": "https://leetcode.com/problems/container-with-most-water/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+container+with+most+water",
+  "summary": "Each value is the height of a vertical line. Pick two lines that, together with the x-axis, hold the most water. Return that amount: width times the shorter height.",
+  "starter": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        pass\n",
+  "fn": "maxArea",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          8,
+          6,
+          2,
+          5,
+          4,
+          8,
+          3,
+          7
+        ]
+      ],
+      "expected": 49
+    },
+    {
+      "args": [
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          4,
+          3,
+          2,
+          1,
+          4
+        ]
+      ],
+      "expected": 16
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          10,
+          5,
+          7,
+          8,
+          9
+        ]
+      ],
+      "expected": 36
+    }
+  ],
+  "hints": [
+    "Trying every pair is O(n\u00b2). Start with the widest container: the first and last lines.",
+    "The water level is capped by the shorter line.",
+    "Pattern: two pointers. Moving the taller line inward can never help, because the width shrinks and the height is still capped by the short one.",
+    "So always move the shorter side inward, and track the best area as you go."
+  ],
+  "brute": "class Solution:\n    def maxArea(self, height):\n        best = 0\n        for i in range(len(height)):\n            for j in range(i + 1, len(height)):\n                best = max(best, (j - i) * min(height[i], height[j]))\n        return best",
+  "solution": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        l, r = 0, len(height) - 1\n        best = 0\n        while l < r:\n            best = max(best, (r - l) * min(height[l], height[r]))\n            if height[l] < height[r]:\n                l += 1\n            else:\n                r -= 1\n        return best",
+  "lineNotes": {
+    "3": "Start as wide as possible.",
+    "6": "Width times the shorter wall.",
+    "7": "The short side is the bottleneck...",
+    "8": "...so it's the only move that could find more water."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  }
+}

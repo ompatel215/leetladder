@@ -1,0 +1,123 @@
+{
+  "id": "3sum",
+  "title": "3Sum",
+  "difficulty": "Medium",
+  "pattern": "two-pointers",
+  "leetcodeUrl": "https://leetcode.com/problems/3sum/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+3sum",
+  "summary": "Return every unique triplet of values from the list that sums to zero. Each triplet uses three different positions, and no triplet may repeat.",
+  "starter": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+  "fn": "threeSum",
+  "compare": "nested-sorted",
+  "tests": [
+    {
+      "args": [
+        [
+          -1,
+          0,
+          1,
+          2,
+          -1,
+          -4
+        ]
+      ],
+      "expected": [
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          -2,
+          0,
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        [
+          -2,
+          0,
+          2
+        ],
+        [
+          -2,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Fix one number a. What's left is a Two Sum problem: find two more that sum to -a.",
+    "Sorting first lets you solve that inner Two Sum with two pointers, and makes duplicates sit next to each other.",
+    "Skip an `a` that equals the previous one, or you'll produce the same triplet twice.",
+    "After finding a triplet, move l forward past any repeats of the same value."
+  ],
+  "brute": "class Solution:\n    def threeSum(self, nums):\n        res = set()\n        for i in range(len(nums)):\n            for j in range(i + 1, len(nums)):\n                for k in range(j + 1, len(nums)):\n                    if nums[i] + nums[j] + nums[k] == 0:\n                        res.add(tuple(sorted((nums[i], nums[j], nums[k]))))\n        return [list(t) for t in res]",
+  "solution": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        nums.sort()\n        res = []\n        for i, a in enumerate(nums):\n            if i > 0 and a == nums[i - 1]:\n                continue\n            l, r = i + 1, len(nums) - 1\n            while l < r:\n                s = a + nums[l] + nums[r]\n                if s > 0:\n                    r -= 1\n                elif s < 0:\n                    l += 1\n                else:\n                    res.append([a, nums[l], nums[r]])\n                    l += 1\n                    while l < r and nums[l] == nums[l - 1]:\n                        l += 1\n        return res",
+  "lineNotes": {
+    "3": "Sorted order enables two pointers and groups duplicates together.",
+    "6": "Same first number as last time means the same triplets. Skip.",
+    "8": "Two Sum II on the rest of the list.",
+    "16": "Record it, then keep looking for more pairs.",
+    "18": "Skip repeats so the pair isn't recorded twice."
+  },
+  "complexity": {
+    "time": "O(n\u00b2)",
+    "space": "O(1)"
+  }
+}

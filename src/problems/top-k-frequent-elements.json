@@ -1,0 +1,107 @@
+{
+  "id": "top-k-frequent-elements",
+  "title": "Top K Frequent Elements",
+  "difficulty": "Medium",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/top-k-frequent-elements/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+top+k+frequent+elements",
+  "summary": "Given a list of integers and k, return the k values that appear most often. The answer is unique, and any order is fine.",
+  "starter": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        pass\n",
+  "fn": "topKFrequent",
+  "compare": "sorted",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          4,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6
+        ],
+        2
+      ],
+      "expected": [
+        4,
+        6
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          -1
+        ],
+        1
+      ],
+      "expected": [
+        -1
+      ]
+    },
+    {
+      "args": [
+        [
+          3,
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      "expected": [
+        0
+      ]
+    }
+  ],
+  "hints": [
+    "First you need how often each number appears. Which tool counts things?",
+    "Sorting by frequency costs O(n log n). A frequency can never be more than len(nums)...",
+    "Pattern: count with a hash map, then 'bucket sort': buckets[f] holds the numbers that appear f times.",
+    "Walk the buckets from the highest frequency down, collecting numbers until you have k."
+  ],
+  "brute": "class Solution:\n    def topKFrequent(self, nums, k):\n        count = Counter(nums)\n        return [n for n, _ in sorted(count.items(), key=lambda x: -x[1])[:k]]",
+  "solution": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        count = Counter(nums)\n        buckets = [[] for _ in range(len(nums) + 1)]\n        for n, c in count.items():\n            buckets[c].append(n)\n        res = []\n        for c in range(len(buckets) - 1, 0, -1):\n            for n in buckets[c]:\n                res.append(n)\n                if len(res) == k:\n                    return res",
+  "lineNotes": {
+    "3": "Value to how many times it appears.",
+    "4": "Index = frequency. The most any value can appear is len(nums).",
+    "6": "Drop each value into the bucket for its frequency.",
+    "8": "Highest frequency first.",
+    "10": "Collect until we have k."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  }
+}

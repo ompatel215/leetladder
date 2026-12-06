@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
-import type { Problem } from './data'
-import { addDays, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, streakCount, type Card, type Grade } from './srs'
+import { CATALOG, inList } from './catalog'
+import { problems, type Problem } from './data'
+import { medal } from './rewards'
+import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, streakCount, type Card, type Grade } from './srs'
 
 const D = '2026-01-01'
 const run = (grades: Grade[]) => {
@@ -59,11 +61,11 @@ test('failing pulls the earliest-due same-pattern sibling to tomorrow', () => {
   expect(out.d.due).toBe('2026-03-01')
 })
 
-test('daily queue: due reviews oldest first, plus one new problem unless one was done today', () => {
+test('daily queue: due reviews oldest first, plus the remaining new problems', () => {
   const cards = { a: card('2025-12-30'), b: card('2025-12-31'), c: card('2026-05-01') }
-  expect(dailyQueue(probs, cards, D, false).map(p => p.id)).toEqual(['a', 'b', 'd'])
-  expect(dailyQueue(probs, cards, D, true).map(p => p.id)).toEqual(['a', 'b'])
-  expect(dailyQueue(probs, cards, D, false, 1).map(p => p.id)).toEqual(['a', 'd'])
+  expect(dailyQueue(probs, cards, D, 1).map(p => p.id)).toEqual(['a', 'b', 'd'])
+  expect(dailyQueue(probs, cards, D, 0).map(p => p.id)).toEqual(['a', 'b'])
+  expect(dailyQueue(probs, cards, D, 1, 1).map(p => p.id)).toEqual(['a', 'd'])
 })
 
 test('streak: consecutive active days, today optional until done', () => {
@@ -85,4 +87,34 @@ test('reignite: 1-2 missed days, once per 7 days, refilled days count', () => {
   expect(reigniteOffer({ [addDays(D, -4)]: 1 }, [], [], D)).toBeNull() // 3 missed: too late
   expect(reigniteOffer({ [addDays(D, -1)]: 1 }, [], [], D)).toBeNull() // nothing missed
   expect(reigniteOffer({}, [], [], D)).toBeNull()
+})
+
+test('daily queue: new problems follow the chosen list order, up to the remaining count', () => {
+  const cards = { a: card('2026-05-01') }
+  expect(dailyQueue(probs, cards, D, 2).map(p => p.id)).toEqual(['b', 'c'])
+  expect(dailyQueue(probs, cards, D, 2, 4, [probs[3], probs[1]]).map(p => p.id)).toEqual(['d', 'b'])
+  expect(dailyQueue(probs, cards, D, -1)).toEqual([])
+})
+
+test('best streak finds the longest run, counting reignited days', () => {
+  const a = { [addDays(D, -10)]: 1, [addDays(D, -9)]: 1, [addDays(D, -5)]: 1, [addDays(D, -3)]: 1, [addDays(D, -2)]: 2 }
+  expect(bestStreak(a, [])).toBe(2)
+  expect(bestStreak(a, [addDays(D, -4)])).toBe(4)
+  expect(bestStreak({}, [])).toBe(0)
+})
+
+test('medals: bronze when all solved, silver when all reviewed, gold when all mastered', () => {
+  const ps = [P('a', 'x'), P('b', 'x')]
+  expect(medal(ps, { a: card(D) })).toBeNull()
+  expect(medal(ps, { a: { ...card(D), reps: 1 }, b: card(D) })).toBe('bronze')
+  expect(medal(ps, { a: card(D), b: card(D) })).toBe('silver')
+  expect(medal(ps, { a: { ...card(D), mastered: true }, b: { ...card(D), mastered: true } })).toBe('gold')
+})
+
+test('catalog: list sizes, unique slugs, every built problem is catalogued', () => {
+  expect(inList('blind75')).toHaveLength(75)
+  expect(inList('nc150')).toHaveLength(150)
+  expect(new Set(CATALOG.map(e => e.slug)).size).toBe(CATALOG.length)
+  for (const p of problems) expect(CATALOG.some(e => e.slug === p.id), p.id).toBe(true)
+  expect(problems).toHaveLength(12)
 })

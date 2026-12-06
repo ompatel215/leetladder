@@ -1,0 +1,88 @@
+{
+  "id": "contains-duplicate",
+  "title": "Contains Duplicate",
+  "difficulty": "Easy",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+contains+duplicate",
+  "summary": "Given a list of integers, return True if any value appears at least twice, and False if every value is distinct.",
+  "starter": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:\n        pass\n",
+  "fn": "containsDuplicate",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          3,
+          3,
+          4,
+          3,
+          2,
+          4,
+          2
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          -1,
+          0,
+          -1
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Comparing every pair works, but it's O(n\u00b2). What if you remembered what you've already passed?",
+    "Pattern: hash set. Checking `x in a_set` is O(1).",
+    "Walk the list once: if the number is already in the set you've found a duplicate, otherwise add it."
+  ],
+  "brute": "class Solution:\n    def containsDuplicate(self, nums):\n        for i in range(len(nums)):\n            for j in range(i + 1, len(nums)):\n                if nums[i] == nums[j]:\n                    return True\n        return False",
+  "solution": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:\n        seen = set()\n        for n in nums:\n            if n in seen:\n                return True\n            seen.add(n)\n        return False",
+  "lineNotes": {
+    "3": "The 'seen' box from the lesson.",
+    "5": "O(1) question: have we passed this value already?",
+    "6": "Yes, so it's a duplicate. Stop early.",
+    "7": "Not seen yet: remember it.",
+    "8": "Made it through with no repeats."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  }
+}

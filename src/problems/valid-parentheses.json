@@ -1,23 +1,56 @@
 {
   "id": "valid-parentheses",
-  "order": 10,
   "title": "Valid Parentheses",
   "difficulty": "Easy",
   "pattern": "stack",
-  "lists": ["blind75", "nc150", "nc250"],
   "leetcodeUrl": "https://leetcode.com/problems/valid-parentheses/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+parentheses",
   "summary": "A string contains only the characters ()[]{}. Return True if every bracket is closed by the same type, in the correct nesting order.",
   "starter": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n",
   "fn": "isValid",
   "tests": [
-    { "args": ["()"], "expected": true },
-    { "args": ["()[]{}"], "expected": true },
-    { "args": ["(]"], "expected": false },
-    { "args": ["([)]"], "expected": false },
-    { "args": ["{[]}"], "expected": true },
-    { "args": ["("], "expected": false },
-    { "args": [")"], "expected": false }
+    {
+      "args": [
+        "()"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "()[]{}"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "(]"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "([)]"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "{[]}"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "("
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        ")"
+      ],
+      "expected": false
+    }
   ],
   "hints": [
     "When you hit a closing bracket, which opening bracket must it match?",
@@ -36,5 +69,8 @@
     "11": "An opener: push it and wait for its closer.",
     "12": "Any leftover openers were never closed."
   },
-  "complexity": { "time": "O(n)", "space": "O(n)" }
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  }
 }

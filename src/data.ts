@@ -1,19 +1,21 @@
+import { CATALOG } from './catalog'
+
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
-export type Test = { args: unknown[]; expected: unknown }
+// Function problems use args/expected; design problems (e.g. Min Stack) replay LeetCode-style op sequences.
+export type Test = { args: unknown[]; expected: unknown; ops?: string[] }
 
 export type Problem = {
-  id: string
-  order: number // curriculum position; new problems are introduced in this order
+  id: string // LeetCode slug, matches the catalog
   title: string
   difficulty: Difficulty
   pattern: string
-  lists: string[]
   leetcodeUrl: string
   videoUrl: string
   summary: string // our own words, never LeetCode's text
   starter: string
-  fn: string // Solution method under test
+  fn: string // Solution method under test, or the class name for design problems
+  design?: boolean
   compare?: 'exact' | 'sorted' | 'nested-sorted'
   tests: Test[]
   hints: string[]
@@ -31,4 +33,6 @@ export const patterns = patternData as Pattern[]
 export const patternById = (id: string) => patterns.find(p => p.id === id)!
 
 const files = import.meta.glob<Problem>('./problems/*.json', { eager: true, import: 'default' })
-export const problems = Object.values(files).sort((a, b) => a.order - b.order)
+const rank = (id: string) => CATALOG.findIndex(e => e.slug === id)
+export const problems = Object.values(files).sort((a, b) => rank(a.id) - rank(b.id))
+export const problemById = new Map(problems.map(p => [p.id, p]))

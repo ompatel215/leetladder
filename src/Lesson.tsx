@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Pattern } from './data'
+import { sfx } from './sound'
 import { Icon } from './ui'
 
 // A sandbox is a scripted walk through one example where the learner makes every move.
@@ -139,7 +140,11 @@ function MovePlayer({ moves, onDone }: { moves: Move[]; onDone: () => void }) {
             key={c}
             className={`choice ${picked === ci ? (right ? 'right' : 'wrong') : ''}`}
             disabled={right}
-            onClick={() => setPicked(ci)}
+            onClick={() => {
+              setPicked(ci)
+              if (ci === m.answer) sfx.right()
+              else sfx.wrong()
+            }}
           >
             {c}
           </button>
@@ -217,9 +222,13 @@ export default function Lesson({ pattern, onXp, onDone }: { pattern: Pattern; on
               onClick={() => {
                 setPicked(ci)
                 if (ci === q.answer) {
+                  sfx.right()
                   onXp(5 + combo * 2)
                   setCombo(combo + 1)
-                } else setCombo(0)
+                } else {
+                  sfx.wrong()
+                  setCombo(0)
+                }
               }}
             >
               {c}

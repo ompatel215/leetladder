@@ -28,6 +28,7 @@ npm test
 - v0: scaffold
 - v1: the ladder for 3 problems, with an in-browser Python runner
 - v1.5: Apple-style redesign, activity grid, strict streak + weekly reignite, concept lessons with sandboxes
-- v2: 12 problems, spaced repetition, XP/streaks, pattern map, installable PWA
+- v2: 12 problems, Blind 75 / NC 150 / NC 250 lists, continue-where-you-left-off home, medals, achievements, level-ups, sounds, pressable buttons
+- v2.1: installable PWA + GitHub Pages deploy
 - v3: bring-your-own-key AI tutor
 - v4: MCP server (use your Claude/ChatGPT subscription), full Blind 75

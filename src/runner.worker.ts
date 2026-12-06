@@ -6,12 +6,12 @@ importScripts('https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js')
 
 const HARNESS = `
 import json, copy, traceback
-def __run(code, fn, tests_json, compare):
+def __run(code, fn, tests_json, compare, design):
     ns = {}
     exec("from typing import *\\nfrom collections import *\\nimport heapq, math, bisect", ns)
     try:
         exec(code, ns)
-        method = getattr(ns["Solution"](), fn)
+        target = ns[fn] if design else getattr(ns["Solution"](), fn)
     except Exception:
         return json.dumps({"error": traceback.format_exc(limit=0).strip(), "results": []})
     def norm(x):
@@ -21,7 +21,11 @@ def __run(code, fn, tests_json, compare):
     results = []
     for t in json.loads(tests_json):
         try:
-            got = method(*copy.deepcopy(t["args"]))
+            if design:  # replay ops on one instance; the constructor's result is null like LeetCode's
+                obj = target(*t["args"][0])
+                got = [None] + [getattr(obj, op)(*a) for op, a in zip(t["ops"][1:], t["args"][1:])]
+            else:
+                got = target(*copy.deepcopy(t["args"]))
             try: ok = norm(got) == norm(t["expected"])
             except Exception: ok = False
             results.append({"pass": ok, "got": got})
@@ -41,9 +45,9 @@ ready.then(
 
 onmessage = async e => {
   const py = await ready
-  const { code, fn, tests, compare } = e.data
+  const { code, fn, tests, compare, design } = e.data
   let stdout = ''
   py.setStdout({ batched: (s: string) => (stdout += s + '\n') })
-  const out = JSON.parse(py.globals.get('__run')(code, fn, JSON.stringify(tests), compare))
+  const out = JSON.parse(py.globals.get('__run')(code, fn, JSON.stringify(tests), compare, design))
   postMessage({ type: 'result', ...out, stdout })
 }

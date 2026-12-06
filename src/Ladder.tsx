@@ -8,6 +8,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { patternById, type Problem } from './data'
 import Lesson from './Lesson'
 import { runTests, warmUp, type RunResult } from './runner'
+import { sfx } from './sound'
 import type { Attempt, Grade } from './srs'
 import { Icon } from './ui'
 
@@ -54,7 +55,11 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
     const r = await runTests(p, code)
     setRun(r)
     setRunning(false)
-    if (!passed && !r.error && r.results.length > 0 && r.results.every(t => t.pass)) {
+    const allPass = !r.error && r.results.length > 0 && r.results.every(t => t.pass)
+    if (!allPass) sfx.wrong()
+    else if (passed) sfx.right()
+    if (!passed && allPass) {
+      sfx.solve()
       confetti({ particleCount: 160, spread: 90, origin: { y: 0.7 }, colors: CONFETTI_COLORS })
       const secs = Math.round((Date.now() - start) / 1000)
       setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }), secs })
@@ -234,6 +239,24 @@ function Editor({ value, onChange }: { value: string; onChange: (s: string) => v
 function Results({ p, run }: { p: Problem; run: RunResult }) {
   if (run.error) return <pre className="card error">{run.error}</pre>
   const show = (x: unknown) => JSON.stringify(x)
+  // Design problems read as a call sequence: push(-2) · getMin() …
+  const input = (i: number) => {
+    const t = p.tests[i]
+    return t.ops
+      ? t.ops
+          .slice(1)
+          .map((op, k) => `${op}(${(t.args[k + 1] as unknown[]).map(show).join(', ')})`)
+          .join(' · ')
+      : `(${t.args.map(show).join(', ')})`
+  }
+  const expected = (i: number) => {
+    const e = p.tests[i].expected
+    return show(p.tests[i].ops ? (e as unknown[]).slice(1) : e)
+  }
+  const got = (i: number) => {
+    const g = run.results[i].got
+    return show(p.tests[i].ops && Array.isArray(g) ? g.slice(1) : g)
+  }
   const passing = run.results.filter(r => r.pass).length
   return (
     <>
@@ -245,8 +268,8 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
           <li key={i} className={`row ${r.pass ? 'pass' : 'fail'}`}>
             <Icon name={r.pass ? 'check' : 'x'} size={16} />
             <code>
-              ({p.tests[i].args.map(show).join(', ')}) → {show(p.tests[i].expected)}
-              {!r.pass && <span className="got"> · got {r.error ?? show(r.got)}</span>}
+              {input(i)} → {expected(i)}
+              {!r.pass && <span className="got"> · got {r.error ?? got(i)}</span>}
             </code>
           </li>
         ))}
@@ -294,7 +317,10 @@ function FinishSheet({
               className={`choice ${pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}`}
               onClick={() => {
                 setPick(c)
-                if (c === p.complexity.time) onXp(5)
+                if (c === p.complexity.time) {
+                  sfx.right()
+                  onXp(5)
+                } else sfx.wrong()
               }}
             >
               {c}
@@ -319,7 +345,7 @@ const shuffle = <T,>(a: T[]) => {
 }
 
 function Parsons({ solution, onSolved }: { solution: string; onSolved: () => void }) {
-  const lines = useMemo(() => solution.split('\n'), [solution])
+  const lines = useMemo(() => solution.split('\n').filter(l => l.trim()), [solution])
   const [pool, setPool] = useState<Line[]>(() => shuffle(lines.map((t, i) => ({ t, i }))))
   const [placed, setPlaced] = useState<Line[]>([])
   const solved = placed.length === lines.length && placed.every((l, k) => l.t === lines[k])
@@ -329,9 +355,11 @@ function Parsons({ solution, onSolved }: { solution: string; onSolved: () => voi
     setPlaced(next)
     setPool(pool.filter(x => x !== l))
     if (next.length === lines.length && next.every((x, k) => x.t === lines[k])) {
+      sfx.solve()
       confetti({ particleCount: 70, spread: 60, colors: CONFETTI_COLORS })
       onSolved()
-    }
+    } else if (l.t === lines[next.length - 1]) sfx.right()
+    else sfx.wrong()
   }
 
   return (

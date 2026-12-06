@@ -1,3 +1,4 @@
+import type { ListId } from './catalog'
 import type { Activity, Card } from './srs'
 
 export type State = {
@@ -7,11 +8,31 @@ export type State = {
   activity: Activity
   repaired: string[] // missed days refilled by a reignite
   repairs: string[] // days a reignite was used (once per week)
-  newDay: string // last day a new problem was learned (caps new problems at 1/day)
+  today: { day: string; newCount: number; solved: string[] } // today's plan progress
+  resume: string | null // problem opened but not yet solved
+  list: ListId
+  newPerDay: number
+  muted: boolean
+  badges: string[] // achievements already unlocked
+  levelSeen: number // highest level already celebrated
 }
 
 const KEY = 'leetladder'
-const EMPTY: State = { xp: 0, cards: {}, seenPatterns: [], activity: {}, repaired: [], repairs: [], newDay: '' }
+const EMPTY: State = {
+  xp: 0,
+  cards: {},
+  seenPatterns: [],
+  activity: {},
+  repaired: [],
+  repairs: [],
+  today: { day: '', newCount: 0, solved: [] },
+  resume: null,
+  list: 'nc150',
+  newPerDay: 2,
+  muted: false,
+  badges: [],
+  levelSeen: 1,
+}
 
 export function load(): State {
   try {

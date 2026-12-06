@@ -1,0 +1,68 @@
+{
+  "id": "valid-anagram",
+  "title": "Valid Anagram",
+  "difficulty": "Easy",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/valid-anagram/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+anagram",
+  "summary": "Given two strings, return True if one is a rearrangement of the other: same letters, same counts.",
+  "starter": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass\n",
+  "fn": "isAnagram",
+  "tests": [
+    {
+      "args": [
+        "anagram",
+        "nagaram"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "rat",
+        "car"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "a",
+        "ab"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "aacc",
+        "ccac"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "listen",
+        "silent"
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Sorting both strings and comparing works in O(n log n). Can you do it in one pass?",
+    "Anagrams have exactly the same count of every letter.",
+    "Pattern: hash map of counts. Add 1 for each letter in s and subtract 1 for each letter in t.",
+    "If the lengths differ, return False right away. Otherwise, every count must end at 0."
+  ],
+  "brute": "class Solution:\n    def isAnagram(self, s, t):\n        return sorted(s) == sorted(t)",
+  "solution": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n        count = {}\n        for a, b in zip(s, t):\n            count[a] = count.get(a, 0) + 1\n            count[b] = count.get(b, 0) - 1\n        return all(v == 0 for v in count.values())",
+  "lineNotes": {
+    "3": "Different lengths can never be anagrams.",
+    "5": "Letter to running balance.",
+    "6": "Walk both strings together.",
+    "7": "s adds a letter...",
+    "8": "...t takes it back.",
+    "9": "Every letter must balance out to zero."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  }
+}

@@ -1,10 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import confetti from 'canvas-confetti'
 import Ladder, { type PassSummary } from './Ladder'
 import Lesson from './Lesson'
-import { patternById, patterns, problems, type Problem } from './data'
+import { LISTS, NC250_PENDING, inList, slugify } from './catalog'
+import { patternById, patterns, problemById, problems, type Problem } from './data'
+import { ACHIEVEMENTS, medal, type Medal } from './rewards'
+import { setMuted, sfx } from './sound'
 import {
   REIGNITE_ITEMS,
   addDays,
+  bestStreak,
   dailyQueue,
   gradeAttempt,
   level,
@@ -28,16 +33,56 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'progress', label: 'Progress', icon: 'progress' },
 ]
 
+const todayOf = (s: State, day: string) => (s.today.day === day ? s.today : { day, newCount: 0, solved: [] })
+const listProblems = (s: State) => inList(s.list).flatMap(e => problemById.get(e.slug) ?? [])
+const patternProblems = (id: string) => problems.filter(p => p.pattern === id)
+
 export default function App() {
   const [s, setS] = useState<State>(load)
   const [view, setView] = useState<View>({ screen: 'today' })
-  const [toast, setToast] = useState<{ id: number; n: number } | null>(null)
-  useEffect(() => save(s), [s])
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
+  const [levelUp, setLevelUp] = useState<number | null>(null)
   const day = today()
+  useEffect(() => save(s), [s])
+  useEffect(() => setMuted(s.muted), [s.muted])
+
+  // A soft click on every tap; answer buttons play their own right/wrong sounds instead.
+  useEffect(() => {
+    const onTap = (e: PointerEvent) => {
+      const b = (e.target as Element).closest('button, .row.link')
+      if (b && !b.matches('.choice, .line, :disabled')) sfx.tap()
+    }
+    document.addEventListener('pointerdown', onTap)
+    return () => document.removeEventListener('pointerdown', onTap)
+  }, [])
+
+  // Celebrate new levels and newly unlocked achievements once each.
+  useEffect(() => {
+    const lvl = level(s.xp)
+    if (lvl > s.levelSeen) {
+      setLevelUp(lvl)
+      sfx.level()
+      confetti({ particleCount: 200, spread: 110, origin: { y: 0.5 } })
+      setS(s => (s.levelSeen >= lvl ? s : { ...s, levelSeen: lvl }))
+    }
+    const stats = {
+      solved: Object.keys(s.cards).length,
+      clean: Object.values(s.cards).some(c => c.streak > 0),
+      lessons: s.seenPatterns.length,
+      best: bestStreak(s.activity, s.repaired),
+      level: lvl,
+      medals: patterns.map(p => medal(patternProblems(p.id), s.cards)),
+    }
+    const fresh = ACHIEVEMENTS.filter(a => !s.badges.includes(a.id) && a.done(stats))
+    if (fresh.length) {
+      setToast({ id: Date.now(), text: `Achievement: ${fresh[0].name}` })
+      setS(s => ({ ...s, badges: [...new Set([...s.badges, ...fresh.map(a => a.id)])] }))
+    }
+  }, [s.xp, s.cards, s.seenPatterns, s.activity])
 
   const addXp = (n: number) => {
     setS(s => ({ ...s, xp: s.xp + n }))
-    setToast({ id: Date.now(), n })
+    setToast({ id: Date.now(), text: `+${n} XP` })
   }
 
   // Every finished item counts toward today's square; the 3rd item of a reignite day refills the gap.
@@ -54,23 +99,28 @@ export default function App() {
     const prev = s.cards[p.id]
     if (prev && prev.due > day) {
       // Not due: a practice rep earns a little XP but doesn't touch the schedule.
-      setS(logItem({ ...s, xp: s.xp + PRACTICE_XP }))
+      setS(logItem({ ...s, xp: s.xp + PRACTICE_XP, resume: null }))
       return { grade, days: 0, xp: PRACTICE_XP, review: false }
     }
     const card = schedule(prev, grade, day)
     let cards = { ...s.cards, [p.id]: card }
     if (grade === 0 && prev) cards = pullSibling(cards, problems, p, day)
     const xp = Math.max(10, 50 - 10 * a.hints) + (grade === 3 ? 25 : 0)
-    setS(logItem({ ...s, xp: s.xp + xp, cards, newDay: prev ? s.newDay : day }))
+    const t = todayOf(s, day)
+    const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
+    setS(logItem({ ...s, xp: s.xp + xp, cards, today: plan, resume: null }))
     return { grade, days: card.interval, xp, review: true }
   }
 
-  const open = (id: string) => setView({ screen: 'problem', id })
+  const open = (id: string) => {
+    setS(s => ({ ...s, resume: id }))
+    setView({ screen: 'problem', id })
+  }
   const tab: Tab = view.screen === 'problem' ? 'today' : view.screen === 'lesson' ? 'learn' : view.screen
 
   let content: ReactNode
   if (view.screen === 'problem') {
-    const p = problems.find(x => x.id === view.id)!
+    const p = problemById.get(view.id)!
     content = (
       <Ladder
         key={p.id}
@@ -96,14 +146,15 @@ export default function App() {
           pattern={patternById(view.pattern)}
           onXp={addXp}
           onDone={() => {
-            setS(logItem)
+            setS(s => logItem(s.seenPatterns.includes(view.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, view.pattern] }))
             back()
           }}
         />
       </div>
     )
   } else if (view.screen === 'today') content = <Today s={s} day={day} open={open} />
-  else if (view.screen === 'learn') content = <Learn s={s} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
+  else if (view.screen === 'learn')
+    content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
   else content = <Progress s={s} setS={setS} day={day} />
 
   return (
@@ -120,7 +171,17 @@ export default function App() {
       <main className="content">{content}</main>
       {toast && (
         <div className="toast" key={toast.id} onAnimationEnd={() => setToast(null)}>
-          +{toast.n} XP
+          {toast.text}
+        </div>
+      )}
+      {levelUp && (
+        <div className="backdrop" onClick={() => setLevelUp(null)}>
+          <div className="sheet" role="dialog" aria-label="Level up" onClick={e => e.stopPropagation()}>
+            <div className="level-badge">{levelUp}</div>
+            <h2>Level {levelUp}</h2>
+            <p className="muted">Every rep adds up. {50 * levelUp ** 2 - s.xp} XP to level {levelUp + 1}.</p>
+            <button className="cta" onClick={() => setLevelUp(null)}>Keep going</button>
+          </div>
         </div>
       )}
     </div>
@@ -130,11 +191,25 @@ export default function App() {
 const longDate = (d: string) => new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
 function Today({ s, day, open }: { s: State; day: string; open: (id: string) => void }) {
-  const queue = dailyQueue(problems, s.cards, day, s.newDay === day)
+  const t = todayOf(s, day)
+  const ordered = listProblems(s)
+  const queue = dailyQueue(problems, s.cards, day, s.newPerDay - t.newCount, 4, ordered)
+  const done = t.solved.length
+  const total = done + queue.length
   const streak = streakCount(s.activity, s.repaired, day)
   const doneToday = (s.activity[day] ?? 0) > 0
   const offer = reigniteOffer(s.activity, s.repaired, s.repairs, day)
   const todayCount = s.activity[day] ?? 0
+
+  // Hero: resume what's open, else the next plan item, else extra practice (next new, then soonest review).
+  const resume = s.resume && !t.solved.includes(s.resume) ? problemById.get(s.resume) : undefined
+  const practice =
+    ordered.find(p => !s.cards[p.id]) ??
+    [...problems].filter(p => s.cards[p.id]).sort((a, b) => s.cards[a.id].due.localeCompare(s.cards[b.id].due))[0]
+  const hero = resume ?? queue[0] ?? practice
+  const heroLabel = resume ? 'Continue where you left off' : queue[0] ? (s.cards[hero.id] ? 'Up next · Review' : 'Up next · New problem') : 'Practice more'
+  const rest = queue.filter(p => p !== hero)
+
   return (
     <div className="page">
       <header className="page-head">
@@ -142,20 +217,59 @@ function Today({ s, day, open }: { s: State; day: string; open: (id: string) => 
         <h1>Today</h1>
       </header>
 
-      <div className="card streak-card">
-        <div className={`flame ${doneToday ? 'lit' : ''}`}>
-          <Icon name="flame" size={40} />
-        </div>
-        <div>
-          <div className="streak-num">
-            {streak} <span>day streak</span>
-          </div>
+      {hero && (
+        <div className="card hero">
+          <small className="eyebrow">{heroLabel}</small>
+          <h2>{hero.title}</h2>
           <p className="muted">
-            {doneToday ? 'Today counts. See you tomorrow.' : streak ? 'One thing today keeps it alive.' : 'One thing today starts a streak.'}
+            {patternById(hero.pattern).name} · {hero.difficulty}
           </p>
+          <button className="cta" onClick={() => open(hero.id)}>
+            {resume ? 'Continue' : queue[0] ? 'Start' : 'Practice'}
+          </button>
         </div>
-        <WeekStrip activity={s.activity} repaired={s.repaired} day={day} />
+      )}
+
+      <div className="card plan">
+        <div className="group-head">
+          <h3>Today's plan</h3>
+          <small className="muted">
+            {Math.min(done, total)} of {total} done
+          </small>
+        </div>
+        <div className="bar green">
+          <i style={{ width: `${total ? (done / total) * 100 : 100}%` }} />
+        </div>
+        <p className="muted plan-note">
+          {queue.length === 0
+            ? 'Plan complete. Extra practice still earns XP.'
+            : `${queue.length} left: ${queue.filter(p => s.cards[p.id]).length} review${queue.filter(p => s.cards[p.id]).length === 1 ? '' : 's'}, ${queue.filter(p => !s.cards[p.id]).length} new.`}
+        </p>
       </div>
+
+      {rest.length > 0 && (
+        <ul className="list">
+          {rest.map(p => {
+            const isNew = !s.cards[p.id]
+            return (
+              <li key={p.id}>
+                <button className="row link" onClick={() => open(p.id)}>
+                  <span className={`row-icon ${isNew ? 'indigo' : 'orange'}`}>
+                    <Icon name={isNew ? 'play' : 'today'} size={18} />
+                  </span>
+                  <span className="grow">
+                    <b>{p.title}</b>
+                    <small>
+                      {patternById(p.pattern).name} · {isNew ? 'New' : 'Review'}
+                    </small>
+                  </span>
+                  <Icon name="chevronRight" size={18} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       {offer && (
         <div className="card reignite">
@@ -177,80 +291,110 @@ function Today({ s, day, open }: { s: State; day: string; open: (id: string) => 
         </div>
       )}
 
-      <h3 className="section-title">Up next</h3>
-      {queue.length ? (
-        <ul className="list">
-          {queue.map(p => {
-            const isNew = !s.cards[p.id]
-            return (
-              <li key={p.id}>
-                <button className="row link" onClick={() => open(p.id)}>
-                  <span className={`row-icon ${isNew ? 'indigo' : 'orange'}`}>
-                    <Icon name={isNew ? 'play' : 'today'} size={18} />
-                  </span>
-                  <span className="grow">
-                    <b>{p.title}</b>
-                    <small>
-                      {patternById(p.pattern).name} · {isNew ? 'New' : 'Review'}
-                    </small>
-                  </span>
-                  <Icon name="chevronRight" size={18} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <div className="card empty">
-          <div className="seal small">
-            <Icon name="check" size={24} />
-          </div>
-          <b>All caught up</b>
-          <p className="muted">Nothing is due. Practice anything in Learn, or come back tomorrow.</p>
+      <div className="card streak-card">
+        <div className={`flame ${doneToday ? 'lit' : ''}`}>
+          <Icon name="flame" size={34} />
         </div>
-      )}
+        <div>
+          <div className="streak-num">
+            {streak} <span>day streak</span>
+          </div>
+          <p className="muted">{doneToday ? 'Today already counts toward your streak.' : 'One finished item today keeps it alive.'}</p>
+        </div>
+        <WeekStrip activity={s.activity} repaired={s.repaired} day={day} />
+      </div>
     </div>
   )
 }
 
-function Learn({ s, day, open, lesson }: { s: State; day: string; open: (id: string) => void; lesson: (id: string) => void }) {
+function MedalBadge({ m }: { m: Medal }) {
+  return (
+    <span className={`medal ${m ?? 'none'}`} title={m ? `${m[0].toUpperCase()}${m.slice(1)} medal` : 'No medal yet'}>
+      <Icon name="check" size={12} />
+    </span>
+  )
+}
+
+function Learn({
+  s,
+  setS,
+  day,
+  open,
+  lesson,
+}: {
+  s: State
+  setS: (f: (s: State) => State) => void
+  day: string
+  open: (id: string) => void
+  lesson: (id: string) => void
+}) {
+  const entries = inList(s.list)
+  const categories = [...new Set(entries.map(e => e.category))]
+  const ready = entries.filter(e => problemById.has(e.slug)).length
   return (
     <div className="page">
       <header className="page-head">
         <h1>Learn</h1>
       </header>
-      {patterns.map(pat => {
-        const ps = problems.filter(p => p.pattern === pat.id)
-        if (ps.length === 0) return null
-        const mastered = ps.filter(p => s.cards[p.id]?.mastered).length
+      <div className="segmented" role="tablist">
+        {LISTS.map(l => (
+          <button key={l.id} role="tab" aria-selected={s.list === l.id} className={s.list === l.id ? 'on' : ''} onClick={() => setS(s => ({ ...s, list: l.id }))}>
+            {l.short}
+          </button>
+        ))}
+      </div>
+      <p className="muted list-note">
+        {ready} of {entries.length + (s.list === 'nc250' ? NC250_PENDING : 0)} problems ready. New problems in Today follow this list's order.
+      </p>
+
+      {categories.map(cat => {
+        const rows = entries.filter(e => e.category === cat)
+        const built = rows.flatMap(e => problemById.get(e.slug) ?? [])
+        const pat = patterns.find(p => p.id === slugify(cat))
+        const mastered = built.filter(p => s.cards[p.id]?.mastered).length
         return (
-          <section key={pat.id} className="group">
-            <div className="group-head">
+          <details key={cat} className="group" open={built.length > 0}>
+            <summary className="group-head">
               <div>
-                <h3>{pat.name}</h3>
-                <small className="muted">{pat.tagline}</small>
+                <h3>
+                  {cat} {pat && built.length > 0 && <MedalBadge m={medal(patternProblems(pat.id), s.cards)} />}
+                </h3>
+                <small className="muted">{pat ? pat.tagline : `${rows.length} problems · coming soon`}</small>
               </div>
               <small className="muted">
-                {mastered}/{ps.length} mastered
+                {built.length ? `${mastered}/${built.length} mastered` : ''}
               </small>
-            </div>
-            <div className="bar green">
-              <i style={{ width: `${(mastered / ps.length) * 100}%` }} />
-            </div>
+            </summary>
             <ul className="list">
-              <li>
-                <button className="row link" onClick={() => lesson(pat.id)}>
-                  <span className="row-icon indigo">
-                    <Icon name="bulb" size={18} />
-                  </span>
-                  <span className="grow">
-                    <b>Concept lesson</b>
-                    <small>{s.seenPatterns.includes(pat.id) ? 'Replay anytime' : 'Start here'}</small>
-                  </span>
-                  <Icon name="chevronRight" size={18} />
-                </button>
-              </li>
-              {ps.map(p => {
+              {pat && (
+                <li>
+                  <button className="row link" onClick={() => lesson(pat.id)}>
+                    <span className="row-icon indigo">
+                      <Icon name="bulb" size={18} />
+                    </span>
+                    <span className="grow">
+                      <b>Concept lesson</b>
+                      <small>{s.seenPatterns.includes(pat.id) ? 'Replay anytime' : 'Start here'}</small>
+                    </span>
+                    <Icon name="chevronRight" size={18} />
+                  </button>
+                </li>
+              )}
+              {rows.map(e => {
+                const p = problemById.get(e.slug)
+                if (!p)
+                  return (
+                    <li key={e.slug}>
+                      <a className="row link locked" href={`https://leetcode.com/problems/${e.slug}/`} target="_blank" rel="noreferrer">
+                        <span className="grow">
+                          <b>{e.title}</b>
+                          <small>Not in LeetLadder yet · open on LeetCode</small>
+                        </span>
+                        <span className="pill">Soon</span>
+                        <Icon name="external" size={16} />
+                      </a>
+                    </li>
+                  )
                 const c = s.cards[p.id]
                 const [label, tone] = !c
                   ? ['New', '']
@@ -273,14 +417,17 @@ function Learn({ s, day, open, lesson }: { s: State; day: string; open: (id: str
                 )
               })}
             </ul>
-          </section>
+          </details>
         )
       })}
+      {s.list === 'nc250' && (
+        <div className="card muted">The other {NC250_PENDING} NeetCode 250 problems will be listed here soon.</div>
+      )}
     </div>
   )
 }
 
-function Progress({ s, setS, day }: { s: State; setS: (s: State) => void; day: string }) {
+function Progress({ s, setS, day }: { s: State; setS: (f: State | ((s: State) => State)) => void; day: string }) {
   const lvl = level(s.xp)
   const [lo, hi] = [50 * (lvl - 1) ** 2, 50 * lvl ** 2]
   const since = addDays(day, -365)
@@ -288,6 +435,7 @@ function Progress({ s, setS, day }: { s: State; setS: (s: State) => void; day: s
     .filter(([d]) => d > since)
     .reduce((n, [, c]) => n + c, 0)
   const mastered = Object.values(s.cards).filter(c => c.mastered).length
+  const builtPatterns = patterns.filter(p => patternProblems(p.id).length > 0)
   return (
     <div className="page">
       <header className="page-head">
@@ -305,6 +453,7 @@ function Progress({ s, setS, day }: { s: State; setS: (s: State) => void; day: s
         <div className="card stat-card">
           <small>Day streak</small>
           <b className="orange-text">{streakCount(s.activity, s.repaired, day)}</b>
+          <small className="muted">Best {bestStreak(s.activity, s.repaired)}</small>
         </div>
         <div className="card stat-card">
           <small>Total XP</small>
@@ -328,8 +477,67 @@ function Progress({ s, setS, day }: { s: State; setS: (s: State) => void; day: s
         <HeatLegend />
       </div>
 
-      <h3 className="section-title">Your data</h3>
+      <h3 className="section-title">Medals</h3>
+      <div className="medals card">
+        {builtPatterns.map(p => {
+          const m = medal(patternProblems(p.id), s.cards)
+          return (
+            <div key={p.id} className="medal-item">
+              <span className={`medal big ${m ?? 'none'}`}>
+                <Icon name="check" size={20} />
+              </span>
+              <b>{p.name}</b>
+              <small className="muted">{m ? `${m[0].toUpperCase()}${m.slice(1)}` : 'Solve all to earn bronze'}</small>
+            </div>
+          )
+        })}
+      </div>
+      <p className="muted list-note">Bronze: solve every problem in a pattern. Silver: pass a review on each. Gold: master them all.</p>
+
+      <h3 className="section-title">Achievements</h3>
+      <div className="badges">
+        {ACHIEVEMENTS.map(a => {
+          const got = s.badges.includes(a.id)
+          return (
+            <div key={a.id} className={`card badge ${got ? 'got' : ''}`}>
+              <span className="badge-icon">
+                <Icon name={got ? 'check' : 'flame'} size={18} />
+              </span>
+              <b>{a.name}</b>
+              <small className="muted">{a.desc}</small>
+            </div>
+          )
+        })}
+      </div>
+
+      <h3 className="section-title">Settings</h3>
       <ul className="list">
+        <li className="row">
+          <span className="grow">
+            <b>Sound effects</b>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            aria-label="Sound effects"
+            checked={!s.muted}
+            onChange={e => setS(s => ({ ...s, muted: !e.target.checked }))}
+          />
+        </li>
+        <li className="row">
+          <span className="grow">
+            <b>New problems per day</b>
+            <small>Reviews always come first</small>
+          </span>
+          <div className="segmented small">
+            {[1, 2, 3].map(n => (
+              <button key={n} className={s.newPerDay === n ? 'on' : ''} onClick={() => setS(s => ({ ...s, newPerDay: n }))}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </li>
         <li>
           <button className="row link" onClick={() => exportState(s)}>
             <span className="grow">

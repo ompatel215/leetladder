@@ -1,0 +1,138 @@
+{
+  "id": "min-stack",
+  "title": "Min Stack",
+  "difficulty": "Medium",
+  "pattern": "stack",
+  "leetcodeUrl": "https://leetcode.com/problems/min-stack/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+min+stack",
+  "summary": "Design a stack class with push(val), pop(), top() and getMin(), where every operation, including getMin, runs in O(1).",
+  "starter": "class MinStack:\n    def __init__(self):\n        pass\n\n    def push(self, val: int) -> None:\n        pass\n\n    def pop(self) -> None:\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def getMin(self) -> int:\n        pass\n",
+  "fn": "MinStack",
+  "design": true,
+  "tests": [
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "top",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          -2
+        ],
+        [
+          0
+        ],
+        [
+          -3
+        ],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        -3,
+        null,
+        0,
+        -2
+      ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        1
+      ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "getMin",
+        "top"
+      ],
+      "args": [
+        [],
+        [
+          5
+        ],
+        [
+          3
+        ],
+        [
+          7
+        ],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        3,
+        null,
+        3,
+        3
+      ]
+    }
+  ],
+  "hints": [
+    "Scanning the stack for the minimum is O(n). What could you remember at each push?",
+    "The minimum only changes when you push or pop, and a pop restores whatever the minimum was before.",
+    "Pattern: a second stack that runs alongside. mins[i] is the minimum of everything up to position i.",
+    "On push, append min(val, current min) to mins. On pop, pop both stacks. getMin is mins[-1]."
+  ],
+  "brute": "class MinStack:\n    def __init__(self):\n        self.stack = []\n\n    def push(self, val):\n        self.stack.append(val)\n\n    def pop(self):\n        self.stack.pop()\n\n    def top(self):\n        return self.stack[-1]\n\n    def getMin(self):\n        return min(self.stack)",
+  "solution": "class MinStack:\n    def __init__(self):\n        self.stack = []\n        self.mins = []\n\n    def push(self, val: int) -> None:\n        self.stack.append(val)\n        self.mins.append(min(val, self.mins[-1] if self.mins else val))\n\n    def pop(self) -> None:\n        self.stack.pop()\n        self.mins.pop()\n\n    def top(self) -> int:\n        return self.stack[-1]\n\n    def getMin(self) -> int:\n        return self.mins[-1]",
+  "lineNotes": {
+    "4": "mins[i] = smallest value in stack[0..i].",
+    "8": "The new minimum is either val or the old minimum.",
+    "12": "Pop both together so they stay aligned.",
+    "18": "Always on top, so O(1)."
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(n)"
+  }
+}

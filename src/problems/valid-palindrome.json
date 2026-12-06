@@ -1,21 +1,44 @@
 {
   "id": "valid-palindrome",
-  "order": 6,
   "title": "Valid Palindrome",
   "difficulty": "Easy",
   "pattern": "two-pointers",
-  "lists": ["blind75", "nc150", "nc250"],
   "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+palindrome",
   "summary": "Ignore case and every character that isn't a letter or digit. Does the remaining text read the same forwards and backwards? An empty result counts as a palindrome.",
   "starter": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass\n",
   "fn": "isPalindrome",
   "tests": [
-    { "args": ["A man, a plan, a canal: Panama"], "expected": true },
-    { "args": ["race a car"], "expected": false },
-    { "args": [" "], "expected": true },
-    { "args": ["0P"], "expected": false },
-    { "args": ["ab_a"], "expected": true }
+    {
+      "args": [
+        "A man, a plan, a canal: Panama"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "race a car"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        " "
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "0P"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "ab_a"
+      ],
+      "expected": true
+    }
   ],
   "hints": [
     "Building a cleaned copy and reversing it works, but uses O(n) extra memory. Can you compare in place?",
@@ -33,5 +56,8 @@
     "9": "Case-insensitive compare of the two mirrored characters.",
     "11": "This pair matched, so move both inward."
   },
-  "complexity": { "time": "O(n)", "space": "O(1)" }
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  }
 }

@@ -24,9 +24,29 @@ Running log of feedback and decisions, so each version can be checked against it
 - **Scope:** redesign + streaks + concept teaching on the existing 3 problems. The other 9 come next.
 
 ## Backlog
-- The 9 remaining starter problems (Min Stack needs design-class tests)
 - PWA install + GitHub Pages deploy
 - Per-problem sandboxes where they fit (Contains Duplicate)
-- Sounds and haptics on wins
-- Finish screen stats like Duolingo's lesson summary (time, accuracy)
+- Haptics on wins (sounds done in v2)
+- Lock icon for locked achievements; catalog the other 100 NeetCode 250 problems
 - Bring-your-own-key AI tutor (v3), MCP server (v4)
+
+## Feedback on v1.5 (2026-12-06)
+- Layout is much better. Colors still undecided (low priority).
+- Wants clarity on XP, mastery and activity (answered below).
+- Rewards for levels: medals and achievements.
+- Home should say "continue where you left off" / "review", not "see you tomorrow" after one item.
+- Duolingo-style sounds and pressable 3D buttons.
+- More problems (12 total) and a Blind 75 / NeetCode 150 / NeetCode 250 switcher.
+
+## How it works (v2)
+- **XP:**
+  - Concept check +5, plus 2 per answer in a row.
+  - Sandbox or code puzzle +10.
+  - Solve: 50 − 10 per hint (min 10), plus 25 for a clean, on-time solve.
+  - Practice rep +10. Complexity bonus +5.
+  - Level L starts at 50·(L−1)² XP.
+- **Mastered (per problem):** 3 reviews in a row graded Good or Easy (at most 1 hint, no solution or puzzle), the last one at least 21 days after the previous review. About 6 reviews over roughly 3 months.
+- **Activity:** count of finished items per day (problem solves, code puzzles, concept lessons). Not time.
+- **Medals (per pattern):** bronze = all solved once, silver = all passed a review, gold = all mastered.
+- **Daily plan:** due reviews (up to 4) plus N new problems (setting: 1, 2 or 3; default 2), new problems in the chosen list's order. "Practice more" is always offered after the plan is done.
+- **NeetCode 250:** shows the 150; the other 100 titles aren't catalogued yet (not guessed).

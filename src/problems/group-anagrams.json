@@ -1,0 +1,107 @@
+{
+  "id": "group-anagrams",
+  "title": "Group Anagrams",
+  "difficulty": "Medium",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/group-anagrams/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+group+anagrams",
+  "summary": "Given a list of lowercase strings, group together the strings that are anagrams of each other. Groups and the words inside them can be in any order.",
+  "starter": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        pass\n",
+  "fn": "groupAnagrams",
+  "compare": "nested-sorted",
+  "tests": [
+    {
+      "args": [
+        [
+          "eat",
+          "tea",
+          "tan",
+          "ate",
+          "nat",
+          "bat"
+        ]
+      ],
+      "expected": [
+        [
+          "bat"
+        ],
+        [
+          "nat",
+          "tan"
+        ],
+        [
+          "ate",
+          "eat",
+          "tea"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          ""
+        ]
+      ],
+      "expected": [
+        [
+          ""
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        [
+          "a"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "abc",
+          "bca",
+          "xyz",
+          "zyx",
+          "q"
+        ]
+      ],
+      "expected": [
+        [
+          "abc",
+          "bca"
+        ],
+        [
+          "xyz",
+          "zyx"
+        ],
+        [
+          "q"
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Anagrams look different, but they share something. What could serve as a 'signature'?",
+    "Two words are anagrams exactly when their letter counts match.",
+    "Pattern: hash map from signature to list of words. A tuple of 26 counts makes a hashable key.",
+    "For each word, build its count tuple and append the word to groups[key]. Return the groups' values."
+  ],
+  "brute": "class Solution:\n    def groupAnagrams(self, strs):\n        groups = {}\n        for s in strs:\n            key = ''.join(sorted(s))\n            groups.setdefault(key, []).append(s)\n        return list(groups.values())",
+  "solution": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        groups = defaultdict(list)\n        for s in strs:\n            key = [0] * 26\n            for c in s:\n                key[ord(c) - ord('a')] += 1\n            groups[tuple(key)].append(s)\n        return list(groups.values())",
+  "lineNotes": {
+    "3": "Signature to list of words with that signature.",
+    "5": "One slot per letter a\u2013z.",
+    "7": "Count this letter.",
+    "8": "Lists can't be dict keys; tuples can.",
+    "9": "Each value is one group of anagrams."
+  },
+  "complexity": {
+    "time": "O(n\u00b7k)",
+    "space": "O(n\u00b7k)"
+  }
+}

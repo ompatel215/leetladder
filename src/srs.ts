@@ -79,12 +79,31 @@ export function reigniteOffer(a: Activity, repaired: string[], repairs: string[]
 
 export const level = (xp: number) => Math.floor(Math.sqrt(xp / 50)) + 1
 
-// Due reviews (oldest first, capped) plus at most one new problem per day.
-export function dailyQueue(problems: Problem[], cards: Record<string, Card>, day: string, newToday: boolean, maxReviews = 4) {
+// Longest run of consecutive active days ever.
+export function bestStreak(a: Activity, repaired: string[]) {
+  let best = 0
+  for (const d of [...Object.keys(a).filter(d => a[d] > 0), ...repaired]) {
+    if (active(a, repaired, addDays(d, -1))) continue // only count from the start of each run
+    let n = 0
+    for (let x = d; active(a, repaired, x); x = addDays(x, 1)) n++
+    best = Math.max(best, n)
+  }
+  return best
+}
+
+// Due reviews (oldest first, capped) plus today's remaining new problems, taken in `newOrder` (the chosen list).
+export function dailyQueue(
+  problems: Problem[],
+  cards: Record<string, Card>,
+  day: string,
+  newLeft: number,
+  maxReviews = 4,
+  newOrder = problems,
+) {
   const due = problems
     .filter(p => cards[p.id] && cards[p.id].due <= day)
     .sort((a, b) => cards[a.id].due.localeCompare(cards[b.id].due))
     .slice(0, maxReviews)
-  const fresh = newToday ? [] : problems.filter(p => !cards[p.id]).slice(0, 1)
+  const fresh = newOrder.filter(p => !cards[p.id]).slice(0, Math.max(0, newLeft))
   return [...due, ...fresh]
 }

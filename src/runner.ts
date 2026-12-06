@@ -29,6 +29,6 @@ export async function runTests(p: Problem, code: string): Promise<RunResult> {
       clearTimeout(timer)
       resolve(e.data)
     }
-    w.postMessage({ code, fn: p.fn, tests: p.tests, compare: p.compare ?? 'exact' })
+    w.postMessage({ code, fn: p.fn, tests: p.tests, compare: p.compare ?? 'exact', design: !!p.design })
   })
 }
