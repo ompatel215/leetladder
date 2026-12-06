@@ -1,0 +1,284 @@
+# Shared judge. Runs in the browser (Pyodide worker, see runner.worker.ts) and in CPython
+# (scripts/verify.py), so the app and the content checks can never disagree.
+#
+# A problem's tests are hand-written cases plus, when it has a generator, RANDOM_CASES small random
+# inputs and BIG_CASES maximum-size inputs whose expected outputs come from the reference solution.
+import copy, json, random, sys, time, traceback
+
+RANDOM_CASES = 40
+BIG_CASES = 2
+SLOW_FACTOR = 10  # a big-input run may take this many times the reference...
+SLOW_GRACE_MS = 1000  # ...plus this much, before it's "too slow"
+
+# Names LeetCode's Python environment provides, plus the node classes its problems use.
+PRELUDE = '''
+from typing import *
+from collections import *
+import heapq, math, bisect, itertools, functools, string, re
+from functools import cache, lru_cache
+from math import inf
+
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+'''
+
+# Helpers available to every problem's generator: gen(rng, big) -> args list (or {'ops','args'}).
+GEN_HELPERS = '''
+def rand_ints(rng, n, lo, hi):
+    return [rng.randint(lo, hi) for _ in range(n)]
+
+def rand_str(rng, n, alphabet='abc'):
+    return ''.join(rng.choice(alphabet) for _ in range(n))
+
+def _level_order(vals, left, right):
+    out, q, k = [], [0], 0
+    while k < len(q):
+        x = q[k]
+        k += 1
+        if x == -1:
+            out.append(None)
+            continue
+        out.append(vals[x])
+        q += [left[x], right[x]]
+    while out and out[-1] is None:
+        out.pop()
+    return out
+
+def rand_tree(rng, n, lo=-100, hi=100):
+    """Random binary tree as a LeetCode level-order list; expected depth O(log n)."""
+    if n == 0:
+        return []
+    vals = [rng.randint(lo, hi) for _ in range(n)]
+    left, right = [-1] * n, [-1] * n
+    for i in range(1, n):
+        while True:
+            par = rng.randrange(i)
+            side = left if rng.random() < 0.5 else right
+            if side[par] == -1:
+                side[par] = i
+                break
+    return _level_order(vals, left, right)
+
+def rand_bst(rng, n, lo=-1000, hi=1000):
+    """Random BST of n distinct values (random insertion order), as a level-order list."""
+    if n == 0:
+        return []
+    vals = rng.sample(range(lo, hi + 1), n)
+    left, right = [-1] * n, [-1] * n
+    for i in range(1, n):
+        cur = 0
+        while True:
+            side = left if vals[i] < vals[cur] else right
+            if side[cur] == -1:
+                side[cur] = i
+                break
+            cur = side[cur]
+    return _level_order(vals, left, right)
+'''
+
+sys.setrecursionlimit(5000)
+
+
+def _to_list(ns, vals):
+    head = None
+    for v in reversed(vals):
+        head = ns['ListNode'](v, head)
+    return head
+
+
+def _from_list(node, limit=200_000):
+    out = []
+    while node is not None and len(out) < limit:
+        out.append(node.val)
+        node = node.next
+    return out
+
+
+def _to_tree(ns, vals):
+    if not vals or vals[0] is None:
+        return None
+    T = ns['TreeNode']
+    it = iter(vals)
+    root = T(next(it))
+    q = [root]
+    i = 0
+    while i < len(q):
+        n = q[i]
+        i += 1
+        for side in ('left', 'right'):
+            v = next(it, StopIteration)
+            if v is StopIteration:
+                return root
+            if v is not None:
+                child = T(v)
+                setattr(n, side, child)
+                q.append(child)
+    return root
+
+
+def _from_tree(root):
+    out, q, i = [], [root], 0
+    while i < len(q):
+        n = q[i]
+        i += 1
+        if n is None:
+            out.append(None)
+            continue
+        out.append(n.val)
+        q += [n.left, n.right]
+    while out and out[-1] is None:
+        out.pop()
+    return out
+
+
+# kind -> (decode JSON into objects, encode result back to JSON). A problem's prelude may add more
+# by defining __adapters__ = {'name': (decode, encode)}.
+def _adapters(ns):
+    return {
+        'list': (lambda v: _to_list(ns, v), _from_list),
+        'tree': (lambda v: _to_tree(ns, v), _from_tree),
+        'nodeval': (None, lambda n: None if n is None else n.val),
+        **ns.get('__adapters__', {}),
+    }
+
+
+def _load(code, p):
+    # __decode__/__encode__ let a prelude's __invoke__ reuse the built-in adapters.
+    ns = {'__decode__': lambda kind, v: _adapters(ns)[kind][0](v), '__encode__': lambda kind, v: _adapters(ns)[kind][1](v)}
+    exec(PRELUDE + (p.get('prelude') or ''), ns)
+    exec(code, ns)
+    if p.get('checker'):
+        exec(p['checker'], ns)  # defines __check__(args, got, expected)
+    target = ns[p['fn']] if p.get('design') else getattr(ns['Solution'](), p['fn'])
+    return ns, target
+
+
+def _call(ns, target, p, case):
+    args = copy.deepcopy(case['args'])
+    if p.get('design'):
+        obj = target(*args[0])
+        return [None] + [getattr(obj, op)(*a) for op, a in zip(case['ops'][1:], args[1:])]
+    if '__invoke__' in ns:  # escape hatch for unusual signatures (e.g. LCA's node arguments)
+        return ns['__invoke__'](target, args)
+    ad = p.get('adapt') or {}
+    A = _adapters(ns)
+    kinds = (ad.get('args') or []) + [None] * len(args)
+    real = [A[k][0](a) if k else a for k, a in zip(kinds, args)]
+    res = target(*real)
+    if 'inplace' in ad:  # function mutates an argument and returns None; judge the argument
+        i = ad['inplace']
+        return A[kinds[i]][1](real[i]) if kinds[i] else real[i]
+    return A[ad['ret']][1](res) if ad.get('ret') else res
+
+
+def _close(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) <= 1e-5
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def _same(p, ns, case, got, exp):
+    if '__check__' in ns:
+        return bool(ns['__check__'](copy.deepcopy(case['args']), got, exp))
+    c = p.get('compare')
+    try:
+        if c == 'sorted':
+            return sorted(got) == sorted(exp)
+        if c == 'nested-sorted':
+            return sorted(sorted(x) for x in got) == sorted(sorted(x) for x in exp)
+        if c == 'float':
+            return _close(got, exp)
+        if isinstance(got, tuple):
+            got = list(got)
+        return got == exp
+    except Exception:
+        return False
+
+
+def _case(p, generated):
+    return generated if p.get('design') else {'args': generated}
+
+
+def _generator(p):
+    g = {}
+    exec(PRELUDE + GEN_HELPERS + p['generator'], g)
+    return g['gen']
+
+
+def _err():
+    return traceback.format_exc(limit=0).strip()
+
+
+_BIG = {}  # problem id -> (cases, expected outputs, reference ms), filled by 'bench'
+
+
+def judge(code, problem_json, stage, seed=1):
+    p = json.loads(problem_json)
+    try:
+        ns, target = _load(code, p)
+    except Exception:
+        return json.dumps({'error': _err()})
+
+    if stage == 'tests':
+        results = []
+        for case in p['tests']:
+            try:
+                got = _call(ns, target, p, case)
+                results.append({'pass': _same(p, ns, case, got, case['expected']), 'got': got})
+            except Exception as e:
+                results.append({'pass': False, 'got': None, 'error': f'{type(e).__name__}: {e}'})
+        return json.dumps({'results': results}, default=repr)
+
+    rns, ref = _load(p['solution'], p)
+    gen = _generator(p)
+
+    if stage == 'random':
+        rng = random.Random(seed)
+        for i in range(RANDOM_CASES):
+            case = _case(p, gen(rng, False))
+            exp = _call(rns, ref, p, case)
+            try:
+                got = _call(ns, target, p, case)
+                ok = _same(p, ns, case, got, exp)
+                err = None
+            except Exception as e:
+                got, ok, err = None, False, f'{type(e).__name__}: {e}'
+            if not ok:
+                fail = {'case': case, 'expected': exp, 'got': got, 'error': err}
+                return json.dumps({'passed': i, 'total': RANDOM_CASES, 'fail': fail}, default=repr)
+        return json.dumps({'passed': RANDOM_CASES, 'total': RANDOM_CASES})
+
+    if stage == 'bench':
+        rng = random.Random(seed + 1)
+        cases = [_case(p, gen(rng, True)) for _ in range(BIG_CASES)]
+        t = time.perf_counter()
+        outs = [_call(rns, ref, p, c) for c in cases]
+        ms = (time.perf_counter() - t) * 1000
+        _BIG[p['id']] = (cases, outs, ms)
+        return json.dumps({'ms': ms})
+
+    if stage == 'big':
+        cases, outs, ref_ms = _BIG[p['id']]
+        t = time.perf_counter()
+        for case, exp in zip(cases, outs):
+            try:
+                got = _call(ns, target, p, case)
+            except Exception as e:
+                return json.dumps({'status': 'fail', 'error': f'{type(e).__name__}: {e}'})
+            if not _same(p, ns, case, got, exp):
+                return json.dumps({'status': 'fail'})
+        ms = (time.perf_counter() - t) * 1000
+        slow = ms > SLOW_FACTOR * ref_ms + SLOW_GRACE_MS
+        return json.dumps({'status': 'slow' if slow else 'pass', 'ms': ms, 'refMs': ref_ms})
+
+    raise ValueError(stage)

@@ -62,7 +62,6 @@
   },
   "starter": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n",
   "fn": "twoSum",
-  "compare": "sorted",
   "tests": [
     {
       "args": [
@@ -136,6 +135,66 @@
         0,
         3
       ]
+    },
+    {
+      "args": [
+        [
+          1,
+          5,
+          3,
+          7
+        ],
+        12
+      ],
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          -3,
+          4,
+          3,
+          90
+        ],
+        0
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1000000000,
+          -1000000000,
+          5
+        ],
+        0
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          1,
+          2,
+          8,
+          5
+        ],
+        10
+      ],
+      "expected": [
+        0,
+        4
+      ]
     }
   ],
   "hints": [
@@ -156,5 +215,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(n)"
-  }
+  },
+  "checker": "def __check__(args, got, expected):\n    nums, target = args\n    return isinstance(got, list) and len(got) == 2 and got[0] != got[1] and all(0 <= i < len(nums) for i in got) and nums[got[0]] + nums[got[1]] == target\n",
+  "generator": "def gen(rng, big):\n    n = 10000 if big else rng.randint(2, 10)\n    nums = rand_ints(rng, n, -10**9, 10**9) if big else rand_ints(rng, n, -20, 20)\n    i, j = rng.sample(range(n), 2)\n    return [nums, nums[i] + nums[j]]\n"
 }

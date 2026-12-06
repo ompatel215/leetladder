@@ -1,0 +1,158 @@
+{
+  "id": "reverse-linked-list",
+  "title": "Reverse Linked List",
+  "difficulty": "Easy",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+reverse+linked+list",
+  "description": {
+    "statement": "You're given the `head` of a singly linked list. Reverse the list so the last node comes first, and return the new head.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "explanation": "An empty list stays empty."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 5000",
+      "-5000 ≤ Node.val ≤ 5000"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n",
+  "fn": "reverseList",
+  "adapt": {
+    "args": [
+      "list"
+    ],
+    "ret": "list"
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": [
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          -5000,
+          0,
+          5000
+        ]
+      ],
+      "expected": [
+        5000,
+        0,
+        -5000
+      ]
+    }
+  ],
+  "hints": [
+    "Walking the list and rebuilding it from a Python list works, but uses O(n) extra memory. Can you flip the arrows in place?",
+    "Each node's `next` should end up pointing at the node that came before it.",
+    "Pattern: keep two pointers, `prev` (starts as None) and `cur` (starts at head).",
+    "Loop: save `nxt = cur.next`, point `cur.next = prev`, then move `prev = cur` and `cur = nxt`. Return `prev`."
+  ],
+  "brute": "class Solution:\n    def reverseList(self, head):\n        vals = []\n        while head:\n            vals.append(head.val)\n            head = head.next\n        dummy = cur = ListNode()\n        for v in reversed(vals):\n            cur.next = ListNode(v)\n            cur = cur.next\n        return dummy.next",
+  "solution": "class Solution:\n    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        prev, cur = None, head\n        while cur:\n            nxt = cur.next\n            cur.next = prev\n            prev, cur = cur, nxt\n        return prev",
+  "lineNotes": {
+    "3": "prev is the already-reversed part; it starts empty.",
+    "5": "Remember the rest of the list before we cut the link.",
+    "6": "Flip the arrow to point backwards.",
+    "7": "Step both pointers forward.",
+    "8": "When cur runs off the end, prev is the new head."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 5000 if big else rng.randint(0, 8)\n    return [rand_ints(rng, n, -5000, 5000)]\n"
+}

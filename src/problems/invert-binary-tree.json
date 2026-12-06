@@ -1,0 +1,187 @@
+{
+  "id": "invert-binary-tree",
+  "title": "Invert Binary Tree",
+  "difficulty": "Easy",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/invert-binary-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+invert+binary+tree",
+  "description": {
+    "statement": "Given the `root` of a binary tree, mirror it: swap the left and right child of **every** node. Return the root of the mirrored tree.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            4,
+            2,
+            7,
+            1,
+            3,
+            6,
+            9
+          ]
+        ],
+        "expected": [
+          4,
+          7,
+          2,
+          9,
+          6,
+          3,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 100",
+      "-100 ≤ Node.val ≤ 100"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        pass\n",
+  "fn": "invertTree",
+  "adapt": {
+    "args": [
+      "tree"
+    ],
+    "ret": "tree"
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          4,
+          2,
+          7,
+          1,
+          3,
+          6,
+          9
+        ]
+      ],
+      "expected": [
+        4,
+        7,
+        2,
+        9,
+        6,
+        3,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          null,
+          null,
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        3,
+        2,
+        5,
+        null,
+        null,
+        4
+      ]
+    }
+  ],
+  "hints": [
+    "What does mirroring a tree mean for a single node?",
+    "Swap the node's two children, then the subtrees below them still need mirroring too.",
+    "Pattern: recursion (DFS). Mirror the left and right subtrees, then swap them.",
+    "Base case: an empty tree mirrors to itself. Otherwise `root.left, root.right = invert(root.right), invert(root.left)`."
+  ],
+  "brute": "class Solution:\n    def invertTree(self, root):\n        q = deque([root])\n        while q:\n            node = q.popleft()\n            if node:\n                node.left, node.right = node.right, node.left\n                q.append(node.left)\n                q.append(node.right)\n        return root",
+  "solution": "class Solution:\n    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        if not root:\n            return None\n        root.left, root.right = self.invertTree(root.right), self.invertTree(root.left)\n        return root",
+  "lineNotes": {
+    "3": "Base case: an empty subtree is already mirrored.",
+    "5": "Mirror both subtrees, then cross them over in one step.",
+    "6": "Hand the mirrored subtree back up to the parent."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 2000 if big else rng.randint(0, 12))]\n"
+}
