@@ -261,6 +261,17 @@ function Today({ s, day, open }: { s: State; day: string; open: (id: string) => 
   const heroLabel = resume ? 'Continue where you left off' : queue[0] ? (s.cards[hero.id] ? 'Up next · Review' : 'Up next · New problem') : 'Practice more'
   const rest = queue.filter(p => p !== hero)
 
+  // Fetch today's problems and the editor in the background, so they open instantly and work offline.
+  const planIds = [hero, ...rest].filter(Boolean).map(p => p.id).join()
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const ignore = () => {} // best effort; opening the problem retries and reports errors
+      import('./Ladder').catch(ignore)
+      for (const pid of planIds.split(',').filter(Boolean)) loadProblem(pid).catch(ignore)
+    }, 2000)
+    return () => clearTimeout(id)
+  }, [planIds])
+
   return (
     <div className="page">
       <header className="page-head">

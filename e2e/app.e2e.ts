@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // Vite serves these to the page. Passed in as arguments (evaluate() serializes the callback), and as
 // variables so TypeScript doesn't try to resolve them from Node.
@@ -44,17 +44,26 @@ test('a quadratic solution is rejected as too slow', async ({ page }) => {
   expect(status).toBe('slow')
 })
 
+const click = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first().click()
+
+// A new user's setup: some practice, Blind 75, nothing solved yet, default pace.
+async function onboard(page: Page) {
+  for (const step of ['Get started', /^Some practice/, 'Continue', /^Blind 75/, 'Continue', "I'm new to these", 'Start learning'])
+    await click(page, step)
+}
+
+// Opens a problem with no concept lesson (so the editor shows right away) and runs the starter code.
+async function runReverseLinkedList(page: Page) {
+  await click(page, 'Learn')
+  await click(page, /^Reverse Linked List/)
+  await click(page, 'Run tests')
+  await expect(page.getByText(/\d+ of \d+ tests passing/)).toBeVisible({ timeout: 60_000 })
+}
+
 // Problems and the editor load on demand (src/data.ts, App.tsx); this is the path a new user takes.
 test('a new user can finish setup and open a problem', async ({ page }) => {
   await page.goto('/')
-  const click = (name: string | RegExp) => page.getByRole('button', { name }).first().click()
-  await click('Get started')
-  await click(/^Some practice/)
-  await click('Continue')
-  await click(/^Blind 75/)
-  await click('Continue')
-  await click("I'm new to these")
-  await click('Start learning')
+  await onboard(page)
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Contains Duplicate' })).toBeVisible()
 })
@@ -66,17 +75,18 @@ test('production build runs code under the security headers', async ({ page }) =
   page.on('console', m => /Content Security Policy|Refused to/.test(m.text()) && violations.push(m.text()))
   const res = await page.goto('http://localhost:4173/')
   expect(res?.headers()['content-security-policy']).toContain("default-src 'self'")
-  const click = (name: string | RegExp) => page.getByRole('button', { name }).first().click()
-  await click('Get started')
-  await click(/^Some practice/)
-  await click('Continue')
-  await click(/^Blind 75/)
-  await click('Continue')
-  await click("I'm new to these")
-  await click('Start learning')
-  await click('Learn')
-  await click(/^Reverse Linked List/)
-  await click('Run tests')
-  await expect(page.getByText(/\d+ of \d+ tests passing/)).toBeVisible({ timeout: 60_000 })
+  await onboard(page)
+  await runReverseLinkedList(page)
   expect(violations).toEqual([])
+})
+
+// PWA: after one online session, the app and the Python judge keep working with no network.
+test('works offline after the first visit', async ({ page, context }) => {
+  await page.goto('http://localhost:4173/')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await onboard(page)
+  await runReverseLinkedList(page) // caches the problem, the editor and Pyodide
+  await context.setOffline(true)
+  await page.reload()
+  await runReverseLinkedList(page)
 })
