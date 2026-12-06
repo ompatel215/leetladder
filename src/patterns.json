@@ -2,98 +2,121 @@
   {
     "id": "arrays-hashing",
     "name": "Arrays & Hashing",
-    "primer": [
-      "A hash map (Python dict) or hash set gives O(1) average lookup, insert and delete.",
-      "The core trade: spend O(n) extra memory to turn an O(n²) 'compare every pair' search into a single O(n) pass.",
-      "Signals: 'have I seen this before?', 'count occurrences', 'find the complement', 'group things that are equivalent'.",
-      "Pattern: walk the array once; for each item, ask the map a question, then record the item."
+    "tagline": "Remember what you've seen, instantly.",
+    "intro": [
+      {
+        "title": "Looking back is slow",
+        "body": "To know whether you've seen a number before, you could re-scan everything you've already passed. For 1,000 numbers, that's about 500,000 comparisons."
+      },
+      {
+        "title": "Keep a \"seen\" box",
+        "body": "Drop every number you pass into a box. A Python set (or dict) can tell you instantly whether something is inside, no matter how full it gets."
+      },
+      {
+        "title": "One pass is enough",
+        "body": "Walk the list once. For each number, first ask the box, then add the number to it. That's the whole pattern, and it's behind Two Sum, Contains Duplicate and Group Anagrams."
+      }
     ],
     "quiz": [
       {
-        "q": "What is the average time to check `x in my_set`?",
-        "choices": ["O(1)", "O(log n)", "O(n)"],
+        "q": "The box holds {4, 7, 2}. The next number is 2. What happens?",
+        "choices": ["Add 2 to the box", "2 is a duplicate, so stop", "Start over"],
+        "answer": 1,
+        "why": "2 is already in the box, so you've seen it before."
+      },
+      {
+        "q": "Why is the box faster than re-scanning the list?",
+        "choices": [
+          "A set finds things without checking every item",
+          "Sets keep numbers sorted",
+          "It isn't faster"
+        ],
         "answer": 0,
-        "why": "Hashing jumps straight to the bucket. A list would be O(n)."
+        "why": "A set jumps straight to where an item would be stored. A list has to check item by item."
       },
       {
-        "q": "You need to know if any value appears twice. Best tool?",
-        "choices": ["Sort, then binary search each value", "A set of values seen so far", "Two nested loops"],
+        "q": "Two Sum with target 9. You're at the number 7. What do you ask the box?",
+        "choices": ["Is 7 in the box?", "Is 2 in the box?", "Is 9 in the box?"],
         "answer": 1,
-        "why": "One pass: if the value is already in the set, it's a duplicate. O(n) time."
-      },
-      {
-        "q": "What do you give up by using a hash map?",
-        "choices": ["Correctness", "Extra O(n) memory", "The ability to iterate"],
-        "answer": 1,
-        "why": "Hashing trades space for time."
+        "why": "7 needs a partner of 9 - 7 = 2. If 2 was seen earlier, you have your pair."
       }
     ]
   },
   {
     "id": "two-pointers",
     "name": "Two Pointers",
-    "primer": [
-      "Keep two indices, usually one at each end (left, right), and move them toward each other.",
-      "Works when the input is sorted or symmetric, so each comparison tells you which pointer to move.",
-      "Every step discards at least one element, so the whole scan is O(n) with O(1) extra space.",
-      "Signals: sorted array, palindrome, 'pair that sums to', 'maximize area/width'."
+    "tagline": "Squeeze from both ends.",
+    "intro": [
+      {
+        "title": "Sorted means direction",
+        "body": "In a sorted list, the left end holds the smallest number and the right end the biggest. That order tells you which way to move."
+      },
+      {
+        "title": "One finger on each end",
+        "body": "Looking for two numbers with a target sum? If the sum is too big, move the right finger left to get smaller. If it's too small, move the left finger right."
+      },
+      {
+        "title": "Every move rules something out",
+        "body": "Each step throws away a number that can't be in the answer, so a single pass finds it, with no extra memory."
+      }
     ],
     "quiz": [
       {
-        "q": "In a sorted array, the pair sum is too small. Which pointer moves?",
-        "choices": ["Left pointer right", "Right pointer left", "Both"],
-        "answer": 0,
-        "why": "Moving left rightward picks a bigger value and raises the sum."
+        "q": "List [2, 5, 9, 12], target 14. Left is on 2 and right is on 12. What now?",
+        "choices": ["Move left", "Move right", "Found the pair"],
+        "answer": 2,
+        "why": "2 + 12 = 14. That's the target."
       },
       {
-        "q": "Extra space for a classic two-pointer scan?",
-        "choices": ["O(1)", "O(n)", "O(n log n)"],
-        "answer": 0,
-        "why": "Just two integers."
-      },
-      {
-        "q": "Why does two pointers usually need sorted input?",
-        "choices": [
-          "Python requires it",
-          "Order tells you which direction improves the answer",
-          "It makes the code shorter"
-        ],
+        "q": "The sum is 17 but the target is 10. Which finger moves?",
+        "choices": ["Left finger moves right", "Right finger moves left"],
         "answer": 1,
-        "why": "Without order, a comparison can't tell you which element to discard."
+        "why": "The sum is too big. Moving the right finger left picks a smaller number."
+      },
+      {
+        "q": "Checking whether \"level\" is a palindrome: the outer letters match. What next?",
+        "choices": ["Move both fingers inward", "Move only the left finger", "Reverse the word"],
+        "answer": 0,
+        "why": "That pair matched, so step both inward and compare the next pair."
       }
     ]
   },
   {
     "id": "stack",
     "name": "Stack",
-    "primer": [
-      "A stack is Last In, First Out (LIFO): you push to the top and pop from the top. In Python, a list's append() and pop() are both O(1).",
-      "Use it when the most recent unfinished thing is the one to resolve next.",
-      "Signals: matching brackets, undo, nested structure, 'next greater element', evaluating expressions.",
-      "Pattern: push things that are waiting; when the current item resolves the top, pop it."
+    "tagline": "Last in, first out.",
+    "intro": [
+      {
+        "title": "A pile of plates",
+        "body": "You can only add a plate to the top, and only take the top plate off. The last plate you put on is the first one you take off."
+      },
+      {
+        "title": "Remember what's still open",
+        "body": "Open brackets wait on the pile. A closing bracket must match the plate on top, which is the most recent one still open."
+      },
+      {
+        "title": "In Python",
+        "body": "A plain list is a stack: stack.append(x) puts x on top, stack[-1] peeks at the top, and stack.pop() takes it off."
+      }
     ],
     "quiz": [
       {
-        "q": "Push 1, push 2, push 3, then pop. What comes out?",
-        "choices": ["1", "3", "2"],
+        "q": "The pile (bottom to top) is ( [. The next character is ). Is that OK?",
+        "choices": ["Yes, pop it", "No: the top is [, not ("],
         "answer": 1,
-        "why": "Last in, first out."
+        "why": ") must close the most recent opener, which is [. Mismatch."
       },
       {
-        "q": "For '([)]', why does a counter of open brackets fail but a stack works?",
-        "choices": [
-          "Counters are slow",
-          "The stack remembers which bracket must close next",
-          "Stacks use less memory"
-        ],
-        "answer": 1,
-        "why": "Order matters: ')' must close the most recent open, which is '['. Mismatch."
+        "q": "Push 1, push 2, push 3, then pop. What comes off?",
+        "choices": ["1", "2", "3"],
+        "answer": 2,
+        "why": "The last one in is the first one out."
       },
       {
-        "q": "Cost of `stack.pop()` on a Python list?",
-        "choices": ["O(1)", "O(n)", "O(log n)"],
-        "answer": 0,
-        "why": "Popping from the end needs no shifting."
+        "q": "The string ends and ( is still on the pile. Valid?",
+        "choices": ["Yes", "No: it was never closed"],
+        "answer": 1,
+        "why": "Every opener must be closed. A leftover means something was left open."
       }
     ]
   }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Problem } from './data'
-import { addDays, bumpStreak, dailyQueue, gradeAttempt, pullSibling, schedule, type Card, type Grade } from './srs'
+import { addDays, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, streakCount, type Card, type Grade } from './srs'
 
 const D = '2026-01-01'
 const run = (grades: Grade[]) => {
@@ -66,14 +66,23 @@ test('daily queue: due reviews oldest first, plus one new problem unless one was
   expect(dailyQueue(probs, cards, D, false, 1).map(p => p.id)).toEqual(['a', 'd'])
 })
 
-test('streak: consecutive days grow, freezes cover gaps, earned every 7 days', () => {
-  const s0 = { count: 0, lastDay: '', freezes: 0 }
-  let s = bumpStreak(s0, D)
-  expect(s).toEqual({ count: 1, lastDay: D, freezes: 0 })
-  expect(bumpStreak(s, D)).toBe(s)
-  for (let i = 1; i < 7; i++) s = bumpStreak(s, addDays(D, i))
-  expect(s).toMatchObject({ count: 7, freezes: 1 })
-  s = bumpStreak(s, addDays(D, 8)) // missed one day, freeze used
-  expect(s).toMatchObject({ count: 8, freezes: 0 })
-  expect(bumpStreak(s, addDays(D, 10)).count).toBe(1) // missed one, no freeze
+test('streak: consecutive active days, today optional until done', () => {
+  const a = { [addDays(D, -2)]: 1, [addDays(D, -1)]: 3 }
+  expect(streakCount(a, [], D)).toBe(2)
+  expect(streakCount({ ...a, [D]: 1 }, [], D)).toBe(3)
+  expect(streakCount(a, [], addDays(D, 1))).toBe(0) // a missed day resets: strict
+  expect(streakCount({}, [], D)).toBe(0)
+})
+
+test('reignite: 1-2 missed days, once per 7 days, refilled days count', () => {
+  const a = { [addDays(D, -5)]: 1, [addDays(D, -4)]: 1, [addDays(D, -3)]: 2 }
+  const offer = reigniteOffer(a, [], [], D)!
+  expect(offer.missed.sort()).toEqual([addDays(D, -2), addDays(D, -1)])
+  expect(offer.prior).toBe(3)
+  expect(streakCount({ ...a, [D]: 3 }, offer.missed, D)).toBe(6)
+  expect(reigniteOffer(a, [], [addDays(D, -3)], D)).toBeNull() // used this week
+  expect(reigniteOffer(a, [], [addDays(D, -7)], D)).not.toBeNull()
+  expect(reigniteOffer({ [addDays(D, -4)]: 1 }, [], [], D)).toBeNull() // 3 missed: too late
+  expect(reigniteOffer({ [addDays(D, -1)]: 1 }, [], [], D)).toBeNull() // nothing missed
+  expect(reigniteOffer({}, [], [], D)).toBeNull()
 })

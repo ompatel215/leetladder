@@ -1,15 +1,17 @@
-import type { Card, Streak } from './srs'
+import type { Activity, Card } from './srs'
 
 export type State = {
   xp: number
   cards: Record<string, Card>
   seenPatterns: string[]
-  streak: Streak
+  activity: Activity
+  repaired: string[] // missed days refilled by a reignite
+  repairs: string[] // days a reignite was used (once per week)
   newDay: string // last day a new problem was learned (caps new problems at 1/day)
 }
 
 const KEY = 'leetladder'
-const EMPTY: State = { xp: 0, cards: {}, seenPatterns: [], streak: { count: 0, lastDay: '', freezes: 0 }, newDay: '' }
+const EMPTY: State = { xp: 0, cards: {}, seenPatterns: [], activity: {}, repaired: [], repairs: [], newDay: '' }
 
 export function load(): State {
   try {

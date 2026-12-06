@@ -50,20 +50,31 @@ export function pullSibling(cards: Record<string, Card>, problems: Problem[], fa
   return sib ? { ...cards, [sib.id]: { ...cards[sib.id], due: tomorrow } } : cards
 }
 
-export type Streak = { count: number; lastDay: string; freezes: number }
-const MAX_FREEZES = 2
+export type Activity = Record<string, number> // day -> items done (passes, reviews, puzzles, lessons)
+export const REIGNITE_ITEMS = 3
+const REIGNITE_MAX_GAP = 2
+const REIGNITE_COOLDOWN = 7
 
-// Freezes cover missed days; one is earned every 7-day streak.
-export function bumpStreak(s: Streak, day: string): Streak {
-  if (s.lastDay === day) return s
-  const missed = s.lastDay ? Math.round((+new Date(day) - +new Date(s.lastDay)) / 864e5) - 1 : Infinity
-  let { count, freezes } = s
-  if (missed <= freezes) {
-    freezes -= missed
-    count++
-  } else count = 1
-  if (count % 7 === 0) freezes = Math.min(freezes + 1, MAX_FREEZES)
-  return { count, lastDay: day, freezes }
+const active = (a: Activity, repaired: string[], d: string) => (a[d] ?? 0) > 0 || repaired.includes(d)
+
+// Consecutive active days ending today, or yesterday if today isn't done yet.
+export function streakCount(a: Activity, repaired: string[], day: string) {
+  let d = active(a, repaired, day) ? day : addDays(day, -1)
+  let n = 0
+  for (; active(a, repaired, d); d = addDays(d, -1)) n++
+  return n
+}
+
+// Strict daily streak, but once a week a 1–2 day gap can be refilled by doing REIGNITE_ITEMS today.
+export function reigniteOffer(a: Activity, repaired: string[], repairs: string[], day: string) {
+  const missed: string[] = []
+  let d = addDays(day, -1)
+  for (; !active(a, repaired, d); d = addDays(d, -1)) {
+    missed.push(d)
+    if (missed.length > REIGNITE_MAX_GAP) return null
+  }
+  if (missed.length === 0 || repairs.some(r => r > addDays(day, -REIGNITE_COOLDOWN))) return null
+  return { missed, prior: streakCount(a, repaired, d) }
 }
 
 export const level = (xp: number) => Math.floor(Math.sqrt(xp / 50)) + 1

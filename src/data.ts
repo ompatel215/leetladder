@@ -24,7 +24,7 @@ export type Problem = {
 }
 
 export type Quiz = { q: string; choices: string[]; answer: number; why: string }
-export type Pattern = { id: string; name: string; primer: string[]; quiz: Quiz[] }
+export type Pattern = { id: string; name: string; tagline: string; intro: { title: string; body: string }[]; quiz: Quiz[] }
 
 import patternData from './patterns.json'
 export const patterns = patternData as Pattern[]

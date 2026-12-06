@@ -5,43 +5,49 @@ import { EditorView, keymap } from '@codemirror/view'
 import { indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
-import { patternById, type Pattern, type Problem } from './data'
+import { patternById, type Problem } from './data'
+import Lesson from './Lesson'
 import { runTests, warmUp, type RunResult } from './runner'
 import type { Attempt, Grade } from './srs'
+import { Icon } from './ui'
 
 export type PassSummary = { grade: Grade; days: number; xp: number; review: boolean }
 
 type Props = {
   problem: Problem
-  showPrimer: boolean
-  onPrimerDone: () => void
+  showLesson: boolean
+  onLessonDone: () => void
   onXp: (n: number) => void
+  onItem: () => void
   onPass: (a: Attempt) => PassSummary
   onBack: () => void
 }
 
-type Step = 'primer' | 'code' | 'walkthrough' | 'parsons'
+type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons'
 const RUNGS = ['Concept', 'Attempt', 'Understand', 'Rebuild', 'Code it']
 const GRADE_MSG = [
   "You learned it today. Tomorrow you'll code it without help.",
   'Solid. A few more reps and it sticks.',
   'Nice, you know this one.',
-  'Clean solve! No hints, on time.',
+  'Clean solve: no hints, on time.',
 ]
+const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
-export default function Ladder({ problem: p, showPrimer, onPrimerDone, onXp, onPass, onBack }: Props) {
-  const [step, setStep] = useState<Step>(showPrimer ? 'primer' : 'code')
+export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
+  const [step, setStep] = useState<Step>(showLesson ? 'lesson' : 'code')
   const [code, setCode] = useState(p.starter)
   const [hints, setHints] = useState(0)
   const [viewedSolution, setViewedSolution] = useState(false)
   const [usedParsons, setUsedParsons] = useState(false)
   const [run, setRun] = useState<RunResult | null>(null)
   const [running, setRunning] = useState(false)
-  const [passed, setPassed] = useState<PassSummary | null>(null)
+  const [passed, setPassed] = useState<(PassSummary & { secs: number }) | null>(null)
+  const [sheet, setSheet] = useState(false)
   const [start] = useState(() => Date.now())
   useEffect(warmUp, [])
 
-  const rung = passed ? 5 : step === 'primer' ? 0 : step === 'walkthrough' ? 2 : step === 'parsons' ? 3 : viewedSolution ? 4 : 1
+  const rung = passed ? 5 : step === 'lesson' ? 0 : step === 'walkthrough' ? 2 : step === 'parsons' ? 3 : viewedSolution ? 4 : 1
+  const pattern = patternById(p.pattern)
 
   async function runIt() {
     setRunning(true)
@@ -49,8 +55,10 @@ export default function Ladder({ problem: p, showPrimer, onPrimerDone, onXp, onP
     setRun(r)
     setRunning(false)
     if (!passed && !r.error && r.results.length > 0 && r.results.every(t => t.pass)) {
-      confetti({ particleCount: 160, spread: 90, origin: { y: 0.7 } })
-      setPassed(onPass({ viewedSolution, hints, usedParsons, minutes: (Date.now() - start) / 60000 }))
+      confetti({ particleCount: 160, spread: 90, origin: { y: 0.7 }, colors: CONFETTI_COLORS })
+      const secs = Math.round((Date.now() - start) / 1000)
+      setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }), secs })
+      setSheet(true)
     }
   }
 
@@ -61,79 +69,96 @@ export default function Ladder({ problem: p, showPrimer, onPrimerDone, onXp, onP
   }
 
   return (
-    <div className="ladder">
-      <header className="problem-head">
-        <button className="link" onClick={onBack}>← Today</button>
-        <h2>{p.title}</h2>
-        <span className={`diff ${p.difficulty}`}>{p.difficulty}</span>
-        <button className="link" onClick={() => setStep('primer')}>{patternById(p.pattern).name}</button>
-        <a href={p.leetcodeUrl} target="_blank" rel="noreferrer">LeetCode ↗</a>
+    <div className="page">
+      <button className="back" onClick={onBack}>
+        <Icon name="chevronLeft" /> Today
+      </button>
+      <header className="page-head">
+        <h1>{p.title}</h1>
+        <div className="meta">
+          <span className={`pill ${p.difficulty}`}>{p.difficulty}</span>
+          <button className="pill" onClick={() => setStep('lesson')}>{pattern.name}</button>
+          <a className="pill" href={p.leetcodeUrl} target="_blank" rel="noreferrer">
+            LeetCode <Icon name="external" size={14} />
+          </a>
+        </div>
       </header>
 
-      <ol className="rungs">
+      <ol className="stepper">
         {RUNGS.map((r, i) => (
-          <li key={r} className={i < rung ? 'done' : i === rung ? 'now' : ''}>{r}</li>
+          <li key={r} className={i < rung ? 'done' : i === rung ? 'now' : ''}>
+            <i />
+            <span>{r}</span>
+          </li>
         ))}
       </ol>
 
-      {step === 'primer' && (
-        <Primer
-          pattern={patternById(p.pattern)}
+      {step === 'lesson' && (
+        <Lesson
+          pattern={pattern}
           onXp={onXp}
           onDone={() => {
-            onPrimerDone()
+            onLessonDone()
             setStep('code')
           }}
         />
       )}
 
       {step === 'code' && (
-        <section>
-          <p className="summary">{p.summary}</p>
+        <>
+          <p className="card prose">{p.summary}</p>
           <Editor value={code} onChange={setCode} />
           <div className="actions">
-            <button className="primary" onClick={runIt} disabled={running}>
-              {running ? 'Running…' : 'Run tests'}
+            <button className="btn filled" onClick={runIt} disabled={running}>
+              <Icon name="play" size={16} /> {running ? 'Running…' : 'Run tests'}
             </button>
             {hints < p.hints.length && !viewedSolution && (
-              <button onClick={() => setHints(h => h + 1)}>
-                Hint {hints + 1}/{p.hints.length}
+              <button className="btn tinted" onClick={() => setHints(h => h + 1)}>
+                <Icon name="bulb" size={16} /> Hint {hints + 1} of {p.hints.length}
               </button>
             )}
             {viewedSolution ? (
-              <button onClick={() => setStep('walkthrough')}>Walkthrough</button>
+              <button className="btn plain" onClick={() => setStep('walkthrough')}>Walkthrough</button>
             ) : (
               <button
+                className="btn plain"
                 onClick={() => {
                   setViewedSolution(true)
                   setStep('walkthrough')
                 }}
               >
-                I'm stuck: show solution
+                I'm stuck, show me
               </button>
+            )}
+            {passed && !sheet && (
+              <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
             )}
           </div>
           {hints > 0 && (
-            <ol className="hints">
-              {p.hints.slice(0, hints).map(h => <li key={h}>{h}</li>)}
-            </ol>
+            <ul className="list">
+              {p.hints.slice(0, hints).map((h, i) => (
+                <li key={h} className="row hint">
+                  <span className="row-icon">{i + 1}</span>
+                  {h}
+                </li>
+              ))}
+            </ul>
           )}
           {run && <Results p={p} run={run} />}
-          {passed && <Win p={p} s={passed} onXp={onXp} onBack={onBack} />}
-        </section>
+        </>
       )}
 
       {step === 'walkthrough' && (
-        <section>
-          <p className="summary">{p.summary}</p>
-          <details>
+        <>
+          <p className="card prose">{p.summary}</p>
+          <details className="card">
             <summary>Start from brute force</summary>
             <pre>{p.brute}</pre>
           </details>
-          <h3>
-            Optimal: {p.complexity.time} time · {p.complexity.space} space
+          <h3 className="section-title">
+            Optimal · {p.complexity.time} time · {p.complexity.space} space
           </h3>
-          <ol className="walk">
+          <ol className="walk card">
             {p.solution.split('\n').map((line, i) => (
               <li key={i}>
                 <pre>{line}</pre>
@@ -141,31 +166,41 @@ export default function Ladder({ problem: p, showPrimer, onPrimerDone, onXp, onP
               </li>
             ))}
           </ol>
-          <a href={p.videoUrl} target="_blank" rel="noreferrer">Watch the NeetCode explanation ↗</a>
+          <a className="inline-link" href={p.videoUrl} target="_blank" rel="noreferrer">
+            Watch the NeetCode explanation <Icon name="external" size={14} />
+          </a>
           <div className="actions">
             <button
-              className="primary"
+              className="btn filled"
               onClick={() => {
                 setUsedParsons(true)
                 setStep('parsons')
               }}
             >
-              Rebuild it: puzzle →
+              Rebuild it
             </button>
-            <button onClick={fromBlank}>Code it from blank</button>
+            <button className="btn plain" onClick={fromBlank}>Code it from blank</button>
           </div>
-        </section>
+        </>
       )}
 
       {step === 'parsons' && (
-        <section>
-          <p>Tap the lines in order to rebuild the solution. Tap a placed line to send it back.</p>
-          <Parsons solution={p.solution} onSolved={() => onXp(10)} />
+        <>
+          <p className="hint-text">Tap the lines in order. Tap a placed line to send it back.</p>
+          <Parsons
+            solution={p.solution}
+            onSolved={() => {
+              onXp(10)
+              onItem()
+            }}
+          />
           <div className="actions">
-            <button className="primary" onClick={fromBlank}>Now code it from blank →</button>
+            <button className="btn filled" onClick={fromBlank}>Now code it from blank</button>
           </div>
-        </section>
+        </>
       )}
+
+      {sheet && passed && <FinishSheet p={p} s={passed} onXp={onXp} onClose={() => setSheet(false)} onBack={onBack} />}
     </div>
   )
 }
@@ -197,87 +232,79 @@ function Editor({ value, onChange }: { value: string; onChange: (s: string) => v
 }
 
 function Results({ p, run }: { p: Problem; run: RunResult }) {
-  if (run.error) return <pre className="results err">{run.error}</pre>
+  if (run.error) return <pre className="card error">{run.error}</pre>
   const show = (x: unknown) => JSON.stringify(x)
+  const passing = run.results.filter(r => r.pass).length
   return (
-    <div className="results">
-      {run.results.map((r, i) => (
-        <div key={i} className={r.pass ? 'pass' : 'fail'}>
-          {r.pass ? '✓' : '✗'} ({p.tests[i].args.map(show).join(', ')}) → {show(p.tests[i].expected)}
-          {!r.pass && <span> · got {r.error ?? show(r.got)}</span>}
-        </div>
-      ))}
-      {run.stdout && <pre>{run.stdout}</pre>}
-    </div>
+    <>
+      <h3 className="section-title">
+        {passing} of {run.results.length} tests passing
+      </h3>
+      <ul className="list results">
+        {run.results.map((r, i) => (
+          <li key={i} className={`row ${r.pass ? 'pass' : 'fail'}`}>
+            <Icon name={r.pass ? 'check' : 'x'} size={16} />
+            <code>
+              ({p.tests[i].args.map(show).join(', ')}) → {show(p.tests[i].expected)}
+              {!r.pass && <span className="got"> · got {r.error ?? show(r.got)}</span>}
+            </code>
+          </li>
+        ))}
+      </ul>
+      {run.stdout && <pre className="card stdout">{run.stdout}</pre>}
+    </>
   )
 }
 
-function Win({ p, s, onXp, onBack }: { p: Problem; s: PassSummary; onXp: (n: number) => void; onBack: () => void }) {
+function FinishSheet({
+  p,
+  s,
+  onXp,
+  onClose,
+  onBack,
+}: {
+  p: Problem
+  s: PassSummary & { secs: number }
+  onXp: (n: number) => void
+  onClose: () => void
+  onBack: () => void
+}) {
   const [pick, setPick] = useState<string | null>(null)
   const choices = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)']
+  const time = `${Math.floor(s.secs / 60)}:${String(s.secs % 60).padStart(2, '0')}`
   return (
-    <div className="win">
-      <strong>All tests pass! +{s.xp} XP</strong>
-      <p>
-        {s.review ? `${GRADE_MSG[s.grade]} Next review in ${s.days} day${s.days === 1 ? '' : 's'}.` : 'Practice rep. Your review schedule is unchanged.'}
-      </p>
-      <p>Bonus: what's the time complexity of the optimal solution?</p>
-      <div className="choices">
-        {choices.map(c => (
-          <button
-            key={c}
-            disabled={pick !== null}
-            className={pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}
-            onClick={() => {
-              setPick(c)
-              if (c === p.complexity.time) onXp(5)
-            }}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-      <button className="primary" onClick={onBack}>Back to today</button>
-    </div>
-  )
-}
-
-function Primer({ pattern, onXp, onDone }: { pattern: Pattern; onXp: (n: number) => void; onDone: () => void }) {
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [combo, setCombo] = useState(0)
-  return (
-    <section>
-      <h3>Concept: {pattern.name}</h3>
-      <ul className="primer">
-        {pattern.primer.map(t => <li key={t}>{t}</li>)}
-      </ul>
-      {pattern.quiz.map((q, qi) => (
-        <div className="quiz" key={q.q}>
-          <p>{q.q}</p>
-          <div className="choices">
-            {q.choices.map((c, ci) => (
-              <button
-                key={c}
-                disabled={qi in answers}
-                className={!(qi in answers) ? '' : ci === q.answer ? 'right' : ci === answers[qi] ? 'wrong' : ''}
-                onClick={() => {
-                  setAnswers(a => ({ ...a, [qi]: ci }))
-                  if (ci === q.answer) {
-                    onXp(5 + combo * 2)
-                    setCombo(c => c + 1)
-                  } else setCombo(0)
-                }}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-          {qi in answers && <p className="why">{q.why}</p>}
+    <div className="backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-label="Problem solved" onClick={e => e.stopPropagation()}>
+        <div className="seal">
+          <Icon name="check" size={40} />
         </div>
-      ))}
-      {combo >= 2 && <p className="combo">🔥 Combo ×{combo}</p>}
-      <button className="primary" onClick={onDone}>Start the problem →</button>
-    </section>
+        <h2>Solved</h2>
+        <p className="muted">{s.review ? GRADE_MSG[s.grade] : 'Practice rep. Your review schedule is unchanged.'}</p>
+        <div className="tiles-row">
+          <div className="stat xp"><b>+{s.xp}</b><span>XP</span></div>
+          <div className="stat"><b>{time}</b><span>Time</span></div>
+          <div className="stat review"><b>{s.review ? `${s.days}d` : '—'}</b><span>Next review</span></div>
+        </div>
+        <p className="bonus">Bonus +5 XP: time complexity of the optimal solution?</p>
+        <div className="choices">
+          {choices.map(c => (
+            <button
+              key={c}
+              disabled={pick !== null}
+              className={`choice ${pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}`}
+              onClick={() => {
+                setPick(c)
+                if (c === p.complexity.time) onXp(5)
+              }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <button className="cta" onClick={onBack}>Continue</button>
+        <button className="btn plain wide" onClick={onClose}>Look at my code</button>
+      </div>
+    </div>
   )
 }
 
@@ -302,14 +329,15 @@ function Parsons({ solution, onSolved }: { solution: string; onSolved: () => voi
     setPlaced(next)
     setPool(pool.filter(x => x !== l))
     if (next.length === lines.length && next.every((x, k) => x.t === lines[k])) {
-      confetti({ particleCount: 70, spread: 60 })
+      confetti({ particleCount: 70, spread: 60, colors: CONFETTI_COLORS })
       onSolved()
     }
   }
 
   return (
     <div className="parsons">
-      <div className="placed">
+      <div className={`placed ${solved ? 'solved' : ''}`}>
+        {placed.length === 0 && <p className="placeholder">Your solution builds here</p>}
         {placed.map((l, k) => (
           <button
             key={l.i}
@@ -323,15 +351,17 @@ function Parsons({ solution, onSolved }: { solution: string; onSolved: () => voi
             {l.t}
           </button>
         ))}
-        {solved && <p className="combo">Rebuilt! +10 XP</p>}
+        {solved && <p className="solved-msg"><Icon name="check" size={16} /> Rebuilt. +10 XP</p>}
       </div>
-      <div className="pool">
-        {pool.map(l => (
-          <button key={l.i} className="line" onClick={() => place(l)}>
-            {l.t}
-          </button>
-        ))}
-      </div>
+      {pool.length > 0 && (
+        <div className="pool">
+          {pool.map(l => (
+            <button key={l.i} className="line" onClick={() => place(l)}>
+              {l.t}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
