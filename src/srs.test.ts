@@ -111,7 +111,7 @@ test('medals: bronze when all solved, silver when all reviewed, gold when all ma
   expect(medal(ps, { a: { ...card(D), mastered: true }, b: { ...card(D), mastered: true } })).toBe('gold')
 })
 
-test('catalog: list sizes, unique slugs, every built problem is catalogued', () => {
+test('catalog: list sizes, unique slugs, every built problem is catalogued, Blind 75 + NC150 all built', () => {
   expect(inList('blind75')).toHaveLength(75)
   expect(inList('nc150')).toHaveLength(150)
   expect(new Set(CATALOG.map(e => e.slug)).size).toBe(CATALOG.length)
@@ -120,7 +120,8 @@ test('catalog: list sizes, unique slugs, every built problem is catalogued', () 
     const entry = CATALOG.find(e => e.slug === p.id)!
     expect(p.pattern, p.id).toBe(slugify(entry.category))
   }
-  for (const e of inList('starter')) expect(problems.some(p => p.id === e.slug), e.slug).toBe(true)
+  for (const list of ['starter', 'blind75', 'nc150'] as const)
+    for (const e of inList(list)) expect(problems.some(p => p.id === e.slug), e.slug).toBe(true)
 })
 
 test('seeded prior work: cold checks in after 1-3 weeks, shaky within days, verified by the first real review', () => {

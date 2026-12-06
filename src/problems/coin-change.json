@@ -1,0 +1,164 @@
+{
+  "id": "coin-change",
+  "title": "Coin Change",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/coin-change/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+coin+change",
+  "description": {
+    "statement": "You have an unlimited supply of coins of each value in `coins`, and you need to pay exactly `amount`.\n\nReturn the **fewest coins** that add up to `amount`. If it can't be done, return `-1`.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            5
+          ],
+          11
+        ],
+        "expected": 3,
+        "explanation": "11 = 5 + 5 + 1."
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          3
+        ],
+        "expected": -1,
+        "explanation": "Only even totals are possible with 2s."
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0,
+        "explanation": "Paying 0 takes no coins."
+      }
+    ],
+    "constraints": [
+      "1 ≤ coins.length ≤ 12",
+      "1 ≤ coins[i] ≤ 2³¹ − 1",
+      "0 ≤ amount ≤ 10⁴"
+    ]
+  },
+  "starter": "class Solution:\n    def coinChange(self, coins: List[int], amount: int) -> int:\n        pass\n",
+  "fn": "coinChange",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          5
+        ],
+        11
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        3
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          4
+        ],
+        6
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          5,
+          3
+        ],
+        7
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          2147483647
+        ],
+        2
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          3,
+          7,
+          405
+        ],
+        14
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          5,
+          10
+        ],
+        18
+      ],
+      "expected": 5
+    }
+  ],
+  "hints": [
+    "Taking the biggest coin first doesn't always work: try coins [1, 3, 4] and amount 6. What smaller questions does the answer depend on?",
+    "The fewest coins for amount a is 1 + the fewest coins for a − c, minimized over every coin c ≤ a.",
+    "Pattern: 1-D bottom-up DP over amounts 0..amount (unbounded knapsack).",
+    "dp = [amount + 1] * (amount + 1); dp[0] = 0. For a in 1..amount, for c in coins: if a − c ≥ 0: dp[a] = min(dp[a], 1 + dp[a − c]). Return dp[amount] if it changed, else −1."
+  ],
+  "brute": "class Solution:\n    def coinChange(self, coins, amount):\n        def go(a):\n            if a == 0:\n                return 0\n            best = float(\"inf\")\n            for c in coins:\n                if c <= a:\n                    best = min(best, 1 + go(a - c))\n            return best\n        res = go(amount)\n        return -1 if res == float(\"inf\") else res",
+  "solution": "class Solution:\n    def coinChange(self, coins: List[int], amount: int) -> int:\n        dp = [amount + 1] * (amount + 1)\n        dp[0] = 0\n        for a in range(1, amount + 1):\n            for c in coins:\n                if a - c >= 0:\n                    dp[a] = min(dp[a], 1 + dp[a - c])\n        return dp[amount] if dp[amount] != amount + 1 else -1",
+  "lineNotes": {
+    "3": "amount + 1 acts as infinity: no answer can use more than amount coins.",
+    "4": "Zero coins make zero.",
+    "5": "Smaller amounts are solved first, so dp[a − c] is final when we need it.",
+    "8": "Use one coin c, then the best way to make the remainder.",
+    "9": "Still 'infinity' means the amount is unreachable."
+  },
+  "complexity": {
+    "time": "O(amount·n)",
+    "space": "O(amount)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        coins = [rng.randint(3, 500) for _ in range(11)] + [rng.randint(1, 2**31 - 1)]\n        return [coins, 10000]\n    k = rng.randint(1, 3)\n    return [rand_ints(rng, k, 1, 10), rng.randint(0, 15)]\n"
+}

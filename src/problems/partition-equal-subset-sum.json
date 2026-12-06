@@ -1,0 +1,168 @@
+{
+  "id": "partition-equal-subset-sum",
+  "title": "Partition Equal Subset Sum",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/partition-equal-subset-sum/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+partition+equal+subset+sum",
+  "description": {
+    "statement": "Given an array of positive integers `nums`, return `true` if you can split it into **two groups with equal sums** (every element goes into exactly one group), and `false` otherwise.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            5,
+            11,
+            5
+          ]
+        ],
+        "expected": true,
+        "explanation": "[1, 5, 5] and [11] both sum to 11."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        "expected": false,
+        "explanation": "The total is 11, which is odd, so no even split exists."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 200",
+      "1 ≤ nums[i] ≤ 100"
+    ]
+  },
+  "starter": "class Solution:\n    def canPartition(self, nums: List[int]) -> bool:\n        pass\n",
+  "fn": "canPartition",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          5,
+          11,
+          5
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          5
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          2,
+          2
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          3,
+          3,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          2,
+          2,
+          3,
+          5
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "If both groups have equal sums, what must each group's sum be?",
+    "Each group sums to total / 2, so the question becomes: is there a subset summing to target = total / 2? An odd total is an instant no.",
+    "Pattern: 0/1 knapsack DP over reachable sums.",
+    "dp = {0}. For each n: add t + n for every t in dp (only up to target). If target appears, return True. Return False at the end."
+  ],
+  "brute": "class Solution:\n    def canPartition(self, nums):\n        def go(i, a, b):\n            if i == len(nums):\n                return a == b\n            return go(i + 1, a + nums[i], b) or go(i + 1, a, b + nums[i])\n        return go(0, 0, 0)",
+  "solution": "class Solution:\n    def canPartition(self, nums: List[int]) -> bool:\n        total = sum(nums)\n        if total % 2:\n            return False\n        target = total // 2\n        dp = {0}\n        for n in nums:\n            dp |= {t + n for t in dp if t + n <= target}\n            if target in dp:\n                return True\n        return False",
+  "lineNotes": {
+    "4": "Two equal integer halves need an even total.",
+    "6": "Now it's a subset-sum question: can some subset reach exactly half?",
+    "7": "dp holds every subset sum reachable so far; the empty subset gives 0.",
+    "9": "Each old sum either skips n or adds it. The set on the right is built first, so n is used at most once.",
+    "10": "Found a subset with half the total; the rest is the other half."
+  },
+  "complexity": {
+    "time": "O(n·sum)",
+    "space": "O(sum)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = [2 * rng.randint(1, 50) for _ in range(200)]\n        if sum(nums) % 4 == 0:\n            nums[0] = nums[0] + 2 if nums[0] < 100 else nums[0] - 2\n        return [nums]\n    return [rand_ints(rng, rng.randint(1, 12), 1, 10)]\n"
+}

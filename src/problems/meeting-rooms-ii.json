@@ -1,0 +1,225 @@
+{
+  "id": "meeting-rooms-ii",
+  "title": "Meeting Rooms II",
+  "difficulty": "Medium",
+  "pattern": "intervals",
+  "leetcodeUrl": "https://leetcode.com/problems/meeting-rooms-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+meeting+rooms+ii",
+  "description": {
+    "statement": "You're given a list of meeting times `intervals[i] = [startᵢ, endᵢ]`. Return the **minimum number of rooms** needed so every meeting gets a room.\n\nA room freed at time `t` can be reused by a meeting that starts at `t`.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              0,
+              30
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              15,
+              20
+            ]
+          ]
+        ],
+        "expected": 2,
+        "explanation": "[0, 30] needs its own room; [5, 10] and [15, 20] can share another."
+      },
+      {
+        "args": [
+          [
+            [
+              7,
+              10
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "1 ≤ intervals.length ≤ 10⁴",
+      "0 ≤ startᵢ < endᵢ ≤ 10⁶"
+    ]
+  },
+  "starter": "class Solution:\n    def minMeetingRooms(self, intervals: List[List[int]]) -> int:\n        pass\n",
+  "fn": "minMeetingRooms",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            0,
+            30
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            20
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          [
+            7,
+            10
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            5
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            10
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            19
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            11,
+            30
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            13,
+            15
+          ],
+          [
+            1,
+            13
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            1000000
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "The answer is the largest number of meetings happening at the same moment. How can you track that over time?",
+    "Only the start and end times matter, not which start goes with which end. Sort them separately and sweep through time.",
+    "Pattern: sweep line with two sorted arrays (or a min-heap of end times).",
+    "Sort starts and ends. Two pointers s, e: if starts[s] < ends[e], a meeting begins (count += 1, s += 1); else one ends (count −= 1, e += 1). Track the max count."
+  ],
+  "brute": "class Solution:\n    def minMeetingRooms(self, intervals):\n        best = 0\n        for t, _ in intervals:\n            busy = sum(1 for s, e in intervals if s <= t < e)\n            best = max(best, busy)\n        return best",
+  "solution": "class Solution:\n    def minMeetingRooms(self, intervals: List[List[int]]) -> int:\n        start = sorted([i[0] for i in intervals])\n        end = sorted([i[1] for i in intervals])\n        res, count = 0, 0\n        s, e = 0, 0\n        while s < len(intervals):\n            if start[s] < end[e]:\n                s += 1\n                count += 1\n            else:\n                e += 1\n                count -= 1\n            res = max(res, count)\n        return res",
+  "lineNotes": {
+    "3": "Which end belongs to which start doesn't matter, only the order of events in time.",
+    "7": "Once every meeting has started, the count can only go down.",
+    "8": "Strictly less: if one meeting ends exactly as another starts, process the end first so the room is reused.",
+    "10": "A meeting begins and takes a room.",
+    "13": "A meeting ends and frees a room.",
+    "14": "The peak number of simultaneous meetings is the number of rooms needed."
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n, hi, w = (10000, 10**6, 5000) if big else (rng.randint(1, 6), 20, 6)\n    out = []\n    for _ in range(n):\n        s = rng.randint(0, hi - 1)\n        out.append([s, min(hi, s + rng.randint(1, w))])\n    return [out]\n"
+}

@@ -1,0 +1,199 @@
+{
+  "id": "median-of-two-sorted-arrays",
+  "title": "Median of Two Sorted Arrays",
+  "difficulty": "Hard",
+  "pattern": "binary-search",
+  "leetcodeUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+median+of+two+sorted+arrays",
+  "description": {
+    "statement": "You're given two sorted arrays, `nums1` (length `m`) and `nums2` (length `n`). Return the **median** of all their numbers combined.\n\nThe median is the middle value of the combined sorted list; when the total count is even, it's the average of the two middle values.\n\nYour solution must run in **O(log(m + n))** time.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        "expected": 2.0,
+        "explanation": "Together the numbers are [1,2,3], and the middle one is 2."
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": 2.5,
+        "explanation": "Together they are [1,2,3,4]; the median is (2 + 3) / 2 = 2.5."
+      }
+    ],
+    "constraints": [
+      "nums1.length == m",
+      "nums2.length == n",
+      "0 ≤ m, n ≤ 1000",
+      "1 ≤ m + n ≤ 2000",
+      "−10⁶ ≤ nums1[i], nums2[i] ≤ 10⁶"
+    ]
+  },
+  "starter": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        pass\n",
+  "fn": "findMedianSortedArrays",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ]
+      ],
+      "expected": 2.0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "expected": 2.5
+    },
+    {
+      "args": [
+        [],
+        [
+          1
+        ]
+      ],
+      "expected": 1.0
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        []
+      ],
+      "expected": 2.0
+    },
+    {
+      "args": [
+        [],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": 2.5
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": 1.0
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "expected": 4.0
+    },
+    {
+      "args": [
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": 4.0
+    },
+    {
+      "args": [
+        [
+          -1000000
+        ],
+        [
+          1000000
+        ]
+      ],
+      "expected": 0.0
+    },
+    {
+      "args": [
+        [
+          1,
+          4,
+          7
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": 3.0
+    }
+  ],
+  "hints": [
+    "Merging both arrays and picking the middle is O(m + n). The median splits all numbers into a left half and a right half of equal size. What if you only chose where to cut each array?",
+    "Pick a cut in the shorter array; the cut in the other array is then forced so the left side has half the numbers. The cuts are right when every left value is ≤ every right value, i.e. Aleft ≤ Bright and Bleft ≤ Aright.",
+    "Pattern: binary search over the cut position in the shorter array (a \"partition\" binary search).",
+    "A = shorter. half = (m + n + 1) // 2. Binary search i in [0, len(A)]: j = half - i. If A[i-1] > B[j]: move left. Elif B[j-1] > A[i]: move right. Else: odd → max(left ends); even → (max(left ends) + min(right ends)) / 2. Use ±inf past the edges."
+  ],
+  "brute": "class Solution:\n    def findMedianSortedArrays(self, nums1, nums2):\n        merged = sorted(nums1 + nums2)\n        n = len(merged)\n        if n % 2:\n            return float(merged[n // 2])\n        return (merged[n // 2 - 1] + merged[n // 2]) / 2",
+  "solution": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        A, B = nums1, nums2\n        if len(A) > len(B):\n            A, B = B, A\n        total = len(A) + len(B)\n        half = (total + 1) // 2\n        l, r = 0, len(A)\n        while True:\n            i = (l + r) // 2\n            j = half - i\n            Aleft = A[i - 1] if i > 0 else float('-inf')\n            Aright = A[i] if i < len(A) else float('inf')\n            Bleft = B[j - 1] if j > 0 else float('-inf')\n            Bright = B[j] if j < len(B) else float('inf')\n            if Aleft > Bright:\n                r = i - 1\n            elif Bleft > Aright:\n                l = i + 1\n            elif total % 2:\n                return float(max(Aleft, Bleft))\n            else:\n                return (max(Aleft, Bleft) + min(Aright, Bright)) / 2",
+  "lineNotes": {
+    "4": "Search the shorter array so the matching cut j in B is always in range.",
+    "7": "How many numbers belong on the left side; the +1 puts the extra one there when the total is odd.",
+    "11": "Taking i numbers from A forces taking half - i from B.",
+    "12": "Infinities stand in for \"nothing on this side\", so edge cuts compare cleanly.",
+    "16": "Too many big numbers from A on the left: cut A further left.",
+    "18": "Too few from A on the left: cut A further right.",
+    "21": "Odd total: the median is the largest number on the left side.",
+    "23": "Even total: average the two numbers on either side of the cut."
+  },
+  "complexity": {
+    "time": "O(log(min(m, n)))",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = rng.randint(0, 1000)\n        return [sorted(rand_ints(rng, m, -10**6, 10**6)), sorted(rand_ints(rng, 1000, -10**6, 10**6))]\n    m, n = rng.randint(0, 5), rng.randint(0, 5)\n    if m + n == 0:\n        n = 1\n    return [sorted(rand_ints(rng, m, -5, 5)), sorted(rand_ints(rng, n, -5, 5))]\n",
+  "compare": "float"
+}

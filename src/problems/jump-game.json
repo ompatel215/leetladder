@@ -1,0 +1,160 @@
+{
+  "id": "jump-game",
+  "title": "Jump Game",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/jump-game/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+jump+game",
+  "description": {
+    "statement": "You start at index `0` of an integer array `nums`. The value `nums[i]` is the **farthest** you can jump forward from index `i`: you may jump anywhere from 1 up to `nums[i]` steps (a `0` means you're stuck there).\n\nReturn `true` if you can reach the last index, otherwise `false`.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            1,
+            1,
+            4
+          ]
+        ],
+        "expected": true,
+        "explanation": "Jump 1 step to index 1, then 3 steps to the last index."
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            1,
+            0,
+            4
+          ]
+        ],
+        "expected": false,
+        "explanation": "Every route lands on index 3, whose 0 traps you."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10⁴",
+      "0 ≤ nums[i] ≤ 10⁵"
+    ]
+  },
+  "starter": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:\n        pass\n",
+  "fn": "canJump",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          3,
+          2,
+          1,
+          0,
+          4
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          100000,
+          0
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Instead of asking where you can go from the start, ask: from which positions can the end be reached?",
+    "Walk backwards keeping a goal index. If position i can jump to the goal (i + nums[i] >= goal), then reaching i is just as good, so i becomes the new goal.",
+    "Pattern: greedy, shifting the goal post toward the start.",
+    "goal = len(nums) - 1; for i from len - 2 down to 0: if i + nums[i] >= goal: goal = i. Return goal == 0."
+  ],
+  "brute": "class Solution:\n    def canJump(self, nums):\n        n = len(nums)\n        ok = [False] * n\n        ok[0] = True\n        for i in range(n):\n            if ok[i]:\n                for j in range(i + 1, min(n, i + nums[i] + 1)):\n                    ok[j] = True\n        return ok[-1]",
+  "solution": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:\n        goal = len(nums) - 1\n        for i in range(len(nums) - 2, -1, -1):\n            if i + nums[i] >= goal:\n                goal = i\n        return goal == 0",
+  "lineNotes": {
+    "3": "The spot we need to reach; it starts at the end.",
+    "4": "Walk backwards from the second-to-last index.",
+    "5": "If i can jump to (or past) the goal, reaching i is enough.",
+    "6": "Move the goal post back to i.",
+    "7": "The goal reached the start: there's a path."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 10000, 1, 10000)\n        for _ in range(20):  # a few traps; the path can still jump over them\n            nums[rng.randrange(10000)] = 0\n        return [nums]\n    return [rand_ints(rng, rng.randint(1, 8), 0, 3)]\n"
+}

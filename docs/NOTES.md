@@ -67,8 +67,8 @@ Running log of feedback and decisions, so each version can be checked against it
 - Collapsible sidebar (icons stay) + ladder logo: two interlocking L's, one bold in the accent color, one upside down.
 
 ## Roadblocks to "everyone uses it" (ranked)
-1. Content coverage: 12 of 150. Fix: a content pipeline where every file is verified by script.
-2. Test strength: ~5 tests vs LeetCode's hundreds. Fix: random and large inputs compared against the reference solution, in the browser (also catches too-slow solutions).
+1. ~~Content coverage~~ Done in v2.3: all 151 Blind 75 + NC150 problems, each verified by script and in the browser.
+2. ~~Test strength~~ Done in v2.3: random and large inputs compared against the reference solution, in the browser (also catches too-slow solutions).
 3. Not live: no URL, no install, no reminders.
 4. Python only: JavaScript is cheap (runs natively); Java/C++ need a server.
 5. Single-device progress (accounts later, by decision).
@@ -76,3 +76,8 @@ Running log of feedback and decisions, so each version can be checked against it
 7. An end goal: a timed mock-interview mode.
 
 **Chosen next (in order):** stronger tests → JavaScript support → more problems.
+
+## v2.3 notes (2026-12-06)
+- Judge known limits: speed is only enforced when 10x the reference + 1s is exceeded, so O(n log n) vs O(n) and O(log n) vs O(n) at LeetCode's small sizes (binary search family, insert interval, reconstruct itinerary) aren't distinguished. LeetCode mostly accepts those too.
+- Browser-only bugs caught by running every reference in Pyodide: long node chains crashing on free, 32-bit range overflow, JS turning 2.0 into 2. See the pitfalls section in docs/PROBLEM_FORMAT.md.
+- Concept lessons exist for 3 patterns; the other 15 fall back to no lesson until built one at a time.

@@ -1,0 +1,178 @@
+{
+  "id": "jump-game-ii",
+  "title": "Jump Game II",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/jump-game-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+jump+game+ii",
+  "description": {
+    "statement": "You start at index `0` of an integer array `nums`. From index `i` you can jump forward by any number of steps from 1 up to `nums[i]`.\n\nReturn the **fewest jumps** needed to reach the last index. The input always lets you reach it.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            1,
+            1,
+            4
+          ]
+        ],
+        "expected": 2,
+        "explanation": "Jump 1 step to index 1, then 3 steps to the end."
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            0,
+            1,
+            4
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10⁴",
+      "0 ≤ nums[i] ≤ 1000",
+      "The last index is always reachable"
+    ]
+  },
+  "starter": "class Solution:\n    def jump(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "jump",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          0,
+          1,
+          4
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          5,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          0,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          3,
+          4,
+          3,
+          2,
+          5,
+          4,
+          3
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "hints": [
+    "Think of it as BFS: which indices can you reach with 1 jump? With 2 jumps?",
+    "The indices reachable with k jumps always form one contiguous window. The next window ends at the farthest point any index in the current window can reach.",
+    "Pattern: greedy BFS over windows [l, r], no queue needed.",
+    "l = r = 0, jumps = 0; while r < len - 1: far = max(i + nums[i] for i in l..r); l, r = r + 1, far; jumps += 1. Return jumps."
+  ],
+  "brute": "class Solution:\n    def jump(self, nums):\n        n = len(nums)\n        best = [0] + [math.inf] * (n - 1)\n        for i in range(n):\n            for j in range(i + 1, min(n, i + nums[i] + 1)):\n                best[j] = min(best[j], best[i] + 1)\n        return best[-1]",
+  "solution": "class Solution:\n    def jump(self, nums: List[int]) -> int:\n        jumps = 0\n        l = r = 0\n        while r < len(nums) - 1:\n            farthest = 0\n            for i in range(l, r + 1):\n                farthest = max(farthest, i + nums[i])\n            l, r = r + 1, farthest\n            jumps += 1\n        return jumps",
+  "lineNotes": {
+    "4": "[l, r] = every index reachable with exactly `jumps` jumps.",
+    "5": "Stop as soon as the window covers the last index.",
+    "7": "Scan the current window...",
+    "8": "...for the farthest spot one more jump can reach.",
+    "9": "The next window starts right after this one and ends at that farthest spot.",
+    "10": "Moving to the next window costs one jump."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def _reachable(rng, nums, hi):\n    reach = 0\n    for i in range(len(nums) - 1):\n        reach = max(reach, i + nums[i])\n        if reach <= i:  # stuck here: give it a jump so the end stays reachable\n            nums[i] = rng.randint(1, hi)\n            reach = i + nums[i]\n    return nums\n\ndef gen(rng, big):\n    if big:\n        return [_reachable(rng, rand_ints(rng, 10000, 0, 1000), 1000)]\n    return [_reachable(rng, rand_ints(rng, rng.randint(1, 8), 0, 3), 3)]\n"
+}

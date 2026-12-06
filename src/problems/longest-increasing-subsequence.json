@@ -1,0 +1,199 @@
+{
+  "id": "longest-increasing-subsequence",
+  "title": "Longest Increasing Subsequence",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-subsequence/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+longest+increasing+subsequence",
+  "description": {
+    "statement": "Given an integer array `nums`, return the length of its **longest strictly increasing subsequence**.\n\nA subsequence keeps the original order but may skip elements: `[3, 6, 2, 7]` is a subsequence of `[0, 3, 1, 6, 2, 2, 7]`.",
+    "examples": [
+      {
+        "args": [
+          [
+            10,
+            9,
+            2,
+            5,
+            3,
+            7,
+            101,
+            18
+          ]
+        ],
+        "expected": 4,
+        "explanation": "One longest choice is [2, 3, 7, 101]."
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            0,
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "expected": 1,
+        "explanation": "Strictly increasing, so equal values can't chain."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 2500",
+      "−10⁴ ≤ nums[i] ≤ 10⁴"
+    ]
+  },
+  "starter": "class Solution:\n    def lengthOfLIS(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "lengthOfLIS",
+  "tests": [
+    {
+      "args": [
+        [
+          10,
+          9,
+          2,
+          5,
+          3,
+          7,
+          101,
+          18
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          0,
+          1,
+          0,
+          3,
+          2,
+          3
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          -10000,
+          10000
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          4,
+          10,
+          4,
+          3,
+          8,
+          9
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          3,
+          5,
+          6,
+          2,
+          5,
+          4,
+          19,
+          5,
+          6,
+          7,
+          12
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "hints": [
+    "Ask, for each index i: what's the longest increasing subsequence that ends exactly at nums[i]?",
+    "That gives an O(n²) DP. To go faster, keep tails[k] = the smallest possible last value of an increasing subsequence of length k + 1. tails stays sorted.",
+    "Pattern: patience sorting with binary search (bisect_left).",
+    "For each n: i = bisect_left(tails, n); if i == len(tails) append n, else tails[i] = n. Return len(tails)."
+  ],
+  "brute": "class Solution:\n    def lengthOfLIS(self, nums):\n        lis = [1] * len(nums)\n        for i in range(len(nums)):\n            for j in range(i):\n                if nums[j] < nums[i]:\n                    lis[i] = max(lis[i], lis[j] + 1)\n        return max(lis)",
+  "solution": "class Solution:\n    def lengthOfLIS(self, nums: List[int]) -> int:\n        tails = []\n        for n in nums:\n            i = bisect.bisect_left(tails, n)\n            if i == len(tails):\n                tails.append(n)\n            else:\n                tails[i] = n\n        return len(tails)",
+  "lineNotes": {
+    "3": "tails[k] = smallest tail of any increasing subsequence of length k + 1. It's always sorted.",
+    "5": "First tail ≥ n. bisect_left (not right) keeps it strictly increasing: an equal value replaces, never extends.",
+    "7": "n is bigger than every tail, so it extends the longest subsequence by one.",
+    "9": "Same length, smaller tail: easier to extend later.",
+    "10": "tails isn't itself a valid subsequence, but its length is the answer."
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 2500 if big else rng.randint(1, 10)\n    return [rand_ints(rng, n, -10**4, 10**4) if big else rand_ints(rng, n, -5, 5)]\n"
+}

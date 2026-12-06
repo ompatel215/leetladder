@@ -1,0 +1,316 @@
+{
+  "id": "merge-triplets-to-form-target-triplet",
+  "title": "Merge Triplets to Form Target Triplet",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+merge+triplets+to+form+target+triplet",
+  "description": {
+    "statement": "You have a list of `triplets`, each `[a, b, c]`, and a `target` triplet `[x, y, z]`.\n\nYou may repeat this operation as often as you like: pick two different triplets `i` and `j` and replace triplet `j` with their element-wise maximum, `[max(aᵢ, aⱼ), max(bᵢ, bⱼ), max(cᵢ, cⱼ)]`.\n\nReturn `true` if, after some operations, `target` appears as one of the triplets, otherwise `false`.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              2,
+              5,
+              3
+            ],
+            [
+              1,
+              8,
+              4
+            ],
+            [
+              1,
+              7,
+              5
+            ]
+          ],
+          [
+            2,
+            7,
+            5
+          ]
+        ],
+        "expected": true,
+        "explanation": "Merge [2,5,3] into [1,7,5] to get [2,7,5]."
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          [
+            3,
+            2,
+            5
+          ]
+        ],
+        "expected": false,
+        "explanation": "No triplet has a 2 in the middle, and maxing can never lower a value."
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              5,
+              3
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              5
+            ],
+            [
+              5,
+              2,
+              3
+            ]
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": true
+      }
+    ],
+    "constraints": [
+      "1 ≤ triplets.length ≤ 10⁵",
+      "triplets[i].length == target.length == 3",
+      "1 ≤ aᵢ, bᵢ, cᵢ, x, y, z ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:\n        pass\n",
+  "fn": "mergeTriplets",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            1,
+            8,
+            4
+          ],
+          [
+            1,
+            7,
+            5
+          ]
+        ],
+        [
+          2,
+          7,
+          5
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ],
+        [
+          3,
+          2,
+          5
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            5,
+            2,
+            3
+          ]
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ]
+        ],
+        [
+          3,
+          3,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            9
+          ]
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            1000,
+            1,
+            1
+          ],
+          [
+            1,
+            1000,
+            1
+          ],
+          [
+            1,
+            1,
+            1000
+          ]
+        ],
+        [
+          1000,
+          1000,
+          1000
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Merging only ever raises values. What does that say about a triplet with any value bigger than the target's?",
+    "A triplet with any value above the target can never be used: it would push that position past the target forever. Every other triplet is safe to merge in.",
+    "Pattern: greedy filtering. Merge in every safe triplet and see which target positions get matched exactly.",
+    "good = set(); for t in triplets: skip it if any t[i] > target[i]; else add every i where t[i] == target[i]. Return len(good) == 3."
+  ],
+  "brute": "class Solution:\n    def mergeTriplets(self, triplets, target):\n        best = [0, 0, 0]\n        for t in triplets:\n            if all(t[i] <= target[i] for i in range(3)):\n                best = [max(best[i], t[i]) for i in range(3)]\n        return best == target",
+  "solution": "class Solution:\n    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:\n        good = set()\n        for t in triplets:\n            if t[0] > target[0] or t[1] > target[1] or t[2] > target[2]:\n                continue\n            for i, v in enumerate(t):\n                if v == target[i]:\n                    good.add(i)\n        return len(good) == 3",
+  "lineNotes": {
+    "3": "Which target positions some safe triplet matches exactly.",
+    "5": "Any value over the target would poison the merge, so ignore this triplet.",
+    "6": "Safe triplets can all be merged together without harm.",
+    "8": "This triplet supplies target[i] exactly.",
+    "9": "Every position matched means the merged safe triplets equal the target."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n, hi = (100000, 1000) if big else (rng.randint(1, 6), 4)\n    trips = [rand_ints(rng, 3, 1, hi) for _ in range(n)]\n    target = rand_ints(rng, 3, hi // 2, hi) if big else rand_ints(rng, 3, 1, hi)\n    return [trips, target]\n"
+}

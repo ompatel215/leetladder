@@ -1,0 +1,133 @@
+{
+  "id": "valid-parenthesis-string",
+  "title": "Valid Parenthesis String",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/valid-parenthesis-string/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+parenthesis+string",
+  "description": {
+    "statement": "You're given a string `s` made of `'('`, `')'` and `'*'`. Each `'*'` is a wildcard: you may treat it as `'('`, as `')'`, or as nothing at all.\n\nReturn `true` if there's some way to choose the wildcards so that `s` becomes **balanced**:\n\n- every `'('` has a matching `')'` somewhere after it,\n- every `')'` has a matching `'('` somewhere before it.\n\nAn empty string counts as balanced.",
+    "examples": [
+      {
+        "args": [
+          "()"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "(*)"
+        ],
+        "expected": true,
+        "explanation": "Treat * as nothing."
+      },
+      {
+        "args": [
+          "(*))"
+        ],
+        "expected": true,
+        "explanation": "Treat * as '(' to get \"(())\"."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 100",
+      "Each `s[i]` is `'('`, `')'` or `'*'`"
+    ]
+  },
+  "starter": "class Solution:\n    def checkValidString(self, s: str) -> bool:\n        pass\n",
+  "fn": "checkValidString",
+  "tests": [
+    {
+      "args": [
+        "()"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "(*)"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "(*))"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "*"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "("
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        ")"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "*("
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "(*"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "))**"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "((*)"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "(((**"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "**))"
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Without wildcards you'd just count open brackets. With them, the count isn't one number anymore. What could it be?",
+    "Track the range of possible open counts: leftMin (wildcards closing as much as possible) and leftMax (wildcards opening). Any value in between is reachable.",
+    "Pattern: greedy range tracking. If leftMax goes negative, too many ')'. Never let leftMin go below 0.",
+    "for c: '(' → both +1; ')' → both -1; '*' → leftMin -1, leftMax +1. If leftMax < 0: return False. If leftMin < 0: leftMin = 0. Finally return leftMin == 0."
+  ],
+  "brute": "class Solution:\n    def checkValidString(self, s):\n        def go(i, open_):\n            if open_ < 0:\n                return False\n            if i == len(s):\n                return open_ == 0\n            if s[i] == '(':\n                return go(i + 1, open_ + 1)\n            if s[i] == ')':\n                return go(i + 1, open_ - 1)\n            return go(i + 1, open_ + 1) or go(i + 1, open_ - 1) or go(i + 1, open_)\n        return go(0, 0)",
+  "solution": "class Solution:\n    def checkValidString(self, s: str) -> bool:\n        leftMin, leftMax = 0, 0\n        for c in s:\n            if c == \"(\":\n                leftMin, leftMax = leftMin + 1, leftMax + 1\n            elif c == \")\":\n                leftMin, leftMax = leftMin - 1, leftMax - 1\n            else:\n                leftMin, leftMax = leftMin - 1, leftMax + 1\n            if leftMax < 0:\n                return False\n            if leftMin < 0:\n                leftMin = 0\n        return leftMin == 0",
+  "lineNotes": {
+    "3": "The fewest and most unmatched '(' we could have so far.",
+    "10": "A wildcard could close one (min - 1) or open one (max + 1).",
+    "11": "Even treating every * as '(' can't cover these ')'s.",
+    "13": "A negative count isn't a real option; those choices are dropped by treating some * as empty instead.",
+    "15": "Zero unmatched '(' is within reach."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        # Lots of '(' and '*' that end up unbalanced: no early exit for exhaustive search.\n        return ['(' * 30 + rand_str(rng, 40, '(*') + ')' * 30]\n    return [rand_str(rng, rng.randint(1, 8), '()*')]\n"
+}

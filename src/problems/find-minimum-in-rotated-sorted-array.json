@@ -1,0 +1,182 @@
+{
+  "id": "find-minimum-in-rotated-sorted-array",
+  "title": "Find Minimum in Rotated Sorted Array",
+  "difficulty": "Medium",
+  "pattern": "binary-search",
+  "leetcodeUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+find+minimum+in+rotated+sorted+array",
+  "description": {
+    "statement": "An array of **distinct** numbers was sorted in increasing order and then rotated some number of times (between 1 and `n`). Rotating once moves the last element to the front, so `[0,1,2,4,5,6,7]` rotated 3 times becomes `[5,6,7,0,1,2,4]`, and rotated 7 times is back to the original order.\n\nGiven the rotated array `nums`, return its smallest element.\n\nYour solution must run in **O(log n)** time.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            4,
+            5,
+            1,
+            2
+          ]
+        ],
+        "expected": 1,
+        "explanation": "The original was [1,2,3,4,5], rotated 3 times."
+      },
+      {
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 0,
+        "explanation": "The original was [0,1,2,4,5,6,7], rotated 4 times."
+      },
+      {
+        "args": [
+          [
+            11,
+            13,
+            15,
+            17
+          ]
+        ],
+        "expected": 11,
+        "explanation": "Rotated 4 times, which lands back on the sorted order."
+      }
+    ],
+    "constraints": [
+      "n == nums.length",
+      "1 ≤ n ≤ 5000",
+      "−5000 ≤ nums[i] ≤ 5000",
+      "All values in `nums` are distinct",
+      "`nums` is a sorted array rotated between 1 and n times"
+    ]
+  },
+  "starter": "class Solution:\n    def findMin(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "findMin",
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          4,
+          5,
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          4,
+          5,
+          6,
+          7,
+          0,
+          1,
+          2
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          11,
+          13,
+          15,
+          17
+        ]
+      ],
+      "expected": 11
+    },
+    {
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          4,
+          5,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          -5000,
+          0,
+          5000
+        ]
+      ],
+      "expected": -5000
+    }
+  ],
+  "hints": [
+    "min(nums) is O(n). The array is two sorted runs glued together. How can the middle element tell you which run it sits in?",
+    "Compare nums[mid] with the last element nums[r]. If nums[mid] > nums[r], the drop (and the minimum) is to the right of mid. Otherwise the minimum is at mid or to its left.",
+    "Pattern: binary search on a rotated array, shrinking toward the \"rotation point\".",
+    "l, r = 0, n - 1; while l < r: m = (l + r) // 2; if nums[m] > nums[r]: l = m + 1 else r = m. Return nums[l]."
+  ],
+  "brute": "class Solution:\n    def findMin(self, nums):\n        best = nums[0]\n        for n in nums:\n            if n < best:\n                best = n\n        return best",
+  "solution": "class Solution:\n    def findMin(self, nums: List[int]) -> int:\n        l, r = 0, len(nums) - 1\n        while l < r:\n            m = (l + r) // 2\n            if nums[m] > nums[r]:\n                l = m + 1\n            else:\n                r = m\n        return nums[l]",
+  "lineNotes": {
+    "3": "The minimum is always somewhere in nums[l..r].",
+    "4": "Stop when one candidate is left.",
+    "6": "m is in the left (larger) run, so the drop to the minimum comes after m.",
+    "7": "nums[m] is bigger than nums[r], so it can't be the minimum.",
+    "9": "m..r is sorted, so nums[m] is the smallest there; it might be the answer, so keep it.",
+    "10": "l == r points at the minimum."
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 5000 if big else rng.randint(1, 8)\n    nums = sorted(rng.sample(range(-5000, 5001), n))\n    k = rng.randint(1, n)\n    return [nums[-k:] + nums[:-k]]\n"
+}

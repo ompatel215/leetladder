@@ -1,0 +1,165 @@
+{
+  "id": "alien-dictionary",
+  "title": "Alien Dictionary",
+  "difficulty": "Hard",
+  "pattern": "advanced-graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/alien-dictionary/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+alien+dictionary",
+  "description": {
+    "statement": "An alien language uses the lowercase English letters, but in an unknown order. You're given a list of `words` from its dictionary, claimed to be **sorted** by the alien alphabet's rules (compare letter by letter; if one word is a prefix of the other, the shorter one comes first).\n\nReturn a string containing every letter that appears in `words`, **exactly once**, in an order consistent with the sorting. If several orders work, any of them is accepted.\n\nIf no order can make the list sorted (the words contradict each other, or a word is followed by its own proper prefix), return `\"\"`.",
+    "examples": [
+      {
+        "args": [
+          [
+            "wrt",
+            "wrf",
+            "er",
+            "ett",
+            "rftt"
+          ]
+        ],
+        "expected": "wertf",
+        "explanation": "wrt < wrf gives t before f, wrf < er gives w before e, er < ett gives r before t, and ett < rftt gives e before r. That forces w, e, r, t, f."
+      },
+      {
+        "args": [
+          [
+            "z",
+            "x"
+          ]
+        ],
+        "expected": "zx"
+      },
+      {
+        "args": [
+          [
+            "z",
+            "x",
+            "z"
+          ]
+        ],
+        "expected": "",
+        "explanation": "z must come before x and x before z: impossible."
+      }
+    ],
+    "constraints": [
+      "1 ≤ words.length ≤ 100",
+      "1 ≤ words[i].length ≤ 100",
+      "words[i] consists of lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def alienOrder(self, words: List[str]) -> str:\n        pass\n",
+  "fn": "alienOrder",
+  "tests": [
+    {
+      "args": [
+        [
+          "abc"
+        ]
+      ],
+      "expected": "cba"
+    },
+    {
+      "args": [
+        [
+          "z",
+          "z"
+        ]
+      ],
+      "expected": "z"
+    },
+    {
+      "args": [
+        [
+          "abc",
+          "ab"
+        ]
+      ],
+      "expected": ""
+    },
+    {
+      "args": [
+        [
+          "ab",
+          "abc"
+        ]
+      ],
+      "expected": "abc"
+    },
+    {
+      "args": [
+        [
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": ""
+    },
+    {
+      "args": [
+        [
+          "ba",
+          "bc",
+          "ac",
+          "cab"
+        ]
+      ],
+      "expected": "bac"
+    },
+    {
+      "args": [
+        [
+          "wrt",
+          "wrf",
+          "er",
+          "ett",
+          "rftt"
+        ]
+      ],
+      "expected": "wertf"
+    },
+    {
+      "args": [
+        [
+          "zy",
+          "zx"
+        ]
+      ],
+      "expected": "yxz"
+    },
+    {
+      "args": [
+        [
+          "aac",
+          "aabb",
+          "aaba"
+        ]
+      ],
+      "expected": "cba"
+    }
+  ],
+  "hints": [
+    "Compare two neighbouring words. Where exactly do they tell you something about the alphabet?",
+    "Only the first position where they differ matters: that letter in the first word comes before that letter in the second. Each such fact is a directed edge between letters.",
+    "Pattern: build a letter graph, then topological sort it. A cycle means no valid order. Watch for a word followed by its own prefix (e.g. \"abc\" then \"ab\").",
+    "For each adjacent pair: if w1 is longer and starts with w2, return \"\"; otherwise add an edge at the first differing letter. Kahn's algorithm: queue letters with indegree 0, pop, append, decrement neighbours. If not every letter got output, return \"\"."
+  ],
+  "brute": "class Solution:\n    def alienOrder(self, words):\n        letters = sorted(set(\"\".join(words)))\n        # try every ordering of the letters and keep the first one that sorts the list\n        for perm in itertools.permutations(letters):\n            rank = {c: i for i, c in enumerate(perm)}\n            keys = [[rank[c] for c in w] for w in words]\n            if all(a <= b for a, b in zip(keys, keys[1:])):\n                return \"\".join(perm)\n        return \"\"",
+  "solution": "class Solution:\n    def alienOrder(self, words: List[str]) -> str:\n        adj = {c: set() for w in words for c in w}\n        indegree = {c: 0 for c in adj}\n        for w1, w2 in zip(words, words[1:]):\n            min_len = min(len(w1), len(w2))\n            if len(w1) > len(w2) and w1[:min_len] == w2[:min_len]:\n                return \"\"\n            for j in range(min_len):\n                if w1[j] != w2[j]:\n                    if w2[j] not in adj[w1[j]]:\n                        adj[w1[j]].add(w2[j])\n                        indegree[w2[j]] += 1\n                    break\n\n        q = deque(c for c in indegree if indegree[c] == 0)\n        res = []\n        while q:\n            c = q.popleft()\n            res.append(c)\n            for nxt in adj[c]:\n                indegree[nxt] -= 1\n                if indegree[nxt] == 0:\n                    q.append(nxt)\n        return \"\".join(res) if len(res) == len(adj) else \"\"",
+  "lineNotes": {
+    "3": "Every letter that appears is a node, even ones with no ordering facts.",
+    "7": "A word before its own prefix (\"abc\", \"ab\") can't be sorted in any alphabet.",
+    "10": "Only the first difference tells us anything: w1[j] comes before w2[j].",
+    "11": "Skip duplicate edges so the indegree counts stay right.",
+    "14": "Letters after the first difference say nothing about the order.",
+    "16": "Letters nothing has to come before can go first.",
+    "25": "Letters on a cycle never reach indegree 0, so a short result means a contradiction."
+  },
+  "complexity": {
+    "time": "O(C)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    alpha = 'abcdefghijklmnopqrstuvwxyz' if big else 'abcd'[:rng.randint(1, 4)]\n    n = 100 if big else rng.randint(1, 6)\n    words = [rand_str(rng, rng.randint(1, 100 if big else 4), alpha) for _ in range(n)]\n    if big:\n        words[0] = alpha  # make sure every letter appears\n    order = list(alpha)\n    rng.shuffle(order)\n    rank = {c: i for i, c in enumerate(order)}\n    r = rng.random()\n    if r < 0.6:  # sorted by a hidden alphabet: valid\n        words.sort(key=lambda w: [rank[c] for c in w])\n    elif r < 0.75 and n > 1:  # sorted, then two neighbours swapped: often contradictory\n        words.sort(key=lambda w: [rank[c] for c in w])\n        i = rng.randrange(n - 1)\n        words[i], words[i + 1] = words[i + 1], words[i]\n    return [words]\n",
+  "checker": "def __check__(args, got, expected):\n    words = args[0]\n    if expected == \"\":\n        return got == \"\"\n    letters = set(\"\".join(words))\n    if not isinstance(got, str) or len(got) != len(letters) or set(got) != letters:\n        return False\n    rank = {c: i for i, c in enumerate(got)}\n    keys = [[rank[c] for c in w] for w in words]\n    return all(a <= b for a, b in zip(keys, keys[1:]))\n"
+}

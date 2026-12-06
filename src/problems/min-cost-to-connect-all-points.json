@@ -1,0 +1,227 @@
+{
+  "id": "min-cost-to-connect-all-points",
+  "title": "Min Cost to Connect All Points",
+  "difficulty": "Medium",
+  "pattern": "advanced-graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+min+cost+to+connect+all+points",
+  "description": {
+    "statement": "You're given `points`, where `points[i] = [xᵢ, yᵢ]` is a point on a 2D plane. Connecting two points costs their **Manhattan distance**: `|xᵢ - xⱼ| + |yᵢ - yⱼ|`.\n\nReturn the minimum total cost to connect all the points so that every point can reach every other one, directly or through other points.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              7,
+              0
+            ]
+          ]
+        ],
+        "expected": 20,
+        "explanation": "Connect (0,0)–(2,2) for 4, (2,2)–(5,2) for 3, (5,2)–(7,0) for 4 and (2,2)–(3,10) for 9: 20 in total."
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              12
+            ],
+            [
+              -2,
+              5
+            ],
+            [
+              -4,
+              1
+            ]
+          ]
+        ],
+        "expected": 18
+      }
+    ],
+    "constraints": [
+      "1 ≤ points.length ≤ 1000",
+      "−10⁶ ≤ xᵢ, yᵢ ≤ 10⁶",
+      "All points are distinct"
+    ]
+  },
+  "starter": "class Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:\n        pass\n",
+  "fn": "minCostConnectPoints",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          [
+            -1000000,
+            -1000000
+          ],
+          [
+            1000000,
+            1000000
+          ]
+        ]
+      ],
+      "expected": 4000000
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            -3
+          ],
+          [
+            -17,
+            -8
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            -17,
+            -15
+          ]
+        ]
+      ],
+      "expected": 53
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      ],
+      "expected": 20
+    }
+  ],
+  "hints": [
+    "The cheapest way to connect everything never contains a cycle (you could drop an edge and save money). What structure is that?",
+    "You want a minimum spanning tree of the complete graph where every pair of points is an edge.",
+    "Pattern: Prim's algorithm. With every pair connected, the O(n²) array version beats a heap.",
+    "dist[i] = cheapest link from the tree to point i (start: dist[0] = 0). n times: pick the closest point not yet in the tree, add dist[i] to the total, then lower dist[j] for every outside point j using that point."
+  ],
+  "brute": "class Solution:\n    def minCostConnectPoints(self, points):\n        n = len(points)\n        in_tree = {0}\n        total = 0\n        # naive Prim: each step scans every (inside, outside) pair\n        while len(in_tree) < n:\n            best, pick = inf, -1\n            for i in in_tree:\n                for j in range(n):\n                    if j not in in_tree:\n                        d = abs(points[i][0] - points[j][0]) + abs(points[i][1] - points[j][1])\n                        if d < best:\n                            best, pick = d, j\n            in_tree.add(pick)\n            total += best\n        return total",
+  "solution": "class Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:\n        n = len(points)\n        dist = [inf] * n\n        dist[0] = 0\n        in_tree = [False] * n\n        total = 0\n        for _ in range(n):\n            i = min((d, j) for j, d in enumerate(dist) if not in_tree[j])[1]\n            in_tree[i] = True\n            total += dist[i]\n            xi, yi = points[i]\n            for j in range(n):\n                if not in_tree[j]:\n                    d = abs(xi - points[j][0]) + abs(yi - points[j][1])\n                    if d < dist[j]:\n                        dist[j] = d\n        return total",
+  "lineNotes": {
+    "4": "dist[j] = cheapest single edge from the current tree to point j.",
+    "5": "Start the tree at point 0 for free.",
+    "9": "Prim's greedy step: the closest outside point joins next.",
+    "11": "Pay for the edge that brought it in.",
+    "13": "The new point might offer a cheaper link to the points still outside.",
+    "16": "Keep only the best link per point: O(n) per step, O(n²) overall, no heap needed."
+  },
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 1000 if big else rng.randint(1, 7)\n    lim = 10**6 if big else 6\n    pts = set()\n    while len(pts) < n:\n        pts.add((rng.randint(-lim, lim), rng.randint(-lim, lim)))\n    pts = [list(p) for p in pts]\n    rng.shuffle(pts)\n    return [pts]\n"
+}

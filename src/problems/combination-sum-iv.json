@@ -1,0 +1,144 @@
+{
+  "id": "combination-sum-iv",
+  "title": "Combination Sum IV",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/combination-sum-iv/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+combination+sum+iv",
+  "description": {
+    "statement": "Given an array of **distinct** positive integers `nums` and a positive integer `target`, return how many **ordered** sequences of numbers from `nums` add up to `target`. Each number may be used any number of times.\n\nDifferent orders count as different sequences, so `(1, 2)` and `(2, 1)` are counted separately. The answer fits in a 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": 7,
+        "explanation": "(1,1,1,1), (1,1,2), (1,2,1), (1,3), (2,1,1), (2,2), (3,1)."
+      },
+      {
+        "args": [
+          [
+            9
+          ],
+          3
+        ],
+        "expected": 0,
+        "explanation": "9 is already bigger than 3."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 200",
+      "1 ≤ nums[i] ≤ 1000",
+      "All elements of nums are unique",
+      "1 ≤ target ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def combinationSum4(self, nums: List[int], target: int) -> int:\n        pass\n",
+  "fn": "combinationSum4",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        4
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          9
+        ],
+        3
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        1
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        10
+      ],
+      "expected": 89
+    },
+    {
+      "args": [
+        [
+          5,
+          10
+        ],
+        20
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          4,
+          2,
+          1
+        ],
+        12
+      ],
+      "expected": 520
+    },
+    {
+      "args": [
+        [
+          3,
+          33,
+          333
+        ],
+        10
+      ],
+      "expected": 0
+    }
+  ],
+  "hints": [
+    "Because order matters, think about the first (or last) number in the sequence. How many choices are there?",
+    "The number of sequences summing to t is the sum, over each n in nums with n ≤ t, of the number of sequences summing to t − n.",
+    "Pattern: 1-D bottom-up DP over totals 0..target (like Climbing Stairs with step sizes from nums).",
+    "dp = [1] + [0] * target. For t in 1..target, for n in nums: if n ≤ t: dp[t] += dp[t − n]. Return dp[target]."
+  ],
+  "brute": "class Solution:\n    def combinationSum4(self, nums, target):\n        def go(t):\n            if t == 0:\n                return 1\n            return sum(go(t - n) for n in nums if n <= t)\n        return go(target)",
+  "solution": "class Solution:\n    def combinationSum4(self, nums: List[int], target: int) -> int:\n        dp = [1] + [0] * target\n        for total in range(1, target + 1):\n            for n in nums:\n                if n <= total:\n                    dp[total] += dp[total - n]\n        return dp[target]",
+  "lineNotes": {
+    "3": "dp[t] = number of ordered sequences summing to t. Only the empty sequence sums to 0.",
+    "4": "Totals go outside and numbers inside: that's what counts different orders separately.",
+    "6": "n can be the last number only if it doesn't overshoot.",
+    "7": "Every sequence for total − n, followed by n, is a sequence for total."
+  },
+  "complexity": {
+    "time": "O(target·n)",
+    "space": "O(target)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rng.sample(range(1, 20), 3) + rng.sample(range(20, 1001), 197)\n        dp = [1] + [0] * 1000\n        target = 0\n        for t in range(1, 1001):\n            dp[t] = sum(dp[t - n] for n in nums if n <= t)\n            if dp[t] > 2**31 - 1:\n                break\n            target = t\n        rng.shuffle(nums)\n        return [nums, target]\n    return [rng.sample(range(1, 7), rng.randint(1, 4)), rng.randint(1, 15)]\n"
+}

@@ -1,0 +1,140 @@
+{
+  "id": "partition-labels",
+  "title": "Partition Labels",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/partition-labels/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+partition+labels",
+  "description": {
+    "statement": "Given a string `s`, cut it into as **many** pieces as possible so that every letter appears in at most one piece. Gluing the pieces back together in order must give `s` again.\n\nReturn a list of the pieces' lengths, in order.",
+    "examples": [
+      {
+        "args": [
+          "ababcbacadefegdehijhklij"
+        ],
+        "expected": [
+          9,
+          7,
+          8
+        ],
+        "explanation": "The pieces are \"ababcbaca\", \"defegde\" and \"hijhklij\". A cut like \"ababcbacadefegde\" + \"hijhklij\" is also valid but gives fewer pieces."
+      },
+      {
+        "args": [
+          "eccbbbbdec"
+        ],
+        "expected": [
+          10
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 500",
+      "`s` contains only lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def partitionLabels(self, s: str) -> List[int]:\n        pass\n",
+  "fn": "partitionLabels",
+  "tests": [
+    {
+      "args": [
+        "ababcbacadefegdehijhklij"
+      ],
+      "expected": [
+        9,
+        7,
+        8
+      ]
+    },
+    {
+      "args": [
+        "eccbbbbdec"
+      ],
+      "expected": [
+        10
+      ]
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        "abc"
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "args": [
+        "aaaa"
+      ],
+      "expected": [
+        4
+      ]
+    },
+    {
+      "args": [
+        "abca"
+      ],
+      "expected": [
+        4
+      ]
+    },
+    {
+      "args": [
+        "abac"
+      ],
+      "expected": [
+        3,
+        1
+      ]
+    },
+    {
+      "args": [
+        "caedbdedda"
+      ],
+      "expected": [
+        1,
+        9
+      ]
+    },
+    {
+      "args": [
+        "qiejxqfnqceocmy"
+      ],
+      "expected": [
+        13,
+        1,
+        1
+      ]
+    }
+  ],
+  "hints": [
+    "A piece containing letter c must stretch at least to the last occurrence of c in the whole string.",
+    "Record every letter's last index. Sweep left to right, pushing the current piece's end out to the last index of each letter you see.",
+    "Pattern: greedy with a last-occurrence map, much like merging intervals.",
+    "last = {c: i}; size = end = 0; for i, c: size += 1; end = max(end, last[c]); if i == end: append size, reset size = 0."
+  ],
+  "brute": "class Solution:\n    def partitionLabels(self, s):\n        out, start = [], 0\n        for i in range(len(s)):\n            if not set(s[start:i + 1]) & set(s[i + 1:]):\n                out.append(i + 1 - start)\n                start = i + 1\n        return out",
+  "solution": "class Solution:\n    def partitionLabels(self, s: str) -> List[int]:\n        last = {c: i for i, c in enumerate(s)}\n        res = []\n        size = end = 0\n        for i, c in enumerate(s):\n            size += 1\n            end = max(end, last[c])\n            if i == end:\n                res.append(size)\n                size = 0\n        return res",
+  "lineNotes": {
+    "3": "The last index of each letter: later duplicates overwrite earlier ones.",
+    "8": "This piece must reach at least c's last appearance.",
+    "9": "Every letter seen so far ends here, so cutting now is safe and as early as possible.",
+    "10": "Close this piece...",
+    "11": "...and start counting the next one."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_str(rng, 500, 'abcdefghijklmnopqrstuvwxyz')]\n    return [rand_str(rng, rng.randint(1, 10), rng.choice(['abcd', 'abcdefgh']))]\n"
+}

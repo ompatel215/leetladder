@@ -1,0 +1,129 @@
+{
+  "id": "decode-ways",
+  "title": "Decode Ways",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/decode-ways/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+decode+ways",
+  "description": {
+    "statement": "A message of capital letters was encoded with `A → \"1\"`, `B → \"2\"`, ..., `Z → \"26\"` and the codes were glued together. Given the digit string `s`, return **how many different letter messages** it could have come from.\n\nA code can't start with `0`, so `\"06\"` is not a valid code for `F` (but `\"6\"` is). If no decoding works, return `0`. The answer fits in a 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          "12"
+        ],
+        "expected": 2,
+        "explanation": "\"AB\" (1 2) or \"L\" (12)."
+      },
+      {
+        "args": [
+          "226"
+        ],
+        "expected": 3,
+        "explanation": "\"BZ\" (2 26), \"VF\" (22 6) or \"BBF\" (2 2 6)."
+      },
+      {
+        "args": [
+          "06"
+        ],
+        "expected": 0,
+        "explanation": "Nothing can start with 0, and \"06\" isn't a code."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 100",
+      "s contains only digits and may contain leading zeros"
+    ]
+  },
+  "starter": "class Solution:\n    def numDecodings(self, s: str) -> int:\n        pass\n",
+  "fn": "numDecodings",
+  "tests": [
+    {
+      "args": [
+        "12"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "226"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "06"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "0"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "1"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "10"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "27"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "100"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "11106"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "2611055971756562"
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "1111111111"
+      ],
+      "expected": 89
+    }
+  ],
+  "hints": [
+    "At each position you choose to read one digit or two. When is each choice allowed?",
+    "One digit works if it isn't '0'. Two digits work if they form 10 to 26. ways(i) = ways(i + 1) [one digit] + ways(i + 2) [two digits].",
+    "Pattern: 1-D DP from the end of the string back to the start, like Climbing Stairs with rules.",
+    "dp[n] = 1. For i from n − 1 down to 0: dp[i] = 0 if s[i] == '0' else dp[i + 1], plus dp[i + 2] if s[i:i + 2] is between 10 and 26. Return dp[0]."
+  ],
+  "brute": "class Solution:\n    def numDecodings(self, s):\n        def go(i):\n            if i == len(s):\n                return 1\n            if s[i] == \"0\":\n                return 0\n            res = go(i + 1)\n            if i + 1 < len(s) and 10 <= int(s[i:i + 2]) <= 26:\n                res += go(i + 2)\n            return res\n        return go(0)",
+  "solution": "class Solution:\n    def numDecodings(self, s: str) -> int:\n        dp = {len(s): 1}\n        for i in range(len(s) - 1, -1, -1):\n            if s[i] == \"0\":\n                dp[i] = 0\n            else:\n                dp[i] = dp[i + 1]\n            if i + 1 < len(s) and (s[i] == \"1\" or (s[i] == \"2\" and s[i + 1] in \"0123456\")):\n                dp[i] += dp[i + 2]\n        return dp[0]",
+  "lineNotes": {
+    "3": "dp[i] = ways to decode s[i:]. The empty suffix has exactly one (empty) decoding.",
+    "4": "Go backwards so dp[i + 1] and dp[i + 2] are ready.",
+    "6": "No code starts with 0, so no decoding begins here.",
+    "8": "Read s[i] as a single letter, then decode the rest.",
+    "9": "The two-digit code s[i:i + 2] is valid only for 10 through 26.",
+    "10": "Read two digits as one letter, then decode the rest."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        k = rng.randint(38, 43)\n        a = rng.randint(0, 100 - k)\n        pre = rand_str(rng, a, '3456789')\n        post = rand_str(rng, 100 - k - a, '3456789')\n        return [pre + '1' * k + post]\n    return [rand_str(rng, rng.randint(1, 10), '01122223456')]\n"
+}

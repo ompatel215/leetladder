@@ -1,0 +1,269 @@
+{
+  "id": "network-delay-time",
+  "title": "Network Delay Time",
+  "difficulty": "Medium",
+  "pattern": "advanced-graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/network-delay-time/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+network+delay+time",
+  "description": {
+    "statement": "A network has `n` nodes labelled `1` to `n`. Each entry `times[i] = [u, v, w]` is a **directed** link: a signal sent from `u` reaches `v` after `w` time units.\n\nA signal is sent out from node `k`. Return how long it takes until **every** node has received it. If some node can never receive it, return `-1`.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ]
+          ],
+          4,
+          2
+        ],
+        "expected": 2,
+        "explanation": "From node 2, nodes 1 and 3 hear the signal at time 1, and node 4 hears it at time 2."
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          2,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          2,
+          2
+        ],
+        "expected": -1,
+        "explanation": "Links are one-way, so a signal from node 2 can't reach node 1."
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ n ≤ 100",
+      "1 ≤ times.length ≤ 6000",
+      "times[i].length == 3",
+      "1 ≤ uᵢ, vᵢ ≤ n",
+      "uᵢ ≠ vᵢ",
+      "0 ≤ wᵢ ≤ 100",
+      "Every pair (uᵢ, vᵢ) is distinct"
+    ]
+  },
+  "starter": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        pass\n",
+  "fn": "networkDelayTime",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        2,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        2,
+        2
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ]
+        ],
+        3,
+        1
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        3,
+        1
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ]
+        ],
+        3,
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ]
+        ],
+        4,
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            100
+          ],
+          [
+            2,
+            3,
+            100
+          ],
+          [
+            3,
+            4,
+            100
+          ],
+          [
+            1,
+            4,
+            250
+          ]
+        ],
+        4,
+        1
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            3,
+            2,
+            7
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        3,
+        3
+      ],
+      "expected": 5
+    }
+  ],
+  "hints": [
+    "Each node receives the signal along its fastest path from k. How do you find shortest paths when edges have different weights?",
+    "The answer is the largest of those shortest-path times, or -1 if a node is unreachable.",
+    "Pattern: Dijkstra's algorithm with a min-heap.",
+    "heap = [(0, k)]. Pop the smallest time; skip nodes already visited; mark it, set t = time, and push (time + w, neighbour) for each outgoing link. At the end, return t if all n nodes were visited, else -1."
+  ],
+  "brute": "class Solution:\n    def networkDelayTime(self, times, n, k):\n        # Floyd-Warshall: all-pairs shortest paths, then read off row k\n        d = [[0 if i == j else inf for j in range(n + 1)] for i in range(n + 1)]\n        for u, v, w in times:\n            d[u][v] = w\n        for m in range(1, n + 1):\n            for i in range(1, n + 1):\n                for j in range(1, n + 1):\n                    if d[i][m] + d[m][j] < d[i][j]:\n                        d[i][j] = d[i][m] + d[m][j]\n        dist = d[k]\n        best = max(dist[1:])\n        return -1 if best == inf else best",
+  "solution": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        edges = defaultdict(list)\n        for u, v, w in times:\n            edges[u].append((v, w))\n\n        min_heap = [(0, k)]\n        visit = set()\n        t = 0\n        while min_heap:\n            w1, n1 = heapq.heappop(min_heap)\n            if n1 in visit:\n                continue\n            visit.add(n1)\n            t = w1\n            for n2, w2 in edges[n1]:\n                if n2 not in visit:\n                    heapq.heappush(min_heap, (w1 + w2, n2))\n        return t if len(visit) == n else -1",
+  "lineNotes": {
+    "5": "Directed adjacency list: u sends to v in w time.",
+    "7": "The source hears the signal at time 0.",
+    "11": "Always settle the node with the earliest arrival time next.",
+    "12": "A stale, slower entry for a node we already settled.",
+    "15": "Pops come out in increasing time, so the last settled node sets the answer.",
+    "18": "A candidate arrival time for the neighbour through n1.",
+    "19": "Some node was never reached."
+  },
+  "complexity": {
+    "time": "O(E·log V)",
+    "space": "O(V + E)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100 if big else rng.randint(1, 6)\n    m = 6000 if big else rng.randint(1, 10)\n    m = min(m, n * (n - 1))\n    pairs = set()\n    while len(pairs) < m:\n        u, v = rng.randint(1, n), rng.randint(1, n)\n        if u != v:\n            pairs.add((u, v))\n    times = [[u, v, rng.randint(0, 100 if big else 5)] for u, v in sorted(pairs)]\n    rng.shuffle(times)\n    if not times:  # n == 1: the constraints still want one link, so use a 2-node graph\n        return [[[1, 2, 1]], 2, 1]\n    return [times, n, rng.randint(1, n)]\n"
+}

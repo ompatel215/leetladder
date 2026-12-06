@@ -1,0 +1,169 @@
+{
+  "id": "maximum-product-subarray",
+  "title": "Maximum Product Subarray",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-product-subarray/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+maximum+product+subarray",
+  "description": {
+    "statement": "Given an integer array `nums`, find the non-empty contiguous subarray whose elements have the **largest product**, and return that product.\n\nThe answer is guaranteed to fit in a 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            -2,
+            4
+          ]
+        ],
+        "expected": 6,
+        "explanation": "The subarray [2, 3] has product 6."
+      },
+      {
+        "args": [
+          [
+            -2,
+            0,
+            -1
+          ]
+        ],
+        "expected": 0,
+        "explanation": "[-2, -1] isn't contiguous, so the best is 0."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 2 × 10⁴",
+      "−10 ≤ nums[i] ≤ 10",
+      "The product of any subarray fits in a 32-bit integer"
+    ]
+  },
+  "starter": "class Solution:\n    def maxProduct(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "maxProduct",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          -2,
+          4
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          -2,
+          0,
+          -1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          -2
+        ]
+      ],
+      "expected": -2
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          -2,
+          3,
+          -4
+        ]
+      ],
+      "expected": 24
+    },
+    {
+      "args": [
+        [
+          -1,
+          -1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          -5,
+          -2,
+          -4,
+          3
+        ]
+      ],
+      "expected": 24
+    },
+    {
+      "args": [
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          -3,
+          0,
+          -2
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      ],
+      "expected": 1000000000
+    }
+  ],
+  "hints": [
+    "Kadane's 'best sum ending here' trick almost works. What breaks it when you multiply?",
+    "A negative number flips the biggest product into the smallest and vice versa, so a very negative product can become the best one later.",
+    "Pattern: DP that tracks both the max and the min product of a subarray ending at each index.",
+    "curMax = curMin = 1; for n: candidates n, n·curMax, n·curMin; curMax = max of them, curMin = min of them; res = max(res, curMax)."
+  ],
+  "brute": "class Solution:\n    def maxProduct(self, nums):\n        best = nums[0]\n        for i in range(len(nums)):\n            prod = 1\n            for j in range(i, len(nums)):\n                prod *= nums[j]\n                best = max(best, prod)\n        return best",
+  "solution": "class Solution:\n    def maxProduct(self, nums: List[int]) -> int:\n        res = nums[0]\n        curMin, curMax = 1, 1\n        for n in nums:\n            tmp = curMax * n\n            curMax = max(n * curMax, n * curMin, n)\n            curMin = min(tmp, n * curMin, n)\n            res = max(res, curMax)\n        return res",
+  "lineNotes": {
+    "3": "The array is non-empty, so a single element is a valid starting answer.",
+    "4": "Largest and smallest products of a subarray ending at the previous index (1 = empty product).",
+    "6": "Save this before curMax is overwritten; curMin needs it.",
+    "7": "Extend the best, extend the worst (two negatives make a positive), or start fresh at n (this also resets after a 0).",
+    "8": "The most negative product is kept because one more negative could make it the max.",
+    "9": "The best subarray ends somewhere; check every ending."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 20000\n        nums = rand_ints(rng, n, -1, 1)\n        for i in rng.sample(range(n), 30):\n            nums[i] = rng.choice([-2, 2])\n        return [nums]\n    return [rand_ints(rng, rng.randint(1, 10), -4, 4)]\n"
+}

@@ -1,0 +1,197 @@
+{
+  "id": "hand-of-straights",
+  "title": "Hand of Straights",
+  "difficulty": "Medium",
+  "pattern": "greedy",
+  "leetcodeUrl": "https://leetcode.com/problems/hand-of-straights/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+hand+of+straights",
+  "description": {
+    "statement": "Alice holds some cards, where `hand[i]` is the number on the `i`-th card. She wants to split **all** of them into groups so that every group has exactly `groupSize` cards with **consecutive** numbers (like `5, 6, 7`).\n\nReturn `true` if that's possible, otherwise `false`.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            6,
+            2,
+            3,
+            4,
+            7,
+            8
+          ],
+          3
+        ],
+        "expected": true,
+        "explanation": "Groups [1,2,3], [2,3,4] and [6,7,8]."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          4
+        ],
+        "expected": false,
+        "explanation": "5 cards can't be split into groups of 4."
+      }
+    ],
+    "constraints": [
+      "1 ≤ hand.length ≤ 10⁴",
+      "0 ≤ hand[i] ≤ 10⁹",
+      "1 ≤ groupSize ≤ hand.length"
+    ]
+  },
+  "starter": "class Solution:\n    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:\n        pass\n",
+  "fn": "isNStraightHand",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          6,
+          2,
+          3,
+          4,
+          7,
+          8
+        ],
+        3
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        4
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          5
+        ],
+        1
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        2
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          2,
+          3
+        ],
+        2
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          3
+        ],
+        2
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          8,
+          10,
+          12
+        ],
+        3
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          2,
+          3,
+          4
+        ],
+        3
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          999999998,
+          999999999,
+          1000000000
+        ],
+        3
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Look at the smallest card. Which group must it belong to?",
+    "Nothing smaller exists, so the smallest card has to start a group: smallest, smallest + 1, ..., smallest + groupSize - 1 must all be available.",
+    "Pattern: greedy from the smallest value, with a count map (and a min-heap or sorted keys to find the smallest).",
+    "Count cards. Repeatedly take the smallest value x with count > 0 and use one each of x..x + groupSize - 1, failing if any is missing. If len(hand) % groupSize != 0, fail immediately."
+  ],
+  "brute": "class Solution:\n    def isNStraightHand(self, hand, groupSize):\n        cards = sorted(hand)\n        while cards:\n            first = cards[0]\n            for v in range(first, first + groupSize):\n                if v not in cards:\n                    return False\n                cards.remove(v)\n        return True",
+  "solution": "class Solution:\n    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:\n        if len(hand) % groupSize:\n            return False\n        count = Counter(hand)\n        minH = list(count.keys())\n        heapq.heapify(minH)\n        while minH:\n            first = minH[0]\n            for i in range(first, first + groupSize):\n                if i not in count:\n                    return False\n                count[i] -= 1\n                if count[i] == 0:\n                    if i != minH[0]:\n                        return False\n                    heapq.heappop(minH)\n        return True",
+  "lineNotes": {
+    "3": "Groups can't divide the hand evenly.",
+    "6": "Min-heap of distinct values: the smallest one must start the next group.",
+    "10": "Build the group first, first + 1, ..., first + groupSize - 1.",
+    "11": "A missing number breaks the run.",
+    "14": "This value is used up...",
+    "15": "...but if it isn't the smallest, the smaller value left behind can never start a full group.",
+    "16": "It is the smallest, so remove it from the heap."
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        k = rng.randint(5, 20)\n        hand = []\n        for _ in range(10000 // k):\n            s = rng.randint(0, 3000)\n            hand += range(s, s + k)\n        rng.shuffle(hand)\n        return [hand, k]\n    k = rng.randint(1, 3)\n    hand = []\n    for _ in range(rng.randint(1, 3)):\n        s = rng.randint(0, 5)\n        hand += range(s, s + k)\n    if rng.random() < 0.5:\n        hand[rng.randrange(len(hand))] = rng.randint(0, 7)\n    rng.shuffle(hand)\n    return [hand, k]\n"
+}

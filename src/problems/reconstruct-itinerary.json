@@ -1,0 +1,323 @@
+{
+  "id": "reconstruct-itinerary",
+  "title": "Reconstruct Itinerary",
+  "difficulty": "Hard",
+  "pattern": "advanced-graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/reconstruct-itinerary/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+reconstruct+itinerary",
+  "description": {
+    "statement": "You're given a list of airline `tickets`, where `tickets[i] = [from, to]` is a one-way flight between two airports. Rebuild the traveller's full itinerary and return it as a list of airports in visiting order.\n\nThe trip starts at `\"JFK\"` and must use **every ticket exactly once**. At least one valid itinerary always exists. If several exist, return the one that is smallest in **lexical order** when the airports are read as a single sequence (for example `[\"JFK\", \"LGA\"]` comes before `[\"JFK\", \"LGB\"]`).",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              "MUC",
+              "LHR"
+            ],
+            [
+              "JFK",
+              "MUC"
+            ],
+            [
+              "SFO",
+              "SJC"
+            ],
+            [
+              "LHR",
+              "SFO"
+            ]
+          ]
+        ],
+        "expected": [
+          "JFK",
+          "MUC",
+          "LHR",
+          "SFO",
+          "SJC"
+        ],
+        "explanation": "There is only one way to chain all four tickets starting from JFK."
+      },
+      {
+        "args": [
+          [
+            [
+              "JFK",
+              "SFO"
+            ],
+            [
+              "JFK",
+              "ATL"
+            ],
+            [
+              "SFO",
+              "ATL"
+            ],
+            [
+              "ATL",
+              "JFK"
+            ],
+            [
+              "ATL",
+              "SFO"
+            ]
+          ]
+        ],
+        "expected": [
+          "JFK",
+          "ATL",
+          "JFK",
+          "SFO",
+          "ATL",
+          "SFO"
+        ],
+        "explanation": "[\"JFK\",\"SFO\",\"ATL\",\"JFK\",\"ATL\",\"SFO\"] also uses every ticket, but it comes later in lexical order."
+      }
+    ],
+    "constraints": [
+      "1 ≤ tickets.length ≤ 300",
+      "tickets[i].length == 2",
+      "fromᵢ.length == 3 and toᵢ.length == 3",
+      "Airport codes are uppercase English letters",
+      "fromᵢ ≠ toᵢ"
+    ]
+  },
+  "starter": "class Solution:\n    def findItinerary(self, tickets: List[List[str]]) -> List[str]:\n        pass\n",
+  "fn": "findItinerary",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            "JFK",
+            "AAA"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "AAA"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "JFK",
+            "KUL"
+          ],
+          [
+            "JFK",
+            "NRT"
+          ],
+          [
+            "NRT",
+            "JFK"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "NRT",
+        "JFK",
+        "KUL"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "JFK",
+            "ATL"
+          ],
+          [
+            "ATL",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "ATL"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "ATL",
+        "JFK",
+        "ATL"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "JFK",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "BBB"
+          ],
+          [
+            "JFK",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "JFK"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "AAA",
+        "JFK",
+        "CCC",
+        "JFK",
+        "BBB"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "EZE",
+            "AXA"
+          ],
+          [
+            "TIA",
+            "ANU"
+          ],
+          [
+            "ANU",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "ANU"
+          ],
+          [
+            "ANU",
+            "EZE"
+          ],
+          [
+            "TIA",
+            "ANU"
+          ],
+          [
+            "AXA",
+            "TIA"
+          ],
+          [
+            "TIA",
+            "JFK"
+          ],
+          [
+            "ANU",
+            "TIA"
+          ],
+          [
+            "JFK",
+            "TIA"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "ANU",
+        "EZE",
+        "AXA",
+        "TIA",
+        "ANU",
+        "JFK",
+        "TIA",
+        "ANU",
+        "TIA",
+        "JFK"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "JFK",
+            "SFO"
+          ],
+          [
+            "SFO",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "SFO"
+          ],
+          [
+            "SFO",
+            "JFK"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "SFO",
+        "JFK",
+        "SFO",
+        "JFK"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "MUC",
+            "LHR"
+          ],
+          [
+            "JFK",
+            "MUC"
+          ],
+          [
+            "SFO",
+            "SJC"
+          ],
+          [
+            "LHR",
+            "SFO"
+          ]
+        ]
+      ],
+      "expected": [
+        "JFK",
+        "MUC",
+        "LHR",
+        "SFO",
+        "SJC"
+      ]
+    }
+  ],
+  "hints": [
+    "Greedily flying to the alphabetically smallest destination each time almost works. When does it get stuck?",
+    "Getting stuck early means you've reached the end of the trip. Whatever you got stuck on belongs at the end of the itinerary, and you can keep building the rest from where you backtracked to.",
+    "Pattern: Hierholzer's algorithm for an Eulerian path, visiting destinations in sorted order.",
+    "Store each airport's destinations sorted in reverse so pop() gives the smallest. stack = [\"JFK\"]; while stack: while the top has tickets left, push adj[top].pop(); then move the top to res. Return res reversed."
+  ],
+  "brute": "class Solution:\n    def findItinerary(self, tickets):\n        adj = {src: [] for src, dst in tickets}\n        for src, dst in sorted(tickets):\n            adj[src].append(dst)\n        res = [\"JFK\"]\n\n        # backtracking: try destinations in sorted order, undo on a dead end\n        def dfs(src):\n            if len(res) == len(tickets) + 1:\n                return True\n            if src not in adj:\n                return False\n            options = list(adj[src])\n            for i, v in enumerate(options):\n                adj[src].pop(i)\n                res.append(v)\n                if dfs(v):\n                    return True\n                adj[src].insert(i, v)\n                res.pop()\n            return False\n\n        dfs(\"JFK\")\n        return res",
+  "solution": "class Solution:\n    def findItinerary(self, tickets: List[List[str]]) -> List[str]:\n        adj = defaultdict(list)\n        for src, dst in sorted(tickets, reverse=True):\n            adj[src].append(dst)\n\n        stack, res = [\"JFK\"], []\n        while stack:\n            while adj[stack[-1]]:\n                stack.append(adj[stack[-1]].pop())\n            res.append(stack.pop())\n        return res[::-1]",
+  "lineNotes": {
+    "4": "Reverse-sorted lists, so pop() hands out the smallest destination in O(1).",
+    "7": "The stack is the path we're currently flying; res collects airports as they get finalised.",
+    "9": "Keep flying while the current airport still has unused tickets.",
+    "10": "Use the smallest remaining ticket out of here.",
+    "11": "Stuck: this airport comes after everything still to be visited, so it's finalised at the end.",
+    "12": "Airports were finalised from last to first."
+  },
+  "complexity": {
+    "time": "O(E·log E)",
+    "space": "O(E)"
+  },
+  "generator": "def gen(rng, big):\n    pool = [\"JFK\", \"ATL\", \"SFO\", \"LAX\", \"MUC\", \"LHR\", \"SJC\", \"KUL\"]\n    airports = pool if big else pool[:rng.randint(2, 5)]\n    m = 300 if big else rng.randint(1, 8)\n    cur, tickets = \"JFK\", []\n    for _ in range(m):  # a random trip from JFK, so a valid itinerary always exists\n        nxt = rng.choice([a for a in airports if a != cur])\n        tickets.append([cur, nxt])\n        cur = nxt\n    rng.shuffle(tickets)\n    return [tickets]\n"
+}

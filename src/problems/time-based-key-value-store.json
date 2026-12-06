@@ -1,0 +1,311 @@
+{
+  "id": "time-based-key-value-store",
+  "title": "Time Based Key-Value Store",
+  "difficulty": "Medium",
+  "pattern": "binary-search",
+  "leetcodeUrl": "https://leetcode.com/problems/time-based-key-value-store/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+time+based+key+value+store",
+  "description": {
+    "statement": "Build a key-value store that remembers **every** value a key has had, each stamped with the time it was set, and can answer \"what was this key's value at time t?\". Implement the `TimeMap` class:\n\n- `TimeMap()` creates an empty store.\n- `set(key, value, timestamp)` records that `key` had `value` at time `timestamp`.\n- `get(key, timestamp)` returns the value from the latest `set` of `key` whose timestamp is **less than or equal to** `timestamp`. If there is no such `set` (the key is unknown, or all its values are newer), return `\"\"`.\n\nTimestamps passed to `set` are strictly increasing.",
+    "examples": [
+      {
+        "ops": [
+          "TimeMap",
+          "set",
+          "get",
+          "get",
+          "set",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "foo",
+            "bar",
+            1
+          ],
+          [
+            "foo",
+            1
+          ],
+          [
+            "foo",
+            3
+          ],
+          [
+            "foo",
+            "bar2",
+            4
+          ],
+          [
+            "foo",
+            4
+          ],
+          [
+            "foo",
+            5
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          "bar",
+          "bar",
+          null,
+          "bar2",
+          "bar2"
+        ],
+        "explanation": "At time 3 the newest value of \"foo\" is still \"bar\" (set at time 1). After \"bar2\" is set at time 4, any time from 4 on sees \"bar2\"."
+      }
+    ],
+    "constraints": [
+      "1 ≤ key.length, value.length ≤ 100",
+      "`key` and `value` contain lowercase English letters and digits",
+      "1 ≤ timestamp ≤ 10⁷",
+      "Timestamps of `set` calls are strictly increasing",
+      "At most 2 × 10⁵ calls to `set` and `get` in total"
+    ]
+  },
+  "starter": "class TimeMap:\n\n    def __init__(self):\n        pass\n\n    def set(self, key: str, value: str, timestamp: int) -> None:\n        pass\n\n    def get(self, key: str, timestamp: int) -> str:\n        pass\n",
+  "fn": "TimeMap",
+  "tests": [
+    {
+      "ops": [
+        "TimeMap",
+        "set",
+        "get",
+        "get",
+        "set",
+        "get",
+        "get"
+      ],
+      "args": [
+        [],
+        [
+          "foo",
+          "bar",
+          1
+        ],
+        [
+          "foo",
+          1
+        ],
+        [
+          "foo",
+          3
+        ],
+        [
+          "foo",
+          "bar2",
+          4
+        ],
+        [
+          "foo",
+          4
+        ],
+        [
+          "foo",
+          5
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "bar",
+        "bar",
+        null,
+        "bar2",
+        "bar2"
+      ]
+    },
+    {
+      "ops": [
+        "TimeMap",
+        "get",
+        "set",
+        "get"
+      ],
+      "args": [
+        [],
+        [
+          "a",
+          5
+        ],
+        [
+          "a",
+          "x",
+          10
+        ],
+        [
+          "b",
+          10
+        ]
+      ],
+      "expected": [
+        null,
+        "",
+        null,
+        ""
+      ]
+    },
+    {
+      "ops": [
+        "TimeMap",
+        "set",
+        "get",
+        "get",
+        "get"
+      ],
+      "args": [
+        [],
+        [
+          "k",
+          "v",
+          5
+        ],
+        [
+          "k",
+          4
+        ],
+        [
+          "k",
+          5
+        ],
+        [
+          "k",
+          10000000
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "",
+        "v",
+        "v"
+      ]
+    },
+    {
+      "ops": [
+        "TimeMap",
+        "set",
+        "set",
+        "set",
+        "get",
+        "get",
+        "get"
+      ],
+      "args": [
+        [],
+        [
+          "a",
+          "one",
+          1
+        ],
+        [
+          "b",
+          "two",
+          2
+        ],
+        [
+          "a",
+          "three",
+          3
+        ],
+        [
+          "a",
+          2
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          3
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "one",
+        "",
+        "three"
+      ]
+    },
+    {
+      "ops": [
+        "TimeMap",
+        "set",
+        "set",
+        "set",
+        "get",
+        "get",
+        "get"
+      ],
+      "args": [
+        [],
+        [
+          "love",
+          "high",
+          10
+        ],
+        [
+          "love",
+          "low",
+          20
+        ],
+        [
+          "love",
+          "mid",
+          30
+        ],
+        [
+          "love",
+          15
+        ],
+        [
+          "love",
+          25
+        ],
+        [
+          "love",
+          9
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "high",
+        "low",
+        ""
+      ]
+    }
+  ],
+  "hints": [
+    "Storing every (timestamp, value) pair per key is easy. Scanning them all on each get is O(n). What property do the stored timestamps have?",
+    "Because set timestamps only increase, each key's list of (timestamp, value) pairs is already sorted by time, just from appending.",
+    "Pattern: binary search for the last timestamp ≤ the query (an \"upper bound minus one\" search).",
+    "get: pairs = store.get(key, []); l, r = 0, len(pairs) - 1; res = \"\"; while l <= r: m = mid; if pairs[m][0] <= t: res = pairs[m][1]; l = m + 1 else r = m - 1. Return res."
+  ],
+  "brute": "class TimeMap:\n    def __init__(self):\n        self.store = {}\n\n    def set(self, key, value, timestamp):\n        self.store.setdefault(key, []).append((timestamp, value))\n\n    def get(self, key, timestamp):\n        for t, v in reversed(self.store.get(key, [])):\n            if t <= timestamp:\n                return v\n        return ''",
+  "solution": "class TimeMap:\n    def __init__(self):\n        self.store = defaultdict(list)\n\n    def set(self, key: str, value: str, timestamp: int) -> None:\n        self.store[key].append((timestamp, value))\n\n    def get(self, key: str, timestamp: int) -> str:\n        pairs = self.store.get(key, [])\n        res = ''\n        l, r = 0, len(pairs) - 1\n        while l <= r:\n            m = (l + r) // 2\n            if pairs[m][0] <= timestamp:\n                res = pairs[m][1]\n                l = m + 1\n            else:\n                r = m - 1\n        return res",
+  "lineNotes": {
+    "3": "key -> list of (timestamp, value), in the order they were set.",
+    "6": "Timestamps only increase, so appending keeps each list sorted for free.",
+    "9": ".get avoids creating an empty entry for unknown keys.",
+    "10": "The answer if every stored timestamp is too new.",
+    "14": "pairs[m] is a valid answer; remember it, then look for a later one to the right.",
+    "18": "pairs[m] is newer than the query, so only earlier entries can count."
+  },
+  "complexity": {
+    "time": "O(1) set, O(log n) get",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 50000\n        stamps = sorted(rng.sample(range(1, 10**7 + 1), n))\n        ops = ['TimeMap'] + ['set'] * n + ['get'] * n\n        args = [[]] + [['key', 'v' + str(i), t] for i, t in enumerate(stamps)]\n        args += [['key', rng.randint(1, 10**7)] for _ in range(n)]\n        return {'ops': ops, 'args': args}\n    ops, args, t = ['TimeMap'], [[]], 0\n    for _ in range(rng.randint(1, 12)):\n        key = rng.choice('ab')\n        if rng.random() < 0.5:\n            t += rng.randint(1, 3)\n            ops.append('set')\n            args.append([key, rng.choice(['x', 'y', 'z']) + str(t), t])\n        else:\n            ops.append('get')\n            args.append([key, rng.randint(1, t + 3)])\n    return {'ops': ops, 'args': args}\n",
+  "design": true
+}
