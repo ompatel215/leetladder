@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CATALOG, inList, slugify } from './catalog'
-import { problems, type Problem } from './data'
+import { problems, type ProblemMeta } from './data'
 import { medal } from './rewards'
 import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, seedCard, streakCount, type Card, type Grade } from './srs'
 
@@ -49,7 +49,7 @@ test('mastery needs 3 good passes in a row with the last gap >= 21d', () => {
   expect(schedule(m, 0, D).mastered).toBe(false)
 })
 
-const P = (id: string, pattern: string) => ({ id, pattern }) as Problem
+const P = (id: string, pattern: string) => ({ id, pattern }) as ProblemMeta
 const probs = [P('a', 'x'), P('b', 'x'), P('c', 'y'), P('d', 'x')]
 const card = (due: string) => ({ due, interval: 5, ease: 2.5, reps: 3, streak: 1, mastered: false })
 

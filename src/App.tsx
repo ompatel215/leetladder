@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
-import Ladder, { type PassSummary } from './Ladder'
+import type { PassSummary } from './Ladder'
 import Lesson from './Lesson'
 import Mock from './Mock'
 import Onboarding, { type Setup } from './Onboarding'
 import { LISTS, NC250_PENDING, inList, slugify } from './catalog'
-import { hasLesson, patternById, patterns, problemById, problems, type Problem } from './data'
+import { hasLesson, loadProblem, patternById, patterns, problemById, problems, type Problem } from './data'
 import { ACHIEVEMENTS, medal, type Medal } from './rewards'
 import { setMuted, sfx } from './sound'
 import { track } from './analytics'
@@ -27,8 +27,10 @@ import {
 import { PALETTES, exportState, importState, load, save, type Palette, type State, type Theme } from './storage'
 import { Heatmap, HeatLegend, Icon, Logo, WeekStrip, type IconName } from './ui'
 
+const Ladder = lazy(() => import('./Ladder'))
+
 type Tab = 'today' | 'learn' | 'mock' | 'progress'
-type View = { screen: Tab } | { screen: 'problem'; id: string } | { screen: 'lesson'; pattern: string }
+type View = { screen: Tab } | { screen: 'problem'; problem: Problem } | { screen: 'lesson'; pattern: string }
 
 const PRACTICE_XP = 10
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -145,26 +147,32 @@ export default function App() {
 
   const open = (id: string) => {
     setS(s => ({ ...s, resume: id }))
-    setView({ screen: 'problem', id })
+    // The editor and the problem load on demand, together, so the screen appears in one step.
+    Promise.all([loadProblem(id), import('./Ladder')]).then(
+      ([problem]) => setView({ screen: 'problem', problem }),
+      () => alert('Couldn’t load this problem. Check your connection and try again.'),
+    )
   }
   const tab: Tab = view.screen === 'problem' ? 'today' : view.screen === 'lesson' ? 'learn' : view.screen
 
   let content: ReactNode
   if (view.screen === 'problem') {
-    const p = problemById.get(view.id)!
+    const p = view.problem
     content = (
-      <Ladder
-        key={p.id}
-        problem={p}
-        showLesson={hasLesson(p.pattern) && !s.seenPatterns.includes(p.pattern)}
-        onLessonDone={() =>
-          setS(s => logItem(s.seenPatterns.includes(p.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, p.pattern] }))
-        }
-        onXp={addXp}
-        onItem={() => setS(logItem)}
-        onPass={a => pass(p, a)}
-        onBack={() => setView({ screen: 'today' })}
-      />
+      <Suspense>
+        <Ladder
+          key={p.id}
+          problem={p}
+          showLesson={hasLesson(p.pattern) && !s.seenPatterns.includes(p.pattern)}
+          onLessonDone={() =>
+            setS(s => logItem(s.seenPatterns.includes(p.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, p.pattern] }))
+          }
+          onXp={addXp}
+          onItem={() => setS(logItem)}
+          onPass={a => pass(p, a)}
+          onBack={() => setView({ screen: 'today' })}
+        />
+      </Suspense>
     )
   } else if (view.screen === 'lesson') {
     const back = () => setView({ screen: 'learn' })

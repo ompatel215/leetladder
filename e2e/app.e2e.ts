@@ -20,9 +20,10 @@ test('every reference solution passes every judge stage in the browser', async (
   await page.goto('/')
   const fails = await page.evaluate(async ([RUNNER, DATA]) => {
     const { runTests, allPassed } = await import(RUNNER)
-    const { problems } = await import(DATA)
+    const { problems, loadProblem } = await import(DATA)
     const out: string[] = []
-    for (const p of problems) {
+    for (const { id } of problems) {
+      const p = await loadProblem(id)
       const r = await runTests(p, p.solution)
       const full = !p.generator || (r.random && r.big?.status === 'pass')
       if (!allPassed(r) || !full) out.push(`${p.id}: ${JSON.stringify({ e: r.error, random: r.random?.passed, big: r.big })}`)
@@ -36,9 +37,24 @@ test('a quadratic solution is rejected as too slow', async ({ page }) => {
   await page.goto('/')
   const status = await page.evaluate(async ([RUNNER, DATA]) => {
     const { runTests } = await import(RUNNER)
-    const { problemById } = await import(DATA)
-    const p = problemById.get('trapping-rain-water')
+    const { loadProblem } = await import(DATA)
+    const p = await loadProblem('trapping-rain-water')
     return (await runTests(p, p.brute)).big?.status
   }, [RUNNER, DATA])
   expect(status).toBe('slow')
+})
+
+// Problems and the editor load on demand (src/data.ts, App.tsx); this is the path a new user takes.
+test('a new user can finish setup and open a problem', async ({ page }) => {
+  await page.goto('/')
+  const click = (name: string | RegExp) => page.getByRole('button', { name }).first().click()
+  await click('Get started')
+  await click(/^Some practice/)
+  await click('Continue')
+  await click(/^Blind 75/)
+  await click('Continue')
+  await click("I'm new to these")
+  await click('Start learning')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Contains Duplicate' })).toBeVisible()
 })

@@ -1,4 +1,4 @@
-import type { Difficulty, Problem } from './data'
+import type { Difficulty, ProblemMeta } from './data'
 
 // 0 Again · 1 Hard · 2 Good · 3 Easy
 export type Grade = 0 | 1 | 2 | 3
@@ -52,7 +52,7 @@ export function seedCard(kind: Prior, i: number, day: string): Card {
 }
 
 // A failed problem pulls its earliest-due same-pattern sibling to tomorrow: test the concept, not one answer.
-export function pullSibling(cards: Record<string, Card>, problems: Problem[], failed: Problem, day: string) {
+export function pullSibling(cards: Record<string, Card>, problems: ProblemMeta[], failed: ProblemMeta, day: string) {
   const tomorrow = addDays(day, 1)
   const sib = problems
     .filter(p => p.pattern === failed.pattern && p.id !== failed.id && cards[p.id] && cards[p.id].due > tomorrow)
@@ -103,7 +103,7 @@ export function bestStreak(a: Activity, repaired: string[]) {
 
 // Due reviews (oldest first, capped) plus today's remaining new problems, taken in `newOrder` (the chosen list).
 export function dailyQueue(
-  problems: Problem[],
+  problems: ProblemMeta[],
   cards: Record<string, Card>,
   day: string,
   newLeft: number,
