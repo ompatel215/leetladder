@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti'
 import { basicSetup } from 'codemirror'
 import { EditorView, keymap } from '@codemirror/view'
 import { indentWithTab } from '@codemirror/commands'
+import { indentUnit } from '@codemirror/language'
+import { EditorState } from '@codemirror/state'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { patternById, type Problem } from './data'
@@ -221,6 +223,8 @@ function Editor({ value, onChange }: { value: string; onChange: (s: string) => v
       extensions: [
         basicSetup,
         python(),
+        indentUnit.of('    '), // PEP 8 / LeetCode use 4 spaces; CodeMirror defaults to 2, which breaks Python blocks
+        EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
         matchMedia('(prefers-color-scheme: dark)').matches ? oneDark : [],
         EditorView.updateListener.of(u => u.docChanged && onChange(u.state.doc.toString())),
