@@ -1,0 +1,32 @@
+# LeetLadder
+
+A LeetCode study app built to be habit-forming, so you keep coming back and the knowledge sticks.
+
+**The idea:** "memorize the solution" and "understand the pattern" aren't opposites. You remember *what the code does* and attach it to *why the pattern works*. LeetLadder turns the hardest moment, your first problem in a new pattern, into a staircase of small wins. Then spaced repetition brings problems back until you can rederive them cold.
+
+## The ladder (per problem)
+1. **Concept primer:** a 60-second card plus quick quizzes, shown on the first problem of a pattern.
+2. **Attempt:** write Python and run the tests in the browser. Hints unlock gradually.
+3. **Understand:** line-by-line walkthrough of the optimal solution, with a link to the NeetCode video.
+4. **Rebuild:** a Parsons puzzle (put the shuffled solution lines in the right order).
+5. **Code it from blank:** all tests pass, then confetti, and the problem enters spaced repetition.
+
+## Spaced repetition
+Your grade comes from *how* you passed: whether you viewed the solution, how many hints you used, whether you needed the rebuild step, and how long it took. You don't rate yourself. Scheduling is a modified version of SM-2 (the classic Anki algorithm). A problem counts as **mastered** after 3 consecutive unaided passes, with the last gap at 21 days or more.
+
+## Problem sets
+Starting with 12 problems across 3 patterns from Blind 75 / NeetCode 150, then the full Blind 75, NeetCode 150 and NeetCode 250. Problem statements are short summaries in our own words, with a link to LeetCode.
+
+## Run it
+```
+npm install
+npm run dev
+npm test
+```
+
+## Roadmap
+- v0: scaffold
+- v1: the ladder for 3 problems, with an in-browser Python runner
+- v2: 12 problems, spaced repetition, XP/streaks, pattern map, installable PWA
+- v3: bring-your-own-key AI tutor
+- v4: MCP server (use your Claude/ChatGPT subscription), full Blind 75
