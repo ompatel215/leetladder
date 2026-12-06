@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Lint, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  content:
+    name: Verify problem content
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' } # same Python as Pyodide
+      - name: Pick problems to verify
+        run: |
+          # The full run takes ~10 min (it times slow brute forces on purpose), so PRs check only
+          # the problems they touch, unless the judge itself changed. Pushes to main check everything.
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+            if echo "$changed" | grep -qE '^(src/harness.py|scripts/verify.py)$'; then
+              ls src/problems/*.json > files.txt
+            else
+              echo "$changed" | grep -E '^src/problems/.*\.json$' > files.txt || true
+            fi
+          else
+            ls src/problems/*.json > files.txt
+          fi
+          echo "$(wc -l < files.txt) problem(s) to verify"
+      - name: Verify
+        run: |
+          [ -s files.txt ] || { echo "No problem files changed"; exit 0; }
+          xargs -P 4 -n 10 python3 -I scripts/verify.py < files.txt
+
+  e2e:
+    name: Browser judge (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: playwright-report, path: playwright-report, retention-days: 7 }

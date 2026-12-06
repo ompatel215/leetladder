@@ -1,5 +1,7 @@
 # LeetLadder
 
+[![CI](https://github.com/ompatel215/leetladder/actions/workflows/ci.yml/badge.svg)](https://github.com/ompatel215/leetladder/actions/workflows/ci.yml)
+
 A LeetCode study app built to be habit-forming, so you keep coming back and the knowledge sticks.
 
 **The idea:** "memorize the solution" and "understand the pattern" aren't opposites. You remember *what the code does* and attach it to *why the pattern works*. LeetLadder turns the hardest moment, your first problem in a new pattern, into a staircase of small wins. Then spaced repetition brings problems back until you can rederive them cold.
@@ -21,8 +23,13 @@ All of Blind 75 and NeetCode 150 (151 problems, Python). Statements are in our o
 ```
 npm install
 npm run dev
-npm test
+npm test                              # unit tests
+npx playwright test                   # browser judge: every reference solution in real Pyodide
+python3 -I scripts/verify.py          # content checks (~10 min for all; pass files to check a few)
 ```
+
+## CI/CD
+Every pull request runs lint, typecheck, unit tests and the build; verifies the problem files it touches (all of them if the judge changed); and runs the Playwright browser judge. `main` only changes through PRs that pass. Vercel builds a preview URL for every PR; production deploys are off until launch (`vercel.json`).
 
 ## Roadmap
 - v0: scaffold
