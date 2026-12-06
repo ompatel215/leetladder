@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { CATALOG, inList } from './catalog'
 import { problems, type Problem } from './data'
 import { medal } from './rewards'
-import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, streakCount, type Card, type Grade } from './srs'
+import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, seedCard, streakCount, type Card, type Grade } from './srs'
 
 const D = '2026-01-01'
 const run = (grades: Grade[]) => {
@@ -117,4 +117,17 @@ test('catalog: list sizes, unique slugs, every built problem is catalogued', () 
   expect(new Set(CATALOG.map(e => e.slug)).size).toBe(CATALOG.length)
   for (const p of problems) expect(CATALOG.some(e => e.slug === p.id), p.id).toBe(true)
   expect(problems).toHaveLength(12)
+  for (const e of inList('starter')) expect(problems.some(p => p.id === e.slug), e.slug).toBe(true)
+})
+
+test('seeded prior work: cold checks in after 1-3 weeks, shaky within days, verified by the first real review', () => {
+  const cold = seedCard('cold', 0, D)
+  expect(cold).toMatchObject({ due: addDays(D, 7), prior: true, reps: 2 })
+  expect(seedCard('cold', 14, D).interval).toBe(21)
+  expect(seedCard('shaky', 5, D).due).toBe(addDays(D, 3))
+  const verified = schedule(cold, 2, cold.due)
+  expect(verified.prior).toBeUndefined()
+  expect(verified.interval).toBeGreaterThan(7)
+  expect(schedule(cold, 0, cold.due)).toMatchObject({ interval: 1, reps: 0 })
+  expect(medal([P('a', 'x')], { a: cold })).toBeNull() // unverified work doesn't earn medals
 })

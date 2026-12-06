@@ -2,7 +2,9 @@ import type { Difficulty, Problem } from './data'
 
 // 0 Again · 1 Hard · 2 Good · 3 Easy
 export type Grade = 0 | 1 | 2 | 3
-export type Card = { due: string; interval: number; ease: number; reps: number; streak: number; mastered: boolean }
+// prior: seeded from onboarding's "already solved" checklist and not yet verified by a real review.
+export type Card = { due: string; interval: number; ease: number; reps: number; streak: number; mastered: boolean; prior?: boolean }
+export type Prior = 'cold' | 'shaky'
 export type Attempt = { viewedSolution: boolean; hints: number; usedParsons: boolean; minutes: number }
 
 const TARGET_MIN: Record<Difficulty, number> = { Easy: 15, Medium: 25, Hard: 40 }
@@ -39,6 +41,14 @@ export function schedule(c: Card | undefined, g: Grade, day: string): Card {
     c.reps < STEPS.length ? STEPS[c.reps] : Math.max(c.interval + 1, Math.round(c.interval * ease * MOD[g]))
   if (mastered) interval = Math.max(interval, KEEP_WARM)
   return { due: addDays(day, interval), interval, ease, reps: c.reps + 1, streak, mastered }
+}
+
+// Trust but verify: "know it cold" becomes a check-in review 1–3 weeks out, "shaky" within 1–3 days.
+// i spreads the due dates so a big checklist doesn't land on one day.
+export function seedCard(kind: Prior, i: number, day: string): Card {
+  const cold = kind === 'cold'
+  const interval = cold ? 7 + (i % 15) : 1 + (i % 3)
+  return { due: addDays(day, interval), interval, ease: cold ? 2.5 : 2.3, reps: cold ? 2 : 1, streak: cold ? 1 : 0, mastered: false, prior: true }
 }
 
 // A failed problem pulls its earliest-due same-pattern sibling to tomorrow: test the concept, not one answer.

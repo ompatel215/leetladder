@@ -50,3 +50,13 @@ Running log of feedback and decisions, so each version can be checked against it
 - **Medals (per pattern):** bronze = all solved once, silver = all passed a review, gold = all mastered.
 - **Daily plan:** due reviews (up to 4) plus N new problems (setting: 1, 2 or 3; default 2), new problems in the chosen list's order. "Practice more" is always offered after the plan is done.
 - **NeetCode 250:** shows the 150; the other 100 titles aren't catalogued yet (not guessed).
+
+## Feedback on v2 (2026-12-06)
+- Liked the sounds, visual effects and how tests work.
+- Bug: editor auto-indent was off by one level. Fixed (CodeMirror defaulted to 2-space indent).
+- Question: does switching lists change Today? It did. Now **browsing ≠ path**: Learn's switcher only browses, and the path is set in onboarding or Settings (or via "Make X my path").
+- Onboarding for new users: experience → path ("Pick for me" option) → already-solved checklist → daily pace.
+- Prior work is "trust but verify": "Know it" becomes a check-in review in 1–3 weeks, "Shaky" in 1–3 days. Unverified cards don't count for medals or achievements.
+- Beginners get a **Starter** path. Its 12-problem contents are a placeholder, to be decided.
+- Appearance setting: theme (System/Light/Dark) + 5 palettes (Indigo, Ocean, Sunset, Forest, Candy). Pick a favorite to make the default.
+- Accounts: not yet. Local storage + export/import until real users show up.

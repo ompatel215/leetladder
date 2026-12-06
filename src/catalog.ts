@@ -1,9 +1,10 @@
 // Curated lists. NeetCode 150 in category order; '*' marks Blind 75 membership,
 // '!' marks Blind 75 problems that aren't in NeetCode 150.
-export type ListId = 'blind75' | 'nc150' | 'nc250'
+export type ListId = 'starter' | 'blind75' | 'nc150' | 'nc250'
 export type Entry = { slug: string; title: string; category: string; lists: ListId[] }
 
 export const LISTS: { id: ListId; name: string; short: string }[] = [
+  { id: 'starter', name: 'Starter', short: 'Starter' },
   { id: 'blind75', name: 'Blind 75', short: 'Blind 75' },
   { id: 'nc150', name: 'NeetCode 150', short: 'NC 150' },
   { id: 'nc250', name: 'NeetCode 250', short: 'NC 250' },
@@ -45,4 +46,14 @@ export const CATALOG: Entry[] = RAW.flatMap(([category, titles]) =>
   }),
 )
 
-export const inList = (list: ListId) => CATALOG.filter(e => e.lists.includes(list))
+// Starter: a short fundamentals-first path for beginners. ponytail: placeholder set, final contents TBD (docs/NOTES.md).
+const STARTER = [
+  'contains-duplicate', 'valid-anagram', 'two-sum', 'valid-palindrome', 'valid-parentheses', 'group-anagrams',
+  'two-sum-ii-input-array-is-sorted', 'min-stack', 'top-k-frequent-elements', 'container-with-most-water',
+  'daily-temperatures', '3sum',
+]
+
+export const inList = (list: ListId) =>
+  list === 'starter'
+    ? STARTER.map(slug => CATALOG.find(e => e.slug === slug)!)
+    : CATALOG.filter(e => e.lists.includes(list))

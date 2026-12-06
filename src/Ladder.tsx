@@ -14,6 +14,12 @@ import { sfx } from './sound'
 import type { Attempt, Grade } from './srs'
 import { Icon } from './ui'
 
+// The app's theme setting wins over the OS setting (see data-theme in App).
+const isDark = () => {
+  const t = document.documentElement.dataset.theme
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 export type PassSummary = { grade: Grade; days: number; xp: number; review: boolean }
 
 type Props = {
@@ -226,7 +232,7 @@ function Editor({ value, onChange }: { value: string; onChange: (s: string) => v
         indentUnit.of('    '), // PEP 8 / LeetCode use 4 spaces; CodeMirror defaults to 2, which breaks Python blocks
         EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
-        matchMedia('(prefers-color-scheme: dark)').matches ? oneDark : [],
+        isDark() ? oneDark : [],
         EditorView.updateListener.of(u => u.docChanged && onChange(u.state.doc.toString())),
       ],
     })

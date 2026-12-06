@@ -1,5 +1,10 @@
 import type { ListId } from './catalog'
-import type { Activity, Card } from './srs'
+import type { Activity, Card, Prior } from './srs'
+
+export type Experience = 'beginner' | 'some' | 'ready'
+export type Theme = 'system' | 'light' | 'dark'
+export const PALETTES = ['indigo', 'ocean', 'sunset', 'forest', 'candy'] as const
+export type Palette = (typeof PALETTES)[number]
 
 export type State = {
   xp: number
@@ -10,7 +15,13 @@ export type State = {
   repairs: string[] // days a reignite was used (once per week)
   today: { day: string; newCount: number; solved: string[] } // today's plan progress
   resume: string | null // problem opened but not yet solved
-  list: ListId
+  list: ListId // list being browsed in Learn
+  path: ListId // list Today draws new problems from
+  experience: Experience
+  onboarded: boolean
+  prior: Record<string, Prior> // checklist answers, kept for problems not built yet
+  theme: Theme
+  palette: Palette
   newPerDay: number
   muted: boolean
   badges: string[] // achievements already unlocked
@@ -28,6 +39,12 @@ const EMPTY: State = {
   today: { day: '', newCount: 0, solved: [] },
   resume: null,
   list: 'nc150',
+  path: 'nc150',
+  experience: 'some',
+  onboarded: false,
+  prior: {},
+  theme: 'system',
+  palette: 'indigo',
   newPerDay: 2,
   muted: false,
   badges: [],
@@ -36,7 +53,10 @@ const EMPTY: State = {
 
 export function load(): State {
   try {
-    return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    // Saves from before onboarding existed: anyone with progress has effectively onboarded.
+    const onboarded = saved.onboarded ?? Object.keys(saved.cards ?? {}).length > 0
+    return { ...EMPTY, path: saved.list ?? EMPTY.path, ...saved, onboarded }
   } catch {
     return EMPTY
   }
