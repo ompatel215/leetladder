@@ -419,7 +419,7 @@ function Learn({
                 <h3>
                   {cat} {pat && built.length > 0 && <MedalBadge m={medal(patternProblems(pat.id), s.cards)} />}
                 </h3>
-                <small className="muted">{pat ? pat.tagline : `${rows.length} problems · coming soon`}</small>
+                <small className="muted">{pat ? pat.tagline : `${rows.length} problem${rows.length === 1 ? '' : 's'} · lesson coming soon`}</small>
               </div>
               <small className="muted">
                 {built.length ? `${mastered}/${built.length} mastered` : ''}

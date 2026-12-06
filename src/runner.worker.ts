@@ -1,15 +1,16 @@
-// Classic worker: loads Pyodide from the CDN and runs the shared judge (src/harness.py).
+// Classic worker: loads Pyodide and runs the shared judge (src/harness.py). Pyodide is served from our
+// own origin (copied from the pinned npm package by `npm run pyodide`), not a CDN.
 // The judge's source arrives in the first message (classic workers can't import modules).
 declare function importScripts(...urls: string[]): void
-declare function loadPyodide(): Promise<any>
+declare function loadPyodide(opts: { indexURL: string }): Promise<any>
 
-importScripts('https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js')
+importScripts('/pyodide/pyodide.js')
 
 let py: Promise<any>
 
 onmessage = async e => {
   if (e.data.type === 'init') {
-    py = loadPyodide().then(async p => {
+    py = loadPyodide({ indexURL: '/pyodide/' }).then(async p => {
       await p.runPythonAsync(e.data.harness)
       return p
     })

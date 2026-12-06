@@ -1,0 +1,13 @@
+# Weekly dependency update PRs. Each one runs the full CI (including the browser judge), so an
+# upgrade that breaks Pyodide, the editor or the build can't merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
