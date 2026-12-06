@@ -8,6 +8,7 @@ import { LISTS, NC250_PENDING, inList, slugify } from './catalog'
 import { hasLesson, patternById, patterns, problemById, problems, type Problem } from './data'
 import { ACHIEVEMENTS, medal, type Medal } from './rewards'
 import { setMuted, sfx } from './sound'
+import { track } from './analytics'
 import {
   REIGNITE_ITEMS,
   addDays,
@@ -132,10 +133,14 @@ export default function App() {
     const t = todayOf(s, day)
     const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
     setS(logItem({ ...s, xp: s.xp + xp, cards, today: plan, resume: null }))
+    track('problem_solved', { id: p.id, pattern: p.pattern, difficulty: p.difficulty, grade, hints: a.hints, review: !!prev })
     return { grade, days: card.interval, xp, review: true }
   }
 
-  const finishSetup = (setup: Setup) => setS(s => applyPrior({ ...s, ...setup, list: setup.path, onboarded: true }, day))
+  const finishSetup = (setup: Setup) => {
+    track('onboarding_completed', { experience: setup.experience, path: setup.path, new_per_day: setup.newPerDay, prior_count: Object.keys(setup.prior).length })
+    setS(s => applyPrior({ ...s, ...setup, list: setup.path, onboarded: true }, day))
+  }
   if (!s.onboarded) return <Onboarding onFinish={finishSetup} />
 
   const open = (id: string) => {
