@@ -1,0 +1,253 @@
+{
+  "id": "longest-increasing-path-in-a-matrix",
+  "title": "Longest Increasing Path in a Matrix",
+  "difficulty": "Hard",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+longest+increasing+path+in+a+matrix",
+  "description": {
+    "statement": "You're given an `m x n` grid of integers, `matrix`. A path moves from a cell to one of its four neighbours (up, down, left or right; no diagonals, no wrapping around the edges), and each step must go to a **strictly larger** value.\n\nReturn the number of cells in the longest such path.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              9,
+              9,
+              4
+            ],
+            [
+              6,
+              6,
+              8
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 4,
+        "explanation": "1 → 2 → 6 → 9."
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              2,
+              6
+            ],
+            [
+              2,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 4,
+        "explanation": "3 → 4 → 5 → 6. Moving diagonally isn't allowed."
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "m == matrix.length, n == matrix[i].length",
+      "1 ≤ m, n ≤ 200",
+      "0 ≤ matrix[i][j] ≤ 2³¹ − 1"
+    ]
+  },
+  "starter": "class Solution:\n    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:\n        pass\n",
+  "fn": "longestIncreasingPath",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            9,
+            9,
+            4
+          ],
+          [
+            6,
+            6,
+            8
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            3,
+            2,
+            6
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            7,
+            7
+          ],
+          [
+            7,
+            7
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          [
+            5
+          ],
+          [
+            4
+          ],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            8,
+            9,
+            4
+          ],
+          [
+            7,
+            6,
+            5
+          ]
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "hints": [
+    "From any cell, the best path depends only on that cell, not on how you got there. And a path can never come back to a cell (values strictly increase).",
+    "So the longest path starting at a cell is 1 + the longest path starting at its best larger neighbour, and each cell's answer can be computed once and reused.",
+    "Pattern: DFS with memoization on a DAG (edges always point to bigger values, so there are no cycles).",
+    "dfs(r, c): if cached, return it; best = 1; for each in-bounds neighbour with a bigger value: best = max(best, 1 + dfs(neighbour)); cache and return. Answer = max dfs over all cells."
+  ],
+  "brute": "class Solution:\n    def longestIncreasingPath(self, matrix):\n        rows, cols = len(matrix), len(matrix[0])\n        def walk(r, c):\n            best = 1\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:\n                    best = max(best, 1 + walk(nr, nc))\n            return best\n        return max(walk(r, c) for r in range(rows) for c in range(cols))",
+  "solution": "class Solution:\n    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n        memo = {}\n\n        def dfs(r, c):\n            if (r, c) in memo:\n                return memo[(r, c)]\n            best = 1\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:\n                    best = max(best, 1 + dfs(nr, nc))\n            memo[(r, c)] = best\n            return best\n\n        return max(dfs(r, c) for r in range(rows) for c in range(cols))",
+  "lineNotes": {
+    "4": "memo[(r, c)] = length of the longest increasing path that starts at (r, c).",
+    "7": "Already solved: every cell is computed only once.",
+    "9": "The path can always be just this cell.",
+    "11": "Only step to strictly larger neighbours, so the graph has no cycles and no visited set is needed.",
+    "12": "Extend the best path from that neighbour by this cell.",
+    "13": "Cache before returning so later callers reuse it.",
+    "16": "The longest path may start anywhere, so try every cell."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        # A noisy staircase: most right/down steps go up, giving a huge number of paths\n        # (fatal for un-memoized DFS) while the longest path stays under 400 cells.\n        return [[[(i + j) * 4 + rng.randint(0, 3) if rng.random() < 0.97 else rng.randint(0, 1600)\n                 for j in range(200)] for i in range(200)]]\n    m, n = rng.randint(1, 4), rng.randint(1, 4)\n    return [[rand_ints(rng, n, 0, 6) for _ in range(m)]]\n"
+}

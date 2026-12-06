@@ -1,0 +1,147 @@
+{
+  "id": "house-robber",
+  "title": "House Robber",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+house+robber",
+  "description": {
+    "statement": "Houses stand in a row, and `nums[i]` is how much money is in house `i`. You want to collect as much as possible, but if you take from **two neighboring houses**, an alarm goes off.\n\nReturn the largest total you can collect without ever taking from two adjacent houses.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 4,
+        "explanation": "Take houses 0 and 2: 1 + 3 = 4."
+      },
+      {
+        "args": [
+          [
+            2,
+            7,
+            9,
+            3,
+            1
+          ]
+        ],
+        "expected": 12,
+        "explanation": "Take houses 0, 2 and 4: 2 + 9 + 1 = 12."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 100",
+      "0 ≤ nums[i] ≤ 400"
+    ]
+  },
+  "starter": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "rob",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          2,
+          7,
+          9,
+          3,
+          1
+        ]
+      ],
+      "expected": 12
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          2,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          400,
+          400,
+          400,
+          400,
+          400
+        ]
+      ],
+      "expected": 1200
+    }
+  ],
+  "hints": [
+    "For each house you have exactly two choices. What are they, and what does each choice rule out?",
+    "Best up to house i is either 'skip it' (best up to i − 1) or 'take it' (nums[i] + best up to i − 2).",
+    "Pattern: 1-D DP where you only keep the last two answers.",
+    "rob1 = rob2 = 0; for n in nums: rob1, rob2 = rob2, max(n + rob1, rob2); return rob2."
+  ],
+  "brute": "class Solution:\n    def rob(self, nums):\n        def go(i):\n            if i >= len(nums):\n                return 0\n            return max(go(i + 1), nums[i] + go(i + 2))\n        return go(0)",
+  "solution": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        rob1, rob2 = 0, 0\n        for n in nums:\n            temp = max(n + rob1, rob2)\n            rob1 = rob2\n            rob2 = temp\n        return rob2",
+  "lineNotes": {
+    "3": "rob1 = best two houses back, rob2 = best up to the previous house.",
+    "5": "Take this house (plus the best from two back) or skip it (keep the previous best).",
+    "6": "Slide the window forward by one house.",
+    "8": "rob2 is the best total over all the houses."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100 if big else rng.randint(1, 12)\n    return [rand_ints(rng, n, 0, 400 if big else 10)]\n"
+}

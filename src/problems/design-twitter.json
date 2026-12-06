@@ -1,0 +1,462 @@
+{
+  "id": "design-twitter",
+  "title": "Design Twitter",
+  "difficulty": "Medium",
+  "pattern": "heap-priority-queue",
+  "leetcodeUrl": "https://leetcode.com/problems/design-twitter/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+design+twitter",
+  "description": {
+    "statement": "Build a tiny version of Twitter where users can post tweets, follow each other, and see the **10 most recent** tweets in their news feed.\n\nImplement the `Twitter` class:\n\n- `Twitter()` starts with no users, tweets or follows.\n- `postTweet(userId, tweetId)` makes user `userId` post a new tweet with id `tweetId`. Every call uses a tweet id that has never been used before.\n- `getNewsFeed(userId)` returns the ids of up to 10 of the most recent tweets that were posted by the user themself or by someone they follow, **newest first**.\n- `follow(followerId, followeeId)` makes `followerId` start following `followeeId`.\n- `unfollow(followerId, followeeId)` makes `followerId` stop following `followeeId`.\n\n\"Recent\" means the order in which `postTweet` was called, not the size of the tweet id. Following someone you already follow, or unfollowing someone you don't follow, changes nothing.",
+    "examples": [
+      {
+        "ops": [
+          "Twitter",
+          "postTweet",
+          "getNewsFeed",
+          "follow",
+          "postTweet",
+          "getNewsFeed",
+          "unfollow",
+          "getNewsFeed"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          [
+            5
+          ],
+          null,
+          null,
+          [
+            6,
+            5
+          ],
+          null,
+          [
+            5
+          ]
+        ],
+        "explanation": "User 1 posts tweet 5 and sees [5]. After following user 2, who posts tweet 6, user 1 sees [6, 5] (newest first). After unfollowing user 2, only [5] is left."
+      }
+    ],
+    "constraints": [
+      "1 ≤ userId, followerId, followeeId ≤ 500",
+      "0 ≤ tweetId ≤ 10⁴",
+      "All tweet ids are unique",
+      "followerId ≠ followeeId",
+      "At most 3 × 10⁴ calls in total"
+    ]
+  },
+  "starter": "class Twitter:\n    def __init__(self):\n        pass\n\n    def postTweet(self, userId: int, tweetId: int) -> None:\n        pass\n\n    def getNewsFeed(self, userId: int) -> List[int]:\n        pass\n\n    def follow(self, followerId: int, followeeId: int) -> None:\n        pass\n\n    def unfollow(self, followerId: int, followeeId: int) -> None:\n        pass\n",
+  "fn": "Twitter",
+  "design": true,
+  "tests": [
+    {
+      "ops": [
+        "Twitter",
+        "postTweet",
+        "getNewsFeed",
+        "follow",
+        "postTweet",
+        "getNewsFeed",
+        "unfollow",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          1,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        [
+          5
+        ],
+        null,
+        null,
+        [
+          6,
+          5
+        ],
+        null,
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "ops": [
+        "Twitter",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "ops": [
+        "Twitter",
+        "getNewsFeed",
+        "follow",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        null,
+        [],
+        null,
+        []
+      ]
+    },
+    {
+      "ops": [
+        "Twitter",
+        "postTweet",
+        "postTweet",
+        "postTweet",
+        "follow",
+        "follow",
+        "getNewsFeed",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          2,
+          100
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          7,
+          3,
+          100
+        ],
+        [
+          7,
+          100
+        ]
+      ]
+    },
+    {
+      "ops": [
+        "Twitter",
+        "postTweet",
+        "unfollow",
+        "getNewsFeed",
+        "follow",
+        "unfollow",
+        "unfollow",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        [
+          1
+        ],
+        null,
+        null,
+        null,
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "ops": [
+        "Twitter",
+        "postTweet",
+        "postTweet",
+        "follow",
+        "postTweet",
+        "postTweet",
+        "getNewsFeed",
+        "follow",
+        "getNewsFeed"
+      ],
+      "args": [
+        [],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          9999
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          4,
+          5,
+          0
+        ],
+        null,
+        [
+          4,
+          5,
+          9999,
+          0
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Keeping one global list of tweets and scanning it from the end works, but a feed then costs time proportional to every tweet ever posted.",
+    "Each user's own tweets are already in time order. A feed is a merge of the newest ends of several sorted lists, and you only need 10 items.",
+    "Pattern: merge k sorted lists with a heap. Give each tweet a global timestamp, and push each followee's latest tweet into a heap keyed on it.",
+    "Pop the newest tweet, add it to the feed, then push that same user's previous tweet (index − 1). Stop after 10 or when the heap is empty."
+  ],
+  "brute": "class Twitter:\n    def __init__(self):\n        self.tweets = []  # (userId, tweetId) in posting order\n        self.following = defaultdict(set)\n\n    def postTweet(self, userId, tweetId):\n        self.tweets.append((userId, tweetId))\n\n    def getNewsFeed(self, userId):\n        res = []\n        for uid, tid in reversed(self.tweets):\n            if uid == userId or uid in self.following[userId]:\n                res.append(tid)\n                if len(res) == 10:\n                    break\n        return res\n\n    def follow(self, followerId, followeeId):\n        self.following[followerId].add(followeeId)\n\n    def unfollow(self, followerId, followeeId):\n        self.following[followerId].discard(followeeId)",
+  "solution": "class Twitter:\n    def __init__(self):\n        self.count = 0\n        self.tweetMap = defaultdict(list)  # userId -> list of [count, tweetId]\n        self.followMap = defaultdict(set)  # userId -> set of followeeIds\n\n    def postTweet(self, userId: int, tweetId: int) -> None:\n        self.tweetMap[userId].append([self.count, tweetId])\n        self.count -= 1\n\n    def getNewsFeed(self, userId: int) -> List[int]:\n        res = []\n        minHeap = []\n        for followeeId in self.followMap[userId] | {userId}:\n            if self.tweetMap[followeeId]:\n                index = len(self.tweetMap[followeeId]) - 1\n                count, tweetId = self.tweetMap[followeeId][index]\n                minHeap.append([count, tweetId, followeeId, index - 1])\n        heapq.heapify(minHeap)\n        while minHeap and len(res) < 10:\n            count, tweetId, followeeId, index = heapq.heappop(minHeap)\n            res.append(tweetId)\n            if index >= 0:\n                count, tweetId = self.tweetMap[followeeId][index]\n                heapq.heappush(minHeap, [count, tweetId, followeeId, index - 1])\n        return res\n\n    def follow(self, followerId: int, followeeId: int) -> None:\n        self.followMap[followerId].add(followeeId)\n\n    def unfollow(self, followerId: int, followeeId: int) -> None:\n        self.followMap[followerId].discard(followeeId)",
+  "lineNotes": {
+    "3": "A decreasing timestamp: newer tweets get smaller numbers, so a min-heap pops the newest first.",
+    "5": "A set makes follow/unfollow O(1) and ignores repeats for free.",
+    "14": "A user's feed includes their own tweets too.",
+    "16": "Each user's list is in posting order, so their newest tweet is at the end.",
+    "18": "Remember which user and which index to continue from after this tweet is popped.",
+    "20": "Stop as soon as we have 10 tweets: we never touch older ones.",
+    "24": "Replace the popped tweet with the next-older tweet from the same user.",
+    "32": "discard (not remove) so unfollowing a stranger is a harmless no-op."
+  },
+  "complexity": {
+    "time": "O(f + 10·log f) per feed, O(1) otherwise (f = followees)",
+    "space": "O(users + tweets + follows)"
+  },
+  "generator": "def gen(rng, big):\n    users = 500 if big else rng.randint(1, 4)\n    calls = 30000 if big else rng.randint(1, 20)\n    ids = rng.sample(range(10001), 10001)\n    ops, args = ['Twitter'], [[]]\n    weights = [0.45, 0.45, 0.05, 0.05] if big else [0.4, 0.3, 0.2, 0.1]\n    for _ in range(calls):\n        op = rng.choices(['postTweet', 'getNewsFeed', 'follow', 'unfollow'], weights)[0]\n        if op == 'postTweet' and not ids:\n            op = 'getNewsFeed'\n        if op == 'postTweet':\n            a = [rng.randint(1, users), ids.pop()]\n        elif op == 'getNewsFeed':\n            a = [rng.randint(1, users)]\n        else:\n            if users < 2:\n                op, a = 'getNewsFeed', [1]\n            else:\n                a = rng.sample(range(1, users + 1), 2)\n        ops.append(op)\n        args.append(a)\n    return {'ops': ops, 'args': args}\n"
+}

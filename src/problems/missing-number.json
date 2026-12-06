@@ -1,0 +1,149 @@
+{
+  "id": "missing-number",
+  "title": "Missing Number",
+  "difficulty": "Easy",
+  "pattern": "bit-manipulation",
+  "leetcodeUrl": "https://leetcode.com/problems/missing-number/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+missing+number",
+  "description": {
+    "statement": "The array `nums` holds `n` **distinct** numbers, all taken from the range `0` to `n` (inclusive). That range has `n + 1` numbers, so exactly one of them is missing from the array. Return the missing number.\n\nCan you do it with **O(1)** extra space and **O(n)** time?",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "expected": 2,
+        "explanation": "n = 3, so the range is 0..3. 2 is the only one not present."
+      },
+      {
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": 2,
+        "explanation": "n = 2, so the range is 0..2 and 2 is missing."
+      },
+      {
+        "args": [
+          [
+            9,
+            6,
+            4,
+            2,
+            3,
+            5,
+            7,
+            0,
+            1
+          ]
+        ],
+        "expected": 8
+      }
+    ],
+    "constraints": [
+      "n == nums.length",
+      "1 ≤ n ≤ 10⁴",
+      "0 ≤ nums[i] ≤ n",
+      "All values in `nums` are distinct"
+    ]
+  },
+  "starter": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "missingNumber",
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          0,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          9,
+          6,
+          4,
+          2,
+          3,
+          5,
+          7,
+          0,
+          1
+        ]
+      ],
+      "expected": 8
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          2,
+          0
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "hints": [
+    "Checking every candidate with `in` is O(n²); a set is O(n) space. What do you know about the full range 0..n?",
+    "If nothing were missing, the numbers would be exactly 0..n. Compare what you have with what you should have.",
+    "Pattern: sum difference (or XOR every index with every value: everything pairs up except the missing number).",
+    "res = len(nums); for i in range(len(nums)): res += i - nums[i]; return res."
+  ],
+  "brute": "class Solution:\n    def missingNumber(self, nums):\n        for i in range(len(nums) + 1):\n            if i not in nums:\n                return i",
+  "solution": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        res = len(nums)\n        for i in range(len(nums)):\n            res += i - nums[i]\n        return res",
+  "lineNotes": {
+    "3": "The indices only cover 0..n−1, so start the expected total with n itself.",
+    "4": "One pass, no extra memory: the running total never gets larger than about n.",
+    "5": "Add what should be there (i) and subtract what is (nums[i]); every present number cancels out.",
+    "6": "What remains is (0 + 1 + … + n) − sum(nums) = the missing number."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 10000 if big else rng.randint(1, 8)\n    nums = list(range(n + 1))\n    nums.pop(rng.randint(0, n))\n    rng.shuffle(nums)\n    return [nums]\n"
+}

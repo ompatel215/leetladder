@@ -1,0 +1,290 @@
+{
+  "id": "redundant-connection",
+  "title": "Redundant Connection",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/redundant-connection/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+redundant+connection",
+  "description": {
+    "statement": "A tree with `n` nodes, labelled `1` to `n`, had **one extra edge** added between two different nodes that weren't already directly connected. The resulting graph is given as `edges`, where `[a, b]` is an undirected edge.\n\nReturn an edge that you can remove so that the graph becomes a tree of `n` nodes again. If several edges would work, return the one that appears **last** in `edges`.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ],
+        "explanation": "Removing any of the three edges leaves a tree; [2,3] comes last."
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          4
+        ],
+        "explanation": "The cycle is 1–2–3–4–1. Of its edges, [1,4] appears last."
+      }
+    ],
+    "constraints": [
+      "n == edges.length",
+      "3 ≤ n ≤ 1000",
+      "edges[i].length == 2",
+      "1 ≤ aᵢ < bᵢ ≤ edges.length",
+      "No repeated edges",
+      "The graph is connected"
+    ]
+  },
+  "starter": "class Solution:\n    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:\n        pass\n",
+  "fn": "findRedundantConnection",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        5
+      ]
+    }
+  ],
+  "hints": [
+    "Add the edges one at a time. At some point an edge joins two nodes that were already connected. What does that edge create?",
+    "That edge closes the only cycle, and it's the last of the cycle's edges to appear, which is exactly the one you want.",
+    "Pattern: union-find. An edge whose endpoints already share a root is redundant.",
+    "par[i] = i. For each [a, b]: if find(a) == find(b): return [a, b]; else union them."
+  ],
+  "brute": "class Solution:\n    def findRedundantConnection(self, edges):\n        n = len(edges)\n        # try removing edges from last to first; the first removal that leaves a connected graph wins\n        for skip in range(n - 1, -1, -1):\n            adj = [[] for _ in range(n + 1)]\n            for i, (a, b) in enumerate(edges):\n                if i != skip:\n                    adj[a].append(b)\n                    adj[b].append(a)\n            seen, stack = {1}, [1]\n            while stack:\n                for nb in adj[stack.pop()]:\n                    if nb not in seen:\n                        seen.add(nb)\n                        stack.append(nb)\n            if len(seen) == n:\n                return edges[skip]",
+  "solution": "class Solution:\n    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:\n        par = list(range(len(edges) + 1))\n        rank = [1] * (len(edges) + 1)\n\n        def find(x):\n            while x != par[x]:\n                par[x] = par[par[x]]\n                x = par[x]\n            return x\n\n        def union(a, b):\n            ra, rb = find(a), find(b)\n            if ra == rb:\n                return False\n            if rank[ra] < rank[rb]:\n                ra, rb = rb, ra\n            par[rb] = ra\n            rank[ra] += rank[rb]\n            return True\n\n        for a, b in edges:\n            if not union(a, b):\n                return [a, b]",
+  "lineNotes": {
+    "3": "Nodes are 1..n and n == len(edges), so size n + 1.",
+    "8": "Path compression keeps the trees nearly flat.",
+    "14": "Both ends already connected: this edge would close a cycle.",
+    "18": "Merge the two components (smaller under bigger).",
+    "22": "Process edges in input order, so the first edge that fails is the cycle's last one.",
+    "24": "Exactly one cycle exists, so this is the answer."
+  },
+  "complexity": {
+    "time": "O(n·α(n))",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 1000 if big else rng.randint(3, 8)\n    label = list(range(1, n + 1))\n    rng.shuffle(label)\n    edges = set()\n    for i in range(1, n):\n        j = rng.randrange(i)\n        a, b = label[i], label[j]\n        edges.add((min(a, b), max(a, b)))\n    while True:  # one extra edge between nodes that aren't already neighbours\n        a, b = sorted(rng.sample(range(1, n + 1), 2))\n        if (a, b) not in edges:\n            edges.add((a, b))\n            break\n    edges = [list(e) for e in edges]\n    rng.shuffle(edges)\n    return [edges]\n"
+}

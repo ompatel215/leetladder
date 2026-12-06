@@ -1,0 +1,186 @@
+{
+  "id": "longest-consecutive-sequence",
+  "title": "Longest Consecutive Sequence",
+  "difficulty": "Medium",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-consecutive-sequence/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+longest+consecutive+sequence",
+  "description": {
+    "statement": "Given an **unsorted** integer array `nums`, return the length of the longest run of consecutive integers (like `4, 5, 6, 7`) that can be formed from its values. The values don't have to be next to each other in the array, and duplicates count only once.\n\nYour algorithm must run in **O(n)** time.",
+    "examples": [
+      {
+        "args": [
+          [
+            100,
+            4,
+            200,
+            1,
+            3,
+            2
+          ]
+        ],
+        "expected": 4,
+        "explanation": "The values 1, 2, 3 and 4 form the longest run, so the answer is 4."
+      },
+      {
+        "args": [
+          [
+            0,
+            3,
+            7,
+            2,
+            5,
+            8,
+            4,
+            6,
+            0,
+            1
+          ]
+        ],
+        "expected": 9,
+        "explanation": "0 through 8 are all present (0 appears twice but counts once)."
+      },
+      {
+        "args": [
+          [
+            1,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 3
+      }
+    ],
+    "constraints": [
+      "0 ≤ nums.length ≤ 10⁵",
+      "−10⁹ ≤ nums[i] ≤ 10⁹"
+    ]
+  },
+  "starter": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "longestConsecutive",
+  "tests": [
+    {
+      "args": [
+        [
+          100,
+          4,
+          200,
+          1,
+          3,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          0,
+          1
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          7,
+          7,
+          7
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          -1,
+          -2,
+          -3,
+          10
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1000000000,
+          -1000000000
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          9,
+          1,
+          4,
+          7,
+          3,
+          -1,
+          0,
+          5,
+          8,
+          -1,
+          6
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          10,
+          5,
+          12,
+          3,
+          55,
+          30,
+          4,
+          11,
+          2
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "hints": [
+    "Sorting makes runs easy to see, but that's O(n log n). What lets you ask 'is x + 1 present?' in O(1)?",
+    "Only start counting from a number that begins a run: one whose x − 1 is not in the set. Then each number is visited by at most one run.",
+    "Pattern: hash set + 'start of sequence' check.",
+    "s = set(nums); for x in s: if x - 1 not in s: length = 1; while x + length in s: length += 1; best = max(best, length)."
+  ],
+  "solution": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        num_set = set(nums)\n        best = 0\n        for n in num_set:\n            if n - 1 not in num_set:\n                length = 1\n                while n + length in num_set:\n                    length += 1\n                best = max(best, length)\n        return best",
+  "brute": "class Solution:\n    def longestConsecutive(self, nums):\n        num_set = set(nums)\n        best = 0\n        for n in num_set:\n            length = 1\n            while n + length in num_set:\n                length += 1\n            best = max(best, length)\n        return best",
+  "lineNotes": {
+    "3": "A set gives O(1) lookups and drops duplicates for free.",
+    "5": "Loop over the set, not nums, so repeated values aren't re-counted.",
+    "6": "Only a run's smallest value starts counting; this is what makes it O(n) overall.",
+    "8": "Walk upward while the next integer exists.",
+    "10": "Keep the longest run seen so far."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        start = rng.randint(-10**9, 10**9 - 60000)\n        nums = list(range(start, start + 50000)) + rand_ints(rng, 50000, -10**9, 10**9)\n        rng.shuffle(nums)\n        return [nums]\n    return [rand_ints(rng, rng.randint(0, 10), -6, 6)]\n"
+}

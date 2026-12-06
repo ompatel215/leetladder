@@ -1,0 +1,95 @@
+{
+  "id": "reverse-bits",
+  "title": "Reverse Bits",
+  "difficulty": "Easy",
+  "pattern": "bit-manipulation",
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-bits/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+reverse+bits",
+  "description": {
+    "statement": "Treat `n` as a **32-bit unsigned integer** (pad it with leading zeros to 32 bits). Reverse the order of those 32 bits, so bit 0 swaps with bit 31, bit 1 with bit 30, and so on, and return the resulting number.",
+    "examples": [
+      {
+        "args": [
+          43261596
+        ],
+        "expected": 964176192,
+        "explanation": "00000010100101000001111010011100 reversed is 00111001011110000010100101000000, which is 964176192."
+      },
+      {
+        "args": [
+          4294967293
+        ],
+        "expected": 3221225471,
+        "explanation": "11111111111111111111111111111101 reversed is 10111111111111111111111111111111."
+      }
+    ],
+    "constraints": [
+      "0 ≤ n ≤ 2³² − 1 (n fits in 32 unsigned bits)"
+    ]
+  },
+  "starter": "class Solution:\n    def reverseBits(self, n: int) -> int:\n        pass\n",
+  "fn": "reverseBits",
+  "tests": [
+    {
+      "args": [
+        43261596
+      ],
+      "expected": 964176192
+    },
+    {
+      "args": [
+        4294967293
+      ],
+      "expected": 3221225471
+    },
+    {
+      "args": [
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        1
+      ],
+      "expected": 2147483648
+    },
+    {
+      "args": [
+        2147483648
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        4294967295
+      ],
+      "expected": 4294967295
+    },
+    {
+      "args": [
+        2
+      ],
+      "expected": 1073741824
+    }
+  ],
+  "hints": [
+    "Exactly 32 bits are involved, and leading zeros matter: 1 must turn into 2³¹.",
+    "Bit i of n becomes bit 31 − i of the answer. You can read bit i with (n >> i) & 1.",
+    "Pattern: bit-by-bit shifting. Walk the 32 positions and place each bit at its mirrored spot with OR.",
+    "res = 0; for i in range(32): bit = (n >> i) & 1; res |= bit << (31 - i); return res."
+  ],
+  "brute": "class Solution:\n    def reverseBits(self, n):\n        return int(format(n, '032b')[::-1], 2)",
+  "solution": "class Solution:\n    def reverseBits(self, n: int) -> int:\n        res = 0\n        for i in range(32):\n            bit = (n >> i) & 1\n            res |= bit << (31 - i)\n        return res",
+  "lineNotes": {
+    "4": "Always all 32 positions, so leading zeros of n become trailing zeros of the answer.",
+    "5": "Shift bit i down to position 0 and mask everything else off.",
+    "6": "Put it at the mirrored position 31 − i.",
+    "7": "Python ints are unbounded, so the result is already the unsigned value."
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    r = rng.random()\n    if not big and r < 0.3:\n        return [rng.randint(0, 16)]\n    if not big and r < 0.5:\n        return [rng.choice([0, 1, 2**31, 2**32 - 1, 2**31 - 1])]\n    return [rng.randint(0, 2**32 - 1)]\n"
+}

@@ -1,0 +1,237 @@
+{
+  "id": "add-two-numbers",
+  "title": "Add Two Numbers",
+  "difficulty": "Medium",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/add-two-numbers/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+add+two+numbers",
+  "description": {
+    "statement": "Two non-negative integers are stored as linked lists, one digit per node, with the digits in **reverse order** (the ones digit comes first). For example, 342 is stored as 2 → 4 → 3.\n\nAdd the two numbers and return the sum as a linked list in the same reversed format.\n\nNeither number has leading zeros, except the number 0 itself.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            4,
+            3
+          ],
+          [
+            5,
+            6,
+            4
+          ]
+        ],
+        "expected": [
+          7,
+          0,
+          8
+        ],
+        "explanation": "342 + 465 = 807, which is stored as 7 → 0 → 8."
+      },
+      {
+        "args": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          [
+            9,
+            9,
+            9,
+            9
+          ]
+        ],
+        "expected": [
+          8,
+          9,
+          9,
+          9,
+          0,
+          0,
+          0,
+          1
+        ],
+        "explanation": "9999999 + 9999 = 10009998. The final carry adds an extra digit."
+      }
+    ],
+    "constraints": [
+      "1 ≤ number of nodes in each list ≤ 100",
+      "0 ≤ Node.val ≤ 9",
+      "Neither list has leading zeros, except the number 0 itself"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n",
+  "fn": "addTwoNumbers",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          4,
+          3
+        ],
+        [
+          5,
+          6,
+          4
+        ]
+      ],
+      "expected": [
+        7,
+        0,
+        8
+      ]
+    },
+    {
+      "args": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": [
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9,
+          9
+        ]
+      ],
+      "expected": [
+        8,
+        9,
+        9,
+        9,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          5
+        ],
+        [
+          5
+        ]
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          0
+        ],
+        [
+          7,
+          3
+        ]
+      ],
+      "expected": [
+        7,
+        3
+      ]
+    }
+  ],
+  "hints": [
+    "Adding by hand, you start with the ones digit. Where is the ones digit in these lists?",
+    "The lists already start at the ones place, so walk them together like column addition, carrying into the next node.",
+    "Pattern: simultaneous traversal of two lists with a carry, building the result behind a dummy head.",
+    "while l1 or l2 or carry: total = carry + both digits (0 if a list ended); carry, digit = divmod(total, 10); append digit; advance both lists."
+  ],
+  "brute": "class Solution:\n    def addTwoNumbers(self, l1, l2):\n        def to_int(node):\n            digits = []\n            while node:\n                digits.append(str(node.val))\n                node = node.next\n            return int(''.join(reversed(digits)))\n        total = str(to_int(l1) + to_int(l2))\n        dummy = cur = ListNode()\n        for ch in reversed(total):\n            cur.next = ListNode(int(ch))\n            cur = cur.next\n        return dummy.next",
+  "solution": "class Solution:\n    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:\n        dummy = tail = ListNode()\n        carry = 0\n        while l1 or l2 or carry:\n            total = carry + (l1.val if l1 else 0) + (l2.val if l2 else 0)\n            carry, digit = divmod(total, 10)\n            tail.next = ListNode(digit)\n            tail = tail.next\n            l1 = l1.next if l1 else None\n            l2 = l2.next if l2 else None\n        return dummy.next",
+  "lineNotes": {
+    "3": "Dummy head so appending the first digit isn't a special case.",
+    "5": "Keep going while either list has digits or a carry is left over.",
+    "6": "A list that has run out contributes 0.",
+    "7": "The ones digit stays here; the tens digit carries over.",
+    "10": "Don't step past the end of a shorter list."
+  },
+  "complexity": {
+    "time": "O(max(m, n))",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    def num():\n        n = 100 if big else rng.randint(1, 5)\n        if n == 1:\n            return [rng.randint(0, 9)]\n        return rand_ints(rng, n - 1, 0, 9) + [rng.randint(1, 9)]\n    return [num(), num()]\n",
+  "adapt": {
+    "args": [
+      "list",
+      "list"
+    ],
+    "ret": "list"
+  }
+}

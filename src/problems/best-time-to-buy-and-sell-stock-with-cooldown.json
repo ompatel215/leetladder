@@ -1,0 +1,160 @@
+{
+  "id": "best-time-to-buy-and-sell-stock-with-cooldown",
+  "title": "Best Time to Buy and Sell Stock with Cooldown",
+  "difficulty": "Medium",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+best+time+to+buy+and+sell+stock+with+cooldown",
+  "description": {
+    "statement": "`prices[i]` is a stock's price on day `i`. You may trade as many times as you like (buy one share, then sell it, then buy again, ...), with two rules:\n\n- You can hold at most one share at a time, so you must sell before buying again.\n- The day right after a sale is a **cooldown** day: you can't buy on it.\n\nReturn the maximum total profit you can make.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            0,
+            2
+          ]
+        ],
+        "expected": 3,
+        "explanation": "Buy at 1, sell at 2, cool down on day 2, buy at 0, sell at 2: profit 1 + 2 = 3."
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "constraints": [
+      "1 ≤ prices.length ≤ 5000",
+      "0 ≤ prices[i] ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        pass\n",
+  "fn": "maxProfit",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          0,
+          2
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          4
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          4,
+          2,
+          7
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          6,
+          1,
+          6,
+          4,
+          3,
+          0,
+          2
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          3,
+          3,
+          3,
+          3
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "hints": [
+    "On each day you're in one of a few situations. What are they, and which actions move you between them?",
+    "Three states: holding a share, just sold today (so tomorrow is cooldown), or resting with no share and free to buy.",
+    "Pattern: state-machine DP. Track the best profit for each state after each day.",
+    "hold = max(hold, rest - p); sold = hold + p; rest = max(rest, sold), all computed from yesterday's values at once. Answer max(sold, rest)."
+  ],
+  "brute": "class Solution:\n    def maxProfit(self, prices):\n        def go(i, holding):\n            if i >= len(prices):\n                return 0\n            skip = go(i + 1, holding)\n            if holding:\n                return max(skip, prices[i] + go(i + 2, False))\n            return max(skip, go(i + 1, True) - prices[i])\n        return go(0, False)",
+  "solution": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        hold, sold, rest = -math.inf, 0, 0\n        for p in prices:\n            hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)\n        return max(sold, rest)",
+  "lineNotes": {
+    "3": "Holding before day 0 is impossible, so it starts at -infinity.",
+    "4": "Each day moves every state forward one step.",
+    "5": "Tuple assignment uses yesterday's values for all three. Buying only from rest enforces the cooldown.",
+    "6": "Ending while holding a share is never best, so ignore hold."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 1500, 0, 1000)]\n    return [rand_ints(rng, rng.randint(1, 9), 0, 10)]\n"
+}

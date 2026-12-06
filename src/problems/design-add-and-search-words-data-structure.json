@@ -1,0 +1,294 @@
+{
+  "id": "design-add-and-search-words-data-structure",
+  "title": "Design Add and Search Words Data Structure",
+  "difficulty": "Medium",
+  "pattern": "tries",
+  "leetcodeUrl": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+design+add+and+search+words+data+structure",
+  "description": {
+    "statement": "Build a word store whose searches can include wildcards. Implement the `WordDictionary` class:\n\n- `WordDictionary()` creates an empty store.\n- `addWord(word)` adds `word` to the store.\n- `search(word)` returns `true` if some stored word matches `word`, otherwise `false`. In the search pattern, a dot `.` matches any single letter; every other character must match exactly, and the lengths must be equal.",
+    "examples": [
+      {
+        "ops": [
+          "WordDictionary",
+          "addWord",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "bad"
+          ],
+          [
+            "dad"
+          ],
+          [
+            "mad"
+          ],
+          [
+            "pad"
+          ],
+          [
+            "bad"
+          ],
+          [
+            ".ad"
+          ],
+          [
+            "b.."
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          true,
+          true,
+          true
+        ],
+        "explanation": "\"pad\" was never added. \".ad\" matches \"bad\" (and others), and \"b..\" matches \"bad\"."
+      }
+    ],
+    "constraints": [
+      "1 ≤ word.length ≤ 25",
+      "In `addWord`, `word` contains only lowercase English letters",
+      "In `search`, `word` contains lowercase letters or `.`",
+      "Each `search` pattern contains at most 2 dots",
+      "At most 10⁴ calls to `addWord` and `search` in total"
+    ]
+  },
+  "starter": "class WordDictionary:\n\n    def __init__(self):\n        pass\n\n    def addWord(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n",
+  "fn": "WordDictionary",
+  "tests": [
+    {
+      "ops": [
+        "WordDictionary",
+        "addWord",
+        "addWord",
+        "addWord",
+        "search",
+        "search",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "bad"
+        ],
+        [
+          "dad"
+        ],
+        [
+          "mad"
+        ],
+        [
+          "pad"
+        ],
+        [
+          "bad"
+        ],
+        [
+          ".ad"
+        ],
+        [
+          "b.."
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "WordDictionary",
+        "search",
+        "addWord",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ],
+        [
+          "."
+        ],
+        [
+          ".."
+        ]
+      ],
+      "expected": [
+        null,
+        false,
+        null,
+        true,
+        false
+      ]
+    },
+    {
+      "ops": [
+        "WordDictionary",
+        "addWord",
+        "addWord",
+        "search",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "at"
+        ],
+        [
+          "and"
+        ],
+        [
+          "a"
+        ],
+        [
+          "a.d"
+        ],
+        [
+          ".t"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "WordDictionary",
+        "addWord",
+        "search",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "abc"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "abcd"
+        ],
+        [
+          "..."
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "WordDictionary",
+        "addWord",
+        "addWord",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "ab"
+        ],
+        [
+          "cd"
+        ],
+        [
+          "a."
+        ],
+        [
+          ".b"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "WordDictionary",
+        "addWord",
+        "search",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "xyz"
+        ],
+        [
+          "x.z"
+        ],
+        [
+          "y.."
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        false
+      ]
+    }
+  ],
+  "hints": [
+    "Comparing the pattern with every stored word works but gets slow with many words. Which structure lets words share common beginnings?",
+    "Store the words in a trie. Plain letters follow exactly one child; a dot has to try every child at that level.",
+    "Pattern: trie + depth-first search (backtracking) for the wildcard positions.",
+    "dfs(i, node): for each position j from i, if word[j] is '.', return any(dfs(j + 1, child) for every child); else if the letter's child is missing return False, otherwise step into it. At the end, return node.end."
+  ],
+  "brute": "class WordDictionary:\n    def __init__(self):\n        self.words = []\n\n    def addWord(self, word):\n        self.words.append(word)\n\n    def search(self, word):\n        for w in self.words:\n            if len(w) == len(word) and all(p == '.' or p == c for p, c in zip(word, w)):\n                return True\n        return False",
+  "solution": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.end = False\n\n\nclass WordDictionary:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def addWord(self, word: str) -> None:\n        cur = self.root\n        for c in word:\n            if c not in cur.children:\n                cur.children[c] = TrieNode()\n            cur = cur.children[c]\n        cur.end = True\n\n    def search(self, word: str) -> bool:\n        def dfs(i, node):\n            for j in range(i, len(word)):\n                c = word[j]\n                if c == '.':\n                    return any(dfs(j + 1, child) for child in node.children.values())\n                if c not in node.children:\n                    return False\n                node = node.children[c]\n            return node.end\n\n        return dfs(0, self.root)",
+  "lineNotes": {
+    "17": "Marks a complete word, so prefixes of words don't match.",
+    "20": "Match word[i:] starting at this trie node.",
+    "23": "A wildcard could be any letter, so branch.",
+    "24": "Try each child; any() stops at the first branch that matches.",
+    "25": "A plain letter with no matching child is a dead end.",
+    "28": "Lengths must match: we need a word ending exactly here."
+  },
+  "complexity": {
+    "time": "O(L) per add; O(26² · L) worst case per search (at most 2 dots)",
+    "space": "O(total characters added)"
+  },
+  "generator": "def gen(rng, big):\n    calls = 10000 if big else rng.randint(1, 10)\n    ops, args = ['WordDictionary'], [[]]\n    for _ in range(calls):\n        w = list(rand_str(rng, rng.randint(1, 12 if big else 3), 'abc'))\n        if rng.random() < 0.5:\n            ops.append('addWord')\n        else:\n            ops.append('search')\n            for _ in range(rng.randint(0, 2)):\n                w[rng.randrange(len(w))] = '.'\n        args.append([''.join(w)])\n    return {'ops': ops, 'args': args}\n",
+  "design": true
+}

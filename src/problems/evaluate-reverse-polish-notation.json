@@ -1,0 +1,203 @@
+{
+  "id": "evaluate-reverse-polish-notation",
+  "title": "Evaluate Reverse Polish Notation",
+  "difficulty": "Medium",
+  "pattern": "stack",
+  "leetcodeUrl": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+evaluate+reverse+polish+notation",
+  "description": {
+    "statement": "You're given `tokens`, an arithmetic expression written in **Reverse Polish Notation** (postfix): each operator comes *after* its two operands. For example, `[\"2\",\"1\",\"+\",\"3\",\"*\"]` means `(2 + 1) * 3`.\n\nEvaluate the expression and return the result as an integer.\n\n- The operators are `+`, `-`, `*` and `/`.\n- Every operand is an integer (possibly negative), or the result of an earlier sub-expression.\n- Division between two integers **truncates toward zero** (so `-7 / 2` is `-3`).\n- The expression is always valid, never divides by zero, and every intermediate value fits in a 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          [
+            "2",
+            "1",
+            "+",
+            "3",
+            "*"
+          ]
+        ],
+        "expected": 9,
+        "explanation": "((2 + 1) * 3) = 9"
+      },
+      {
+        "args": [
+          [
+            "4",
+            "13",
+            "5",
+            "/",
+            "+"
+          ]
+        ],
+        "expected": 6,
+        "explanation": "(4 + (13 / 5)) = 4 + 2 = 6"
+      },
+      {
+        "args": [
+          [
+            "10",
+            "6",
+            "9",
+            "3",
+            "+",
+            "-11",
+            "*",
+            "/",
+            "*",
+            "17",
+            "+",
+            "5",
+            "+"
+          ]
+        ],
+        "expected": 22,
+        "explanation": "6 / (12 * -11) = 6 / -132, which truncates to 0. Then 10 * 0 + 17 + 5 = 22."
+      }
+    ],
+    "constraints": [
+      "1 ≤ tokens.length ≤ 10⁴",
+      "`tokens[i]` is an operator (`+`, `-`, `*`, `/`) or an integer in the range [−200, 200]"
+    ]
+  },
+  "starter": "class Solution:\n    def evalRPN(self, tokens: List[str]) -> int:\n        pass\n",
+  "fn": "evalRPN",
+  "tests": [
+    {
+      "args": [
+        [
+          "2",
+          "1",
+          "+",
+          "3",
+          "*"
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          "4",
+          "13",
+          "5",
+          "/",
+          "+"
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          "10",
+          "6",
+          "9",
+          "3",
+          "+",
+          "-11",
+          "*",
+          "/",
+          "*",
+          "17",
+          "+",
+          "5",
+          "+"
+        ]
+      ],
+      "expected": 22
+    },
+    {
+      "args": [
+        [
+          "42"
+        ]
+      ],
+      "expected": 42
+    },
+    {
+      "args": [
+        [
+          "-7"
+        ]
+      ],
+      "expected": -7
+    },
+    {
+      "args": [
+        [
+          "-7",
+          "2",
+          "/"
+        ]
+      ],
+      "expected": -3
+    },
+    {
+      "args": [
+        [
+          "7",
+          "-2",
+          "/"
+        ]
+      ],
+      "expected": -3
+    },
+    {
+      "args": [
+        [
+          "3",
+          "5",
+          "-"
+        ]
+      ],
+      "expected": -2
+    },
+    {
+      "args": [
+        [
+          "0",
+          "5",
+          "/"
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          "2",
+          "3",
+          "4",
+          "*",
+          "*",
+          "5",
+          "-"
+        ]
+      ],
+      "expected": 19
+    }
+  ],
+  "hints": [
+    "Read the tokens left to right. When you hit an operator, which two numbers does it apply to?",
+    "An operator always uses the two most recent values that haven't been used yet, and its result becomes a new \"most recent value\".",
+    "Pattern: stack. Push numbers; on an operator, pop two, combine, push the result.",
+    "for t in tokens: if t is an operator: b = pop(), a = pop(), push(a op b) (for \"/\", use int(a / b) to truncate toward zero); else push(int(t)). Return the last value."
+  ],
+  "brute": "class Solution:\n    def evalRPN(self, tokens):\n        items = list(tokens)\n        while len(items) > 1:\n            for i in range(2, len(items)):\n                if items[i] in ('+', '-', '*', '/'):\n                    a, b = int(items[i - 2]), int(items[i - 1])\n                    if items[i] == '+':\n                        v = a + b\n                    elif items[i] == '-':\n                        v = a - b\n                    elif items[i] == '*':\n                        v = a * b\n                    else:\n                        v = abs(a) // abs(b) * (1 if (a < 0) == (b < 0) else -1)\n                    items[i - 2:i + 1] = [str(v)]\n                    break\n        return int(items[0])",
+  "solution": "class Solution:\n    def evalRPN(self, tokens: List[str]) -> int:\n        stack = []\n        for t in tokens:\n            if t in '+-*/':\n                b, a = stack.pop(), stack.pop()\n                if t == '+':\n                    stack.append(a + b)\n                elif t == '-':\n                    stack.append(a - b)\n                elif t == '*':\n                    stack.append(a * b)\n                else:\n                    stack.append(int(a / b))\n            else:\n                stack.append(int(t))\n        return stack[0]",
+  "lineNotes": {
+    "3": "Values waiting for an operator.",
+    "5": "Operators are single characters; \"-3\" is a number because it is longer than one character.",
+    "6": "The top is the RIGHT operand, so pop b first. Order matters for - and /.",
+    "14": "Python's // rounds toward −∞; int(a / b) truncates toward zero as required.",
+    "16": "A number: just remember it.",
+    "17": "A valid expression leaves exactly one value."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n_nums = 5000 if big else rng.randint(1, 6)\n    tokens, vals, pushed = [], [], 0\n    while pushed < n_nums or len(vals) > 1:\n        if pushed < n_nums and (len(vals) < 2 or rng.random() < 0.5):\n            v = rng.randint(-200, 200) if big else rng.randint(-10, 10)\n            tokens.append(str(v))\n            vals.append(v)\n            pushed += 1\n            continue\n        b, a = vals.pop(), vals.pop()\n        ops = ['+', '-', '*', '/']\n        rng.shuffle(ops)\n        for op in ops:\n            if op == '/' and b == 0:\n                continue\n            v = a + b if op == '+' else a - b if op == '-' else a * b if op == '*' else int(a / b)\n            if abs(v) <= 10**6 or op == '/' or (op == '+' and b == 0):\n                break\n        tokens.append(op)\n        vals.append(v)\n    return [tokens]\n"
+}

@@ -153,6 +153,34 @@
         1,
         0
       ]
+    },
+    {
+      "args": [
+        [
+          50
+        ]
+      ],
+      "expected": [
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          100,
+          30,
+          100,
+          30,
+          31
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
     }
   ],
   "hints": [
@@ -174,5 +202,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(n)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        # mostly non-increasing, so a naive forward scan for each day is quadratic\n        return [sorted(rand_ints(rng, 100000, 30, 100), reverse=True)]\n    return [rand_ints(rng, rng.randint(1, 10), 30, 36)]\n"
 }

@@ -1,0 +1,168 @@
+{
+  "id": "house-robber-ii",
+  "title": "House Robber II",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+house+robber+ii",
+  "description": {
+    "statement": "Same idea as House Robber: `nums[i]` is the money in house `i`, and you can't take from two neighboring houses. This time the houses form a **circle**, so the first and last houses are neighbors too.\n\nReturn the largest total you can collect without taking from any two adjacent houses.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            2
+          ]
+        ],
+        "expected": 3,
+        "explanation": "Houses 0 and 2 are neighbors on the circle, so the best is house 1 alone."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 4,
+        "explanation": "Take houses 0 and 2: 1 + 3 = 4."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 100",
+      "0 ≤ nums[i] ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "rob",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          2
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          1,
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          5,
+          1,
+          1,
+          5
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          200,
+          3,
+          140,
+          20,
+          10
+        ]
+      ],
+      "expected": 340
+    },
+    {
+      "args": [
+        [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ]
+      ],
+      "expected": 3000
+    }
+  ],
+  "hints": [
+    "The circle causes exactly one new conflict. Which two houses can no longer both be taken?",
+    "The first and last houses can't both be taken, so either the first house is skipped or the last one is.",
+    "Pattern: reuse linear House Robber twice, on nums[1:] and on nums[:-1], and take the larger result.",
+    "return max(nums[0], helper(nums[1:]), helper(nums[:-1])), where helper is the rob1/rob2 rolling DP. nums[0] covers a single house."
+  ],
+  "brute": "class Solution:\n    def rob(self, nums):\n        n = len(nums)\n        best = 0\n        for mask in range(1 << n):\n            if mask & (mask >> 1):\n                continue\n            if n > 1 and mask & 1 and mask >> (n - 1) & 1:\n                continue\n            best = max(best, sum(nums[i] for i in range(n) if mask >> i & 1))\n        return best",
+  "solution": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        return max(nums[0], self.helper(nums[1:]), self.helper(nums[:-1]))\n\n    def helper(self, nums):\n        rob1, rob2 = 0, 0\n        for n in nums:\n            newRob = max(rob1 + n, rob2)\n            rob1 = rob2\n            rob2 = newRob\n        return rob2",
+  "lineNotes": {
+    "3": "Either drop the first house or drop the last; nums[0] covers a one-house circle, where both slices are empty.",
+    "5": "Plain House Robber on a straight row.",
+    "8": "Take this house plus the best from two back, or skip it.",
+    "9": "Shift the two-house window forward."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100 if big else rng.randint(1, 12)\n    return [rand_ints(rng, n, 0, 1000 if big else 10)]\n"
+}

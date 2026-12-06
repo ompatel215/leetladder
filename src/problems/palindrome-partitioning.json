@@ -1,0 +1,197 @@
+{
+  "id": "palindrome-partitioning",
+  "title": "Palindrome Partitioning",
+  "difficulty": "Medium",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+palindrome+partitioning",
+  "description": {
+    "statement": "Given a string `s`, cut it into pieces so that **every piece is a palindrome** (reads the same forwards and backwards). Return every possible way to do this.\n\nEach way is a list of the pieces in their original left-to-right order, and joining them gives back `s`. The ways themselves can be returned in any order.",
+    "examples": [
+      {
+        "args": [
+          "aab"
+        ],
+        "expected": [
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          [
+            "aa",
+            "b"
+          ]
+        ],
+        "explanation": "Every single letter is a palindrome, and so is \"aa\". \"ab\" and \"aab\" are not, so there are only two ways."
+      },
+      {
+        "args": [
+          "a"
+        ],
+        "expected": [
+          [
+            "a"
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 16",
+      "`s` contains only lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def partition(self, s: str) -> List[List[str]]:\n        pass\n",
+  "fn": "partition",
+  "tests": [
+    {
+      "args": [
+        "aab"
+      ],
+      "expected": [
+        [
+          "a",
+          "a",
+          "b"
+        ],
+        [
+          "aa",
+          "b"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expected": [
+        [
+          "a"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "ab"
+      ],
+      "expected": [
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "aaa"
+      ],
+      "expected": [
+        [
+          "a",
+          "a",
+          "a"
+        ],
+        [
+          "a",
+          "aa"
+        ],
+        [
+          "aa",
+          "a"
+        ],
+        [
+          "aaa"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "racecar"
+      ],
+      "expected": [
+        [
+          "r",
+          "a",
+          "c",
+          "e",
+          "c",
+          "a",
+          "r"
+        ],
+        [
+          "r",
+          "a",
+          "cec",
+          "a",
+          "r"
+        ],
+        [
+          "r",
+          "aceca",
+          "r"
+        ],
+        [
+          "racecar"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "abba"
+      ],
+      "expected": [
+        [
+          "a",
+          "b",
+          "b",
+          "a"
+        ],
+        [
+          "a",
+          "bb",
+          "a"
+        ],
+        [
+          "abba"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "abcde"
+      ],
+      "expected": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Decide where the first piece ends. It has to be a palindrome; then the rest of the string is the same problem again.",
+    "Try every end j for the piece starting at i. Only continue from j + 1 if s[i..j] is a palindrome.",
+    "Pattern: backtracking over cut positions (plus a palindrome check).",
+    "dfs(i): if i == len(s), record a copy of part. For j in i..n−1: if s[i..j] is a palindrome, append it, dfs(j + 1), pop."
+  ],
+  "brute": "class Solution:\n    def partition(self, s):\n        # try every subset of the n - 1 possible cut positions\n        n = len(s)\n        res = []\n        for mask in range(1 << (n - 1)):\n            pieces, start = [], 0\n            for i in range(1, n + 1):\n                if i == n or mask >> (i - 1) & 1:\n                    pieces.append(s[start:i])\n                    start = i\n            if all(p == p[::-1] for p in pieces):\n                res.append(pieces)\n        return res",
+  "solution": "class Solution:\n    def partition(self, s: str) -> List[List[str]]:\n        res, part = [], []\n\n        def dfs(i):\n            if i >= len(s):\n                res.append(part.copy())\n                return\n            for j in range(i, len(s)):\n                if self.isPali(s, i, j):\n                    part.append(s[i:j + 1])\n                    dfs(j + 1)\n                    part.pop()\n\n        dfs(0)\n        return res\n\n    def isPali(self, s, l, r):\n        while l < r:\n            if s[l] != s[r]:\n                return False\n            l, r = l + 1, r - 1\n        return True",
+  "lineNotes": {
+    "6": "The whole string is covered by palindromes: one complete answer.",
+    "7": "Copy, since part keeps changing as we backtrack.",
+    "9": "Try every possible end for the piece that starts at i.",
+    "10": "Only palindromic pieces are allowed, which prunes most branches early.",
+    "12": "Solve the rest of the string after this piece.",
+    "13": "Remove the piece so the next, longer, piece can be tried.",
+    "19": "Two pointers moving inward compare mirrored characters."
+  },
+  "complexity": {
+    "time": "O(n·2ⁿ)",
+    "space": "O(n) extra (output can be O(n·2ⁿ))"
+  },
+  "checker": "def __check__(args, got, expected):\n    # any order of partitions, but the order inside each partition matters\n    try:\n        return sorted(tuple(x) for x in got) == sorted(tuple(x) for x in expected)\n    except Exception:\n        return False\n",
+  "generator": "def gen(rng, big):\n    # big = constraint maximum: 'a' * 16 has 2^15 partitions, which is the worst case\n    if big:\n        return ['a' * 16 if rng.random() < 0.5 else rand_str(rng, 16, 'ab')]\n    return [rand_str(rng, rng.randint(1, 8), 'ab')]\n"
+}

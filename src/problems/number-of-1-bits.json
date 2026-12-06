@@ -1,0 +1,101 @@
+{
+  "id": "number-of-1-bits",
+  "title": "Number of 1 Bits",
+  "difficulty": "Easy",
+  "pattern": "bit-manipulation",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-1-bits/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+number+of+1+bits",
+  "description": {
+    "statement": "Given a positive integer `n`, return how many `1`s appear in its binary representation (this count is also called its **Hamming weight**, or popcount).",
+    "examples": [
+      {
+        "args": [
+          11
+        ],
+        "expected": 3,
+        "explanation": "11 in binary is 1011, which has three 1 bits."
+      },
+      {
+        "args": [
+          128
+        ],
+        "expected": 1,
+        "explanation": "128 is 10000000 in binary."
+      },
+      {
+        "args": [
+          2147483645
+        ],
+        "expected": 30
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 2³¹ − 1"
+    ]
+  },
+  "starter": "class Solution:\n    def hammingWeight(self, n: int) -> int:\n        pass\n",
+  "fn": "hammingWeight",
+  "tests": [
+    {
+      "args": [
+        11
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        128
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        2147483645
+      ],
+      "expected": 30
+    },
+    {
+      "args": [
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        2147483647
+      ],
+      "expected": 31
+    },
+    {
+      "args": [
+        1073741824
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        255
+      ],
+      "expected": 8
+    }
+  ],
+  "hints": [
+    "You can look at the lowest bit with n & 1 and then shift n right. Can you skip over the 0 bits entirely?",
+    "n & (n − 1) clears the lowest set bit of n. (Subtracting 1 flips that bit and every 0 below it.)",
+    "Pattern: Brian Kernighan's trick. Each step removes one 1 bit, so the loop runs once per 1 bit.",
+    "res = 0; while n: n &= n - 1; res += 1; return res."
+  ],
+  "brute": "class Solution:\n    def hammingWeight(self, n):\n        res = 0\n        for i in range(32):\n            if (n >> i) & 1:\n                res += 1\n        return res",
+  "solution": "class Solution:\n    def hammingWeight(self, n: int) -> int:\n        res = 0\n        while n:\n            n &= n - 1\n            res += 1\n        return res",
+  "lineNotes": {
+    "4": "Stop once every 1 bit has been removed.",
+    "5": "n - 1 flips the lowest 1 bit and the zeros below it; AND-ing clears exactly that one bit.",
+    "6": "One iteration per 1 bit, not per bit position.",
+    "7": "Number of bits we cleared = number of 1s."
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big or rng.random() < 0.5:\n        return [rng.randint(1, 2**31 - 1)]\n    return [rng.randint(1, 64)]\n"
+}

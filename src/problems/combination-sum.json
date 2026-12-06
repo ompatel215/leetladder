@@ -1,0 +1,279 @@
+{
+  "id": "combination-sum",
+  "title": "Combination Sum",
+  "difficulty": "Medium",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/combination-sum/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+combination+sum",
+  "description": {
+    "statement": "You're given an array of **distinct** positive integers `candidates` and a `target`. Return every unique combination of candidates whose sum is exactly `target`.\n\nYou may use each candidate **as many times as you like**. Two combinations are the same if they use every number the same number of times (so `[2, 2, 3]` and `[3, 2, 2]` are the same combination). Return them in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            6,
+            7
+          ],
+          7
+        ],
+        "expected": [
+          [
+            2,
+            2,
+            3
+          ],
+          [
+            7
+          ]
+        ],
+        "explanation": "2 + 2 + 3 = 7, using 2 twice. 7 on its own also works. Nothing else adds up to 7."
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            5
+          ],
+          8
+        ],
+        "expected": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            3
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          1
+        ],
+        "expected": [],
+        "explanation": "No combination of 2s adds up to 1."
+      }
+    ],
+    "constraints": [
+      "1 ≤ candidates.length ≤ 30",
+      "2 ≤ candidates[i] ≤ 40",
+      "All candidates are distinct",
+      "1 ≤ target ≤ 40"
+    ]
+  },
+  "starter": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n",
+  "fn": "combinationSum",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          6,
+          7
+        ],
+        7
+      ],
+      "expected": [
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          5
+        ],
+        8
+      ],
+      "expected": [
+        [
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        1
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          40
+        ],
+        40
+      ],
+      "expected": [
+        [
+          40
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          3
+        ],
+        15
+      ],
+      "expected": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          7,
+          3,
+          2
+        ],
+        18
+      ],
+      "expected": [
+        [
+          7,
+          7,
+          2,
+          2
+        ],
+        [
+          7,
+          3,
+          3,
+          3,
+          2
+        ],
+        [
+          7,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          9,
+          10,
+          11
+        ],
+        8
+      ],
+      "expected": []
+    }
+  ],
+  "hints": [
+    "Unlimited reuse makes this feel endless, but each pick increases the sum, so the search always stops once it reaches the target.",
+    "To avoid producing both [2,3] and [3,2], decide candidates in index order: once you move past a candidate, never pick it again.",
+    "Pattern: backtracking with two branches per step. Pick candidates[i] again (stay at i), or move on to i + 1.",
+    "dfs(i, cur, total): if total == target, record a copy; if i is out of range or total > target, return. Append candidates[i], dfs(i, cur, total + c), pop, dfs(i + 1, cur, total)."
+  ],
+  "brute": "class Solution:\n    def combinationSum(self, candidates, target):\n        # dp[t] = set of sorted tuples that sum to t\n        dp = [set() for _ in range(target + 1)]\n        dp[0].add(())\n        for t in range(1, target + 1):\n            for c in candidates:\n                if c <= t:\n                    for combo in dp[t - c]:\n                        dp[t].add(tuple(sorted(combo + (c,))))\n        return [list(combo) for combo in dp[target]]",
+  "solution": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        res = []\n\n        def dfs(i, cur, total):\n            if total == target:\n                res.append(cur.copy())\n                return\n            if i >= len(candidates) or total > target:\n                return\n            cur.append(candidates[i])\n            dfs(i, cur, total + candidates[i])\n            cur.pop()\n            dfs(i + 1, cur, total)\n\n        dfs(0, [], 0)\n        return res",
+  "lineNotes": {
+    "6": "Hit the target exactly: this combination is an answer.",
+    "7": "Copy, because cur keeps changing as we backtrack.",
+    "9": "Out of candidates, or overshot: no answer down this path (all values are positive).",
+    "11": "Use candidates[i] once more.",
+    "12": "Stay at i, since the same candidate may be used again.",
+    "14": "Done with candidates[i]: never use it again on this path, which prevents reordered duplicates."
+  },
+  "complexity": {
+    "time": "O(2^(t/m)) where t = target, m = smallest candidate",
+    "space": "O(t/m) recursion depth"
+  },
+  "compare": "nested-sorted",
+  "generator": "def gen(rng, big):\n    if big:\n        return [rng.sample(range(2, 41), 30), 40]\n    return [rng.sample(range(2, 12), rng.randint(1, 5)), rng.randint(1, 20)]\n"
+}

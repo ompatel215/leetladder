@@ -1,0 +1,242 @@
+{
+  "id": "merge-k-sorted-lists",
+  "title": "Merge k Sorted Lists",
+  "difficulty": "Hard",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+merge+k+sorted+lists",
+  "description": {
+    "statement": "You're given an array `lists` of `k` linked lists, each sorted in ascending order.\n\nMerge them all into a single sorted linked list and return its head.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              1,
+              4,
+              5
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6
+        ],
+        "explanation": "All eight values from the three lists, in sorted order."
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "explanation": "No lists at all."
+      },
+      {
+        "args": [
+          [
+            []
+          ]
+        ],
+        "expected": [],
+        "explanation": "One list, and it's empty."
+      }
+    ],
+    "constraints": [
+      "k == lists.length",
+      "0 ≤ k ≤ 10⁴",
+      "0 ≤ lists[i].length ≤ 500",
+      "−10⁴ ≤ lists[i][j] ≤ 10⁴",
+      "Each lists[i] is sorted in ascending order",
+      "The total number of nodes is at most 10⁴"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:\n        pass\n",
+  "fn": "mergeKLists",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          []
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          [],
+          [
+            1
+          ],
+          []
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            -10000,
+            0
+          ],
+          [
+            10000
+          ],
+          [
+            -5,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        -10000,
+        -5,
+        0,
+        5,
+        10000
+      ]
+    }
+  ],
+  "hints": [
+    "Merging the lists in one at a time works, but the merged list keeps growing and gets re-walked k times. Can you avoid that?",
+    "The next node in the answer is always the smallest among the k current front nodes. You need a fast way to pick that minimum repeatedly.",
+    "Pattern: a min-heap (priority queue) holding one front node from each list. (Merging pairs of lists, divide-and-conquer style, also gets O(n log k).)",
+    "Push (val, i, node) for every non-empty list. Pop the smallest, append it to the result, and push its next node if there is one. The index i breaks ties so nodes are never compared."
+  ],
+  "brute": "class Solution:\n    def mergeKLists(self, lists):\n        def merge(a, b):\n            dummy = tail = ListNode()\n            while a and b:\n                if a.val <= b.val:\n                    tail.next, a = a, a.next\n                else:\n                    tail.next, b = b, b.next\n                tail = tail.next\n            tail.next = a or b\n            return dummy.next\n\n        result = None\n        for node in lists:\n            result = merge(result, node)\n        return result",
+  "solution": "class Solution:\n    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:\n        heap = []\n        for i, node in enumerate(lists):\n            if node:\n                heap.append((node.val, i, node))\n        heapq.heapify(heap)\n        dummy = tail = ListNode()\n        while heap:\n            _, i, node = heapq.heappop(heap)\n            tail.next = node\n            tail = node\n            if node.next:\n                heapq.heappush(heap, (node.next.val, i, node.next))\n        return dummy.next",
+  "lineNotes": {
+    "6": "i breaks ties on equal values, so Python never tries to compare two ListNodes.",
+    "7": "Build the heap of front nodes in O(k).",
+    "9": "The heap never holds more than k nodes, so each pop or push is O(log k).",
+    "10": "The smallest front node is the next node of the answer.",
+    "13": "Its successor becomes that list's new front.",
+    "14": "Reuse index i: it still identifies the same list."
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(k)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [[sorted(rand_ints(rng, 5, -10**4, 10**4)) for _ in range(2000)]]\n    k = rng.randint(0, 5)\n    return [[sorted(rand_ints(rng, rng.randint(0, 4), -5, 5)) for _ in range(k)]]\n",
+  "adapt": {
+    "args": [
+      "lists"
+    ],
+    "ret": "list"
+  },
+  "prelude": "\n__adapters__ = {'lists': (lambda lists: [__decode__('list', vals) for vals in lists], None)}\n"
+}

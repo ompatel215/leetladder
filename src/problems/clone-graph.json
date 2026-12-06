@@ -1,0 +1,328 @@
+{
+  "id": "clone-graph",
+  "title": "Clone Graph",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/clone-graph/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+clone+graph",
+  "description": {
+    "statement": "You're given a reference to one node of a **connected, undirected** graph. Return a **deep copy** of the whole graph: a brand-new set of nodes with the same values and the same connections, sharing no node objects with the original.\n\nEach `Node` has an integer `val` and a list `neighbors` of other `Node`s (the class is shown in the starter code).\n\nIn the tests the graph is written as an **adjacency list**: entry `i` lists the neighbours of the node with `val == i + 1`. Node values run from `1` to `n`, and you're handed node `1` (or `None` if the graph is empty). The copy is checked the same way, and must not reuse any original node.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "explanation": "Four nodes in a square: 1–2, 2–3, 3–4, 4–1. The copy has exactly the same shape."
+      },
+      {
+        "args": [
+          [
+            []
+          ]
+        ],
+        "expected": [
+          []
+        ],
+        "explanation": "One node and no edges."
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "explanation": "An empty graph: return None."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 100",
+      "1 ≤ Node.val ≤ 100, and every value is unique",
+      "No repeated edges and no self-loops",
+      "The graph is connected"
+    ]
+  },
+  "starter": "\"\"\"\n# Definition for a Node (already provided):\nclass Node:\n    def __init__(self, val = 0, neighbors = None):\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\"\"\"\n\nfrom typing import Optional\nclass Solution:\n    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:\n        pass\n",
+  "fn": "cloneGraph",
+  "tests": [
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          []
+        ]
+      ],
+      "expected": [
+        []
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          3,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Copying a node is easy; the trouble is cycles. How do you avoid copying the same node twice, or looping forever?",
+    "Keep a map from each original node to its copy. If a node is already in the map, reuse its copy.",
+    "Pattern: graph traversal (DFS or BFS) with a hash map of old → new.",
+    "clone(node): if node in old_to_new, return it. Otherwise copy = Node(node.val), store it in the map *first*, then copy.neighbors = [clone(nb) for nb in node.neighbors]."
+  ],
+  "brute": "class Solution:\n    def cloneGraph(self, node):\n        if not node:\n            return None\n        # pass 1: collect every node\n        found, stack = {node.val: node}, [node]\n        while stack:\n            for nb in stack.pop().neighbors:\n                if nb.val not in found:\n                    found[nb.val] = nb\n                    stack.append(nb)\n        # pass 2: make bare copies; pass 3: wire them up by value\n        copies = {v: Node(v) for v in found}\n        for v, old in found.items():\n            copies[v].neighbors = [copies[nb.val] for nb in old.neighbors]\n        return copies[node.val]",
+  "solution": "class Solution:\n    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:\n        old_to_new = {}\n\n        def dfs(node):\n            if node in old_to_new:\n                return old_to_new[node]\n            copy = Node(node.val)\n            old_to_new[node] = copy\n            for nb in node.neighbors:\n                copy.neighbors.append(dfs(nb))\n            return copy\n\n        return dfs(node) if node else None",
+  "lineNotes": {
+    "3": "Maps each original node to its copy; doubles as the visited set.",
+    "6": "Already copied (we're coming back around a cycle): reuse the copy.",
+    "8": "A brand-new node, so nothing is shared with the original.",
+    "9": "Register the copy before visiting neighbours, or a cycle would recurse forever.",
+    "11": "Each neighbour's copy is created (or reused) recursively.",
+    "14": "An empty graph has nothing to copy."
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100 if big else rng.randint(0, 7)\n    if n == 0:\n        return [[]]\n    edges = set()\n    for i in range(1, n):  # random spanning tree keeps it connected\n        j = rng.randrange(i)\n        edges.add((j, i))\n    extra = 2000 if big else rng.randint(0, n)\n    for _ in range(extra):\n        a, b = rng.sample(range(n), 2) if n > 1 else (0, 0)\n        if a != b:\n            edges.add((min(a, b), max(a, b)))\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b + 1)\n        adj[b].append(a + 1)\n    for nb in adj:\n        rng.shuffle(nb)\n    return [adj]\n",
+  "prelude": "\nclass Node:\n    def __init__(self, val=0, neighbors=None):\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\ndef __invoke__(method, args):\n    adj = args[0]\n    if not adj:\n        return [] if method(None) is None else \"expected None for an empty graph\"\n    nodes = [Node(i + 1) for i in range(len(adj))]\n    for i, nbrs in enumerate(adj):\n        nodes[i].neighbors = [nodes[j - 1] for j in nbrs]\n    originals = {id(n) for n in nodes}\n    root = method(nodes[0])\n    if root is None:\n        return \"returned None for a non-empty graph\"\n    by_val, stack = {}, [root]\n    while stack:\n        node = stack.pop()\n        if id(node) in originals:\n            return \"the copy reuses node %d from the original graph\" % node.val\n        if node.val in by_val:\n            if by_val[node.val] is not node:\n                return \"two different copies of node %d\" % node.val\n            continue\n        by_val[node.val] = node\n        stack.extend(node.neighbors)\n    if sorted(by_val) != list(range(1, len(adj) + 1)):\n        return \"the copy has nodes %s\" % sorted(by_val)\n    return [[nb.val for nb in by_val[v].neighbors] for v in range(1, len(adj) + 1)]\n"
+}

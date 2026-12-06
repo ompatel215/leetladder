@@ -1,0 +1,181 @@
+{
+  "id": "word-ladder",
+  "title": "Word Ladder",
+  "difficulty": "Hard",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/word-ladder/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+word+ladder",
+  "description": {
+    "statement": "A **transformation sequence** from `beginWord` to `endWord` is a list of words that starts with `beginWord` and ends with `endWord`, where:\n\n- each word differs from the previous one in exactly one letter, and\n- every word after `beginWord` appears in `wordList` (`beginWord` itself doesn't have to).\n\nReturn the number of words in the **shortest** such sequence, or `0` if there isn't one.",
+    "examples": [
+      {
+        "args": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log",
+            "cog"
+          ]
+        ],
+        "expected": 5,
+        "explanation": "hit → hot → dot → dog → cog uses 5 words."
+      },
+      {
+        "args": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log"
+          ]
+        ],
+        "expected": 0,
+        "explanation": "`cog` isn't in the list, so it can never be reached."
+      }
+    ],
+    "constraints": [
+      "1 ≤ beginWord.length ≤ 10",
+      "endWord.length == beginWord.length",
+      "1 ≤ wordList.length ≤ 5000",
+      "wordList[i].length == beginWord.length",
+      "All words contain only lowercase English letters",
+      "beginWord ≠ endWord",
+      "All words in wordList are distinct"
+    ]
+  },
+  "starter": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        pass\n",
+  "fn": "ladderLength",
+  "tests": [
+    {
+      "args": [
+        "a",
+        "c",
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "hot",
+        "dog",
+        [
+          "hot",
+          "dog"
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "hot",
+        "dot",
+        [
+          "dot"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "lost",
+        "cost",
+        [
+          "most",
+          "fist",
+          "lost",
+          "cost",
+          "fish"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "hit",
+        "cog",
+        [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log",
+          "cog"
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        "red",
+        "tax",
+        [
+          "ted",
+          "tex",
+          "red",
+          "tax",
+          "tad",
+          "den",
+          "rex",
+          "pee"
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "ab",
+        "cd",
+        [
+          "ad",
+          "cd",
+          "cb"
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "ab",
+        "ba",
+        [
+          "bb",
+          "ba"
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "hints": [
+    "Picture each word as a node, with an edge between words that differ by one letter. What are you really being asked for?",
+    "The fewest steps between two nodes in an unweighted graph is exactly what breadth-first search finds. The hard part is finding neighbours quickly.",
+    "Pattern: BFS with wildcard buckets. \"hot\" belongs to the buckets \"*ot\", \"h*t\" and \"ho*\"; words sharing a bucket are neighbours.",
+    "Map each pattern to its words. BFS from beginWord level by level (res starts at 1); for each word, look at all its patterns' words, queue unvisited ones. Return res when you pop endWord, 0 if the queue empties."
+  ],
+  "brute": "class Solution:\n    def ladderLength(self, beginWord, endWord, wordList):\n        def one_apart(a, b):\n            return sum(x != y for x, y in zip(a, b)) == 1\n\n        # plain BFS that finds neighbours by comparing against every word\n        dist = {beginWord: 1}\n        q = deque([beginWord])\n        while q:\n            word = q.popleft()\n            if word == endWord:\n                return dist[word]\n            for other in wordList:\n                if other not in dist and one_apart(word, other):\n                    dist[other] = dist[word] + 1\n                    q.append(other)\n        return 0",
+  "solution": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        if endWord not in wordList:\n            return 0\n\n        nei = defaultdict(list)\n        for word in wordList + [beginWord]:\n            for j in range(len(word)):\n                nei[word[:j] + \"*\" + word[j + 1:]].append(word)\n\n        visit = {beginWord}\n        q = deque([beginWord])\n        res = 1\n        while q:\n            for _ in range(len(q)):\n                word = q.popleft()\n                if word == endWord:\n                    return res\n                for j in range(len(word)):\n                    for nb in nei[word[:j] + \"*\" + word[j + 1:]]:\n                        if nb not in visit:\n                            visit.add(nb)\n                            q.append(nb)\n            res += 1\n        return 0",
+  "lineNotes": {
+    "3": "The last word must come from the list, so there's no path.",
+    "9": "Bucket each word by every wildcard pattern; words in the same bucket differ by one letter.",
+    "13": "The sequence length counts beginWord itself.",
+    "15": "One BFS layer = one more word in the sequence.",
+    "17": "BFS reaches each word first by a shortest route, so this is the answer.",
+    "20": "All one-letter-away words, without comparing against the whole list.",
+    "22": "Mark on enqueue so no word enters the queue twice."
+  },
+  "complexity": {
+    "time": "O(n·m²)",
+    "space": "O(n·m²)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        L, alpha, n = 4, 'abcdefg', 1500\n    else:\n        L, alpha, n = rng.randint(1, 3), rng.choice(['ab', 'abc']), rng.randint(1, 8)\n    n = min(n, len(alpha) ** L)\n    words = set()\n    while len(words) < n:\n        words.add(rand_str(rng, L, alpha))\n    words = sorted(words)\n    rng.shuffle(words)\n    begin = rand_str(rng, L, alpha)\n    while True:\n        end = rng.choice(words) if rng.random() < 0.8 else rand_str(rng, L, alpha)\n        if end != begin:\n            break\n    return [begin, end, words]\n"
+}

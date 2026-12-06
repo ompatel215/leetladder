@@ -1,0 +1,214 @@
+{
+  "id": "sliding-window-maximum",
+  "title": "Sliding Window Maximum",
+  "difficulty": "Hard",
+  "pattern": "sliding-window",
+  "leetcodeUrl": "https://leetcode.com/problems/sliding-window-maximum/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+sliding+window+maximum",
+  "description": {
+    "statement": "You're given an integer array `nums` and a window size `k`. A window of length `k` starts at the left end of the array and slides right one position at a time until it reaches the right end.\n\nReturn a list holding the **largest value inside the window** at each position, from left to right.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -3,
+            5,
+            3,
+            6,
+            7
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          5,
+          5,
+          6,
+          7
+        ],
+        "explanation": "The windows are [1,3,-1], [3,-1,-3], [-1,-3,5], [-3,5,3], [5,3,6] and [3,6,7]; their maximums are 3, 3, 5, 5, 6, 7."
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10⁵",
+      "−10⁴ ≤ nums[i] ≤ 10⁴",
+      "1 ≤ k ≤ nums.length"
+    ]
+  },
+  "starter": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:\n        pass\n",
+  "fn": "maxSlidingWindow",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          3,
+          -1,
+          -3,
+          5,
+          3,
+          6,
+          7
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        3,
+        5,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          4,
+          2,
+          7
+        ],
+        3
+      ],
+      "expected": [
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        2
+      ],
+      "expected": [
+        5,
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          2,
+          2,
+          2
+        ],
+        2
+      ],
+      "expected": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          -7,
+          -8,
+          7,
+          5,
+          7,
+          1,
+          6,
+          0
+        ],
+        4
+      ],
+      "expected": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          9,
+          -3,
+          -5
+        ],
+        1
+      ],
+      "expected": [
+        9,
+        -3,
+        -5
+      ]
+    }
+  ],
+  "hints": [
+    "Taking max() of every window is O(n·k). Which elements can never be the maximum of any future window?",
+    "If a newer element is bigger than an older one, the older one is useless from now on: it leaves the window first and is smaller. So the useful candidates are always decreasing.",
+    "Pattern: monotonic deque. Store indices whose values decrease from front to back; the front is the current maximum.",
+    "for r: pop from the back while nums[back] < nums[r]; append r; if front index < r - k + 1, pop front; once r ≥ k - 1, output nums[front]."
+  ],
+  "brute": "class Solution:\n    def maxSlidingWindow(self, nums, k):\n        return [max(nums[i:i + k]) for i in range(len(nums) - k + 1)]",
+  "solution": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:\n        q = deque()\n        out = []\n        for r, n in enumerate(nums):\n            while q and nums[q[-1]] < n:\n                q.pop()\n            q.append(r)\n            if q[0] <= r - k:\n                q.popleft()\n            if r >= k - 1:\n                out.append(nums[q[0]])\n        return out",
+  "lineNotes": {
+    "3": "Holds indices; their values decrease from front to back.",
+    "6": "Smaller elements behind n can never be a maximum again, so throw them away.",
+    "8": "n might be the maximum of a later window.",
+    "9": "The front index slid out of the window on the left.",
+    "11": "Only start answering once the first full window exists.",
+    "12": "The front of a decreasing deque is the window’s maximum."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(k)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 100000, -10000, 10000), 30000]\n    n = rng.randint(1, 10)\n    return [rand_ints(rng, n, -5, 5), rng.randint(1, n)]\n"
+}

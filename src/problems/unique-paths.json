@@ -1,0 +1,120 @@
+{
+  "id": "unique-paths",
+  "title": "Unique Paths",
+  "difficulty": "Medium",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/unique-paths/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+unique+paths",
+  "description": {
+    "statement": "A robot stands in the top-left cell of an `m x n` grid and wants to reach the bottom-right cell. On each move it can step either **one cell down** or **one cell right**, never up or left.\n\nReturn how many different paths the robot can take from start to finish.\n\nThe inputs are chosen so the answer is at most `2 · 10⁹`.",
+    "examples": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expected": 28,
+        "explanation": "There are 28 ways to arrange 2 down-moves and 6 right-moves."
+      },
+      {
+        "args": [
+          3,
+          2
+        ],
+        "expected": 3,
+        "explanation": "Right→Down→Down, Down→Down→Right, Down→Right→Down."
+      }
+    ],
+    "constraints": [
+      "1 ≤ m, n ≤ 100",
+      "The answer is at most 2 · 10⁹"
+    ]
+  },
+  "starter": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        pass\n",
+  "fn": "uniquePaths",
+  "tests": [
+    {
+      "args": [
+        3,
+        7
+      ],
+      "expected": 28
+    },
+    {
+      "args": [
+        3,
+        2
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        1,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        1,
+        10
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        10,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        2,
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        3,
+        3
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        10,
+        10
+      ],
+      "expected": 48620
+    },
+    {
+      "args": [
+        17,
+        17
+      ],
+      "expected": 601080390
+    }
+  ],
+  "hints": [
+    "Think about the last step into any cell: where could the robot have come from?",
+    "The number of paths into a cell equals the paths into the cell above it plus the paths into the cell to its left.",
+    "Pattern: 2-D dynamic programming on the grid, and you only ever need the previous row.",
+    "row = [1] * n; repeat m - 1 times: for j in 1..n-1: row[j] += row[j - 1]. Return row[-1]."
+  ],
+  "brute": "class Solution:\n    def uniquePaths(self, m, n):\n        def go(r, c):\n            if r == m - 1 or c == n - 1:\n                return 1\n            return go(r + 1, c) + go(r, c + 1)\n        return go(0, 0)",
+  "solution": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        row = [1] * n\n        for _ in range(m - 1):\n            for j in range(1, n):\n                row[j] += row[j - 1]\n        return row[-1]",
+  "lineNotes": {
+    "3": "The top row: only one way to reach each cell (keep going right).",
+    "4": "Each pass turns the row into the next row down.",
+    "5": "Column 0 stays 1: the only way there is straight down.",
+    "6": "row[j] still holds the cell above; row[j - 1] is already the cell to the left.",
+    "7": "The bottom-right cell."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [17, 17]\n    return [rng.randint(1, 7), rng.randint(1, 7)]\n"
+}

@@ -1,0 +1,319 @@
+{
+  "id": "spiral-matrix",
+  "title": "Spiral Matrix",
+  "difficulty": "Medium",
+  "pattern": "math-geometry",
+  "leetcodeUrl": "https://leetcode.com/problems/spiral-matrix/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+spiral+matrix",
+  "description": {
+    "statement": "Given an `m × n` grid `matrix`, return all of its elements in **spiral order**: start at the top-left corner, go right along the top row, down the right column, left along the bottom row, up the left column, and keep circling inward until every cell has been visited once.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          6,
+          9,
+          8,
+          7,
+          4,
+          5
+        ],
+        "explanation": "Right across 1 2 3, down to 6 9, left to 8 7, up to 4, then the centre 5."
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              9,
+              10,
+              11,
+              12
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          12,
+          11,
+          10,
+          9,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "constraints": [
+      "m == matrix.length",
+      "n == matrix[i].length",
+      "1 ≤ m, n ≤ 10",
+      "−100 ≤ matrix[i][j] ≤ 100"
+    ]
+  },
+  "starter": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        pass\n",
+  "fn": "spiralOrder",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        8,
+        7,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            10,
+            11,
+            12
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        12,
+        11,
+        10,
+        9,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            7
+          ]
+        ]
+      ],
+      "expected": [
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        4,
+        6,
+        5,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ],
+          [
+            10,
+            11,
+            12
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        12,
+        11,
+        10,
+        7,
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            -1,
+            -2
+          ],
+          [
+            -3,
+            -4
+          ]
+        ]
+      ],
+      "expected": [
+        -1,
+        -2,
+        -4,
+        -3
+      ]
+    }
+  ],
+  "hints": [
+    "Think of the spiral as peeling the grid one layer at a time, like an onion.",
+    "Keep four boundaries: top, bottom, left, right. Each straight run of the spiral uses up one of them.",
+    "Pattern: boundary simulation. After walking the top row, move `top` down; after the right column, move `right` in; and so on.",
+    "while left < right and top < bottom: walk top row, top += 1; walk right column, right -= 1; if the boundaries crossed, stop; walk bottom row backwards, bottom -= 1; walk left column upwards, left += 1."
+  ],
+  "brute": "class Solution:\n    def spiralOrder(self, matrix):\n        m, n = len(matrix), len(matrix[0])\n        seen = set()\n        dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]\n        r = c = d = 0\n        res = []\n        for _ in range(m * n):\n            res.append(matrix[r][c])\n            seen.add((r, c))\n            nr, nc = r + dirs[d][0], c + dirs[d][1]\n            if not (0 <= nr < m and 0 <= nc < n) or (nr, nc) in seen:\n                d = (d + 1) % 4\n                nr, nc = r + dirs[d][0], c + dirs[d][1]\n            r, c = nr, nc\n        return res",
+  "solution": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        res = []\n        left, right = 0, len(matrix[0])\n        top, bottom = 0, len(matrix)\n\n        while left < right and top < bottom:\n            for i in range(left, right):\n                res.append(matrix[top][i])\n            top += 1\n            for i in range(top, bottom):\n                res.append(matrix[i][right - 1])\n            right -= 1\n            if not (left < right and top < bottom):\n                break\n            for i in range(right - 1, left - 1, -1):\n                res.append(matrix[bottom - 1][i])\n            bottom -= 1\n            for i in range(bottom - 1, top - 1, -1):\n                res.append(matrix[i][left])\n            left += 1\n        return res",
+  "lineNotes": {
+    "4": "right and bottom are exclusive bounds, which keeps the range() calls simple.",
+    "7": "Keep circling while there is still an unvisited rectangle.",
+    "10": "The top row is used up, so the next layer starts one row lower.",
+    "14": "A single leftover row or column was already fully walked; going back along it would repeat cells.",
+    "16": "The bottom row is walked right to left.",
+    "19": "The left column is walked bottom to top, closing the loop."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    m, n = (10, 10) if big else (rng.randint(1, 5), rng.randint(1, 5))\n    return [[rand_ints(rng, n, -100, 100) for _ in range(m)]]\n"
+}

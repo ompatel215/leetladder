@@ -1,0 +1,231 @@
+{
+  "id": "reverse-nodes-in-k-group",
+  "title": "Reverse Nodes in k-Group",
+  "difficulty": "Hard",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+reverse+nodes+in+k+group",
+  "description": {
+    "statement": "You're given the `head` of a linked list and a positive integer `k`. Split the list into consecutive groups of `k` nodes and reverse the order of the nodes inside each group. If the last group has fewer than `k` nodes, leave it as it is.\n\nRearrange the nodes themselves; don't just swap their values. Return the head of the resulting list.\n\nCan you do it with O(1) extra memory?",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          2,
+          1,
+          4,
+          3,
+          5
+        ],
+        "explanation": "Groups [1,2] and [3,4] are reversed; [5] is shorter than 2, so it stays."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "explanation": "Only one full group of 3 exists; the leftover [4,5] keeps its order."
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ n ≤ 5000, where n is the number of nodes",
+      "0 ≤ Node.val ≤ 1000"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:\n        pass\n",
+  "fn": "reverseKGroup",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        2,
+        1,
+        4,
+        3,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        2,
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        5
+      ],
+      "expected": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        2,
+        1,
+        6,
+        5,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        2
+      ],
+      "expected": [
+        0,
+        0,
+        1000,
+        1000
+      ]
+    }
+  ],
+  "hints": [
+    "First, can you reverse a whole list in place? Now think of each group of k nodes as a small list to reverse.",
+    "Before reversing a group, check that k nodes actually remain. After reversing, the group's old first node becomes its last and must link to the next group.",
+    "Pattern: in-place linked list reversal, applied group by group, with a dummy head and a pointer to the node just before the current group.",
+    "group_prev = dummy; loop: walk k steps to find kth (stop if you run out); reverse the nodes from group_prev.next up to kth, starting prev at kth.next; then set group_prev.next = kth and move group_prev to the group's old first node."
+  ],
+  "brute": "class Solution:\n    def reverseKGroup(self, head, k):\n        vals = []\n        while head:\n            vals.append(head.val)\n            head = head.next\n        for i in range(0, len(vals) - k + 1, k):\n            vals[i:i + k] = vals[i:i + k][::-1]\n        dummy = cur = ListNode()\n        for v in vals:\n            cur.next = ListNode(v)\n            cur = cur.next\n        return dummy.next",
+  "solution": "class Solution:\n    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:\n        dummy = ListNode(0, head)\n        group_prev = dummy\n        while True:\n            kth = group_prev\n            for _ in range(k):\n                kth = kth.next\n                if not kth:\n                    return dummy.next\n            group_next = kth.next\n            prev, cur = group_next, group_prev.next\n            while cur is not group_next:\n                nxt = cur.next\n                cur.next = prev\n                prev, cur = cur, nxt\n            first = group_prev.next\n            group_prev.next = kth\n            group_prev = first",
+  "lineNotes": {
+    "4": "The node just before the group we're about to reverse.",
+    "9": "Fewer than k nodes left: leave them alone and finish.",
+    "11": "The first node after this group.",
+    "12": "Starting prev at group_next makes the reversed group link straight into the rest of the list.",
+    "18": "kth is the new front of this group.",
+    "19": "The old first node is now the group's last, i.e. the node before the next group."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 5000 if big else rng.randint(1, 9)\n    return [rand_ints(rng, n, 0, 1000 if big else 9), rng.randint(1, 50 if big else n)]\n",
+  "adapt": {
+    "args": [
+      "list",
+      null
+    ],
+    "ret": "list"
+  }
+}

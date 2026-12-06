@@ -1,0 +1,310 @@
+{
+  "id": "word-search",
+  "title": "Word Search",
+  "difficulty": "Medium",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/word-search/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+word+search",
+  "description": {
+    "statement": "You're given an `m × n` grid of letters `board` and a string `word`. Return `true` if `word` can be traced through the grid, and `false` otherwise.\n\nYou trace a word by starting on a cell holding its first letter and then stepping to a **horizontally or vertically** adjacent cell for each following letter. A single cell can't be used twice in the same word.\n\nLetters are case-sensitive.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ABCCED"
+        ],
+        "expected": true,
+        "explanation": "Start at the top-left A, go right to B and C, down to C, then E, then left to D."
+      },
+      {
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "SEE"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ABCB"
+        ],
+        "expected": false,
+        "explanation": "After A → B → C, the only B nearby is the one already used."
+      }
+    ],
+    "constraints": [
+      "m == board.length, n == board[i].length",
+      "1 ≤ m, n ≤ 6",
+      "1 ≤ word.length ≤ 15",
+      "`board` and `word` contain only English letters (upper or lower case)"
+    ]
+  },
+  "starter": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        pass\n",
+  "fn": "exist",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "ABCCED"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "SEE"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "ABCB"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            "a"
+          ]
+        ],
+        "a"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            "a"
+          ]
+        ],
+        "ab"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "abdc"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "abcd"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "A"
+          ]
+        ],
+        "aa"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            "A",
+            "A",
+            "A"
+          ],
+          [
+            "A",
+            "A",
+            "A"
+          ]
+        ],
+        "AAAAAAA"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            "C",
+            "A",
+            "A"
+          ],
+          [
+            "A",
+            "A",
+            "A"
+          ],
+          [
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "AAB"
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Every cell holding word[0] is a possible start. From there, which cells could hold word[1]?",
+    "Explore paths depth-first, and remember which cells are on the current path so you don't reuse one. When a path fails, free its cells for other paths.",
+    "Pattern: backtracking DFS on a grid. Bonus pruning: if the board doesn't have enough copies of some letter, answer false right away.",
+    "dfs(r, c, i): true if i == len(word); false if out of bounds, wrong letter, or already on the path. Otherwise add (r, c) to the path, try the 4 neighbors with i + 1, remove (r, c), and return the result."
+  ],
+  "brute": "class Solution:\n    def exist(self, board, word):\n        ROWS, COLS = len(board), len(board[0])\n        path = set()\n\n        def dfs(r, c, i):\n            if i == len(word):\n                return True\n            if r < 0 or c < 0 or r >= ROWS or c >= COLS or word[i] != board[r][c] or (r, c) in path:\n                return False\n            path.add((r, c))\n            res = dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1) or dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1)\n            path.remove((r, c))\n            return res\n\n        return any(dfs(r, c, 0) for r in range(ROWS) for c in range(COLS))",
+  "solution": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        ROWS, COLS = len(board), len(board[0])\n        count = Counter(ch for row in board for ch in row)\n        if any(count[ch] < k for ch, k in Counter(word).items()):\n            return False\n        if count[word[0]] > count[word[-1]]:\n            word = word[::-1]\n        path = set()\n\n        def dfs(r, c, i):\n            if i == len(word):\n                return True\n            if (r < 0 or c < 0 or r >= ROWS or c >= COLS\n                    or word[i] != board[r][c] or (r, c) in path):\n                return False\n            path.add((r, c))\n            res = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1) or\n                   dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))\n            path.remove((r, c))\n            return res\n\n        for r in range(ROWS):\n            for c in range(COLS):\n                if dfs(r, c, 0):\n                    return True\n        return False",
+  "lineNotes": {
+    "5": "Pruning: if the board lacks enough copies of some letter, no path can exist.",
+    "7": "Pruning: start from the rarer end. A path read backwards is still a valid path, and fewer starts means fewer dead ends.",
+    "12": "Matched every letter: the word is on the board.",
+    "13": "Off the grid, wrong letter, or a cell we're already using on this path.",
+    "16": "Claim the cell for the current path.",
+    "17": "Try all four neighbors for the next letter; 'or' stops at the first success.",
+    "19": "Release the cell so other paths can use it (the backtrack step)."
+  },
+  "complexity": {
+    "time": "O(m·n·3ᴸ) where L = len(word)",
+    "space": "O(L)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        # the classic worst case for plain DFS: a sea of A's, and the word only finishes at one B\n        board = [['A'] * 6 for _ in range(6)]\n        board[rng.randrange(6)][rng.randrange(6)] = 'B'\n        return [board, 'A' * 14 + 'B']\n    m, n = rng.randint(1, 4), rng.randint(1, 4)\n    board = [[rng.choice('ab') for _ in range(n)] for _ in range(m)]\n    if rng.random() < 0.5:\n        word = rand_str(rng, rng.randint(1, 6), 'ab')\n    else:  # follow a random self-avoiding walk so true answers come up often\n        r, c = rng.randrange(m), rng.randrange(n)\n        seen, word = {(r, c)}, board[r][c]\n        for _ in range(rng.randint(0, 6)):\n            nxt = [(r + dr, c + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))\n                   if 0 <= r + dr < m and 0 <= c + dc < n and (r + dr, c + dc) not in seen]\n            if not nxt:\n                break\n            r, c = rng.choice(nxt)\n            seen.add((r, c))\n            word += board[r][c]\n    return [board, word]\n"
+}

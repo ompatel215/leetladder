@@ -1,0 +1,190 @@
+{
+  "id": "reorder-list",
+  "title": "Reorder List",
+  "difficulty": "Medium",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/reorder-list/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+reorder+list",
+  "description": {
+    "statement": "You're given the `head` of a singly linked list whose nodes are L0 → L1 → … → Ln−1 → Ln.\n\nRearrange the nodes so they alternate between the front and the back of the list:\n\nL0 → Ln → L1 → Ln−1 → L2 → Ln−2 → …\n\nChange the links between nodes only; don't modify any node's value. The method returns nothing: rearrange the list in place.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "explanation": "Take the first node, then the last, then the second, then the second-to-last."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          5,
+          2,
+          4,
+          3
+        ],
+        "explanation": "With an odd count, the middle node ends up last."
+      }
+    ],
+    "constraints": [
+      "1 ≤ number of nodes ≤ 5 × 10⁴",
+      "1 ≤ Node.val ≤ 1000"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def reorderList(self, head: Optional[ListNode]) -> None:\n        \"\"\"\n        Do not return anything, modify head in-place instead.\n        \"\"\"\n        pass\n",
+  "fn": "reorderList",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        1,
+        4,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        5,
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "expected": [
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": [
+        1,
+        6,
+        2,
+        5,
+        3,
+        4
+      ]
+    }
+  ],
+  "hints": [
+    "Going from the back of a singly linked list is the hard part. What if the back half pointed the other way?",
+    "Split the list at the middle and reverse the second half. Now both halves can be read from their fronts.",
+    "Pattern: fast/slow pointers to find the middle, in-place reversal, then merging two lists by alternating nodes.",
+    "slow/fast to the middle; cut after slow; reverse the second half; then while second: splice second between first and first.next, and advance both."
+  ],
+  "brute": "class Solution:\n    def reorderList(self, head):\n        cur = head\n        while cur and cur.next and cur.next.next:\n            before_tail = cur\n            while before_tail.next.next:\n                before_tail = before_tail.next\n            tail = before_tail.next\n            before_tail.next = None\n            tail.next = cur.next\n            cur.next = tail\n            cur = tail.next",
+  "solution": "class Solution:\n    def reorderList(self, head: Optional[ListNode]) -> None:\n        slow, fast = head, head.next\n        while fast and fast.next:\n            slow, fast = slow.next, fast.next.next\n        second = slow.next\n        slow.next = None\n        prev = None\n        while second:\n            nxt = second.next\n            second.next = prev\n            prev, second = second, nxt\n        first, second = head, prev\n        while second:\n            tmp1, tmp2 = first.next, second.next\n            first.next = second\n            second.next = tmp1\n            first, second = tmp1, tmp2",
+  "lineNotes": {
+    "3": "Starting fast one ahead leaves slow at the end of the (larger) first half.",
+    "7": "Cut the list in two so the first half ends cleanly.",
+    "11": "Reverse the second half so we can walk it from the original tail.",
+    "13": "prev is the old tail, the head of the reversed half.",
+    "15": "Save both next nodes before rewiring.",
+    "17": "Slot the back node between first and its old next."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 50000 if big else rng.randint(1, 9)\n    return [rand_ints(rng, n, 1, 1000 if big else 9)]\n",
+  "adapt": {
+    "args": [
+      "list"
+    ],
+    "inplace": 0
+  }
+}

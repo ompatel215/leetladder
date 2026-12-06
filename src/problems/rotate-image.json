@@ -1,0 +1,397 @@
+{
+  "id": "rotate-image",
+  "title": "Rotate Image",
+  "difficulty": "Medium",
+  "pattern": "math-geometry",
+  "leetcodeUrl": "https://leetcode.com/problems/rotate-image/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+rotate+image",
+  "description": {
+    "statement": "You're given an `n × n` grid of integers, `matrix`, that represents an image. Turn the image **90 degrees clockwise**.\n\nDo it **in place**: change `matrix` itself rather than building a second grid and returning it. The method returns nothing; the judge looks at `matrix` afterwards.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            7,
+            4,
+            1
+          ],
+          [
+            8,
+            5,
+            2
+          ],
+          [
+            9,
+            6,
+            3
+          ]
+        ],
+        "explanation": "The first column, read from bottom to top (7, 4, 1), becomes the first row."
+      },
+      {
+        "args": [
+          [
+            [
+              5,
+              1,
+              9,
+              11
+            ],
+            [
+              2,
+              4,
+              8,
+              10
+            ],
+            [
+              13,
+              3,
+              6,
+              7
+            ],
+            [
+              15,
+              14,
+              12,
+              16
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            15,
+            13,
+            2,
+            5
+          ],
+          [
+            14,
+            3,
+            4,
+            1
+          ],
+          [
+            12,
+            6,
+            8,
+            9
+          ],
+          [
+            16,
+            7,
+            10,
+            11
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "n == matrix.length == matrix[i].length",
+      "1 ≤ n ≤ 20",
+      "−1000 ≤ matrix[i][j] ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def rotate(self, matrix: List[List[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        pass\n",
+  "fn": "rotate",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          9,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            5,
+            1,
+            9,
+            11
+          ],
+          [
+            2,
+            4,
+            8,
+            10
+          ],
+          [
+            13,
+            3,
+            6,
+            7
+          ],
+          [
+            15,
+            14,
+            12,
+            16
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          15,
+          13,
+          2,
+          5
+        ],
+        [
+          14,
+          3,
+          4,
+          1
+        ],
+        [
+          12,
+          6,
+          8,
+          9
+        ],
+        [
+          16,
+          7,
+          10,
+          11
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          [
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          21,
+          16,
+          11,
+          6,
+          1
+        ],
+        [
+          22,
+          17,
+          12,
+          7,
+          2
+        ],
+        [
+          23,
+          18,
+          13,
+          8,
+          3
+        ],
+        [
+          24,
+          19,
+          14,
+          9,
+          4
+        ],
+        [
+          25,
+          20,
+          15,
+          10,
+          5
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            -1000,
+            0
+          ],
+          [
+            0,
+            1000
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          -1000
+        ],
+        [
+          1000,
+          0
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Try it on paper with a 3 × 3 grid. Where does the cell at row r, column c end up?",
+    "Cell (r, c) moves to (c, n − 1 − r). That's hard to do directly in place, but it splits into two moves that are each easy to do in place.",
+    "Pattern: matrix geometry. A clockwise turn = transpose (flip over the main diagonal) followed by mirroring each row left to right.",
+    "for i in range(n): for j in range(i + 1, n): swap matrix[i][j] and matrix[j][i]. Then reverse every row."
+  ],
+  "brute": "class Solution:\n    def rotate(self, matrix):\n        n = len(matrix)\n        rotated = [[matrix[n - 1 - c][r] for c in range(n)] for r in range(n)]\n        for r in range(n):\n            matrix[r] = rotated[r]",
+  "solution": "class Solution:\n    def rotate(self, matrix: List[List[int]]) -> None:\n        n = len(matrix)\n        # transpose: swap across the main diagonal\n        for i in range(n):\n            for j in range(i + 1, n):\n                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n        # mirror each row\n        for row in matrix:\n            row.reverse()",
+  "lineNotes": {
+    "5": "Transposing turns rows into columns: the first row becomes the first column.",
+    "6": "Start at i + 1 so each pair is swapped once; swapping twice would undo it.",
+    "7": "Tuple swap, no temp variable needed.",
+    "10": "After the transpose the image is mirrored; flipping each row left to right finishes the clockwise turn."
+  },
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(1)"
+  },
+  "adapt": {
+    "inplace": 0
+  },
+  "generator": "def gen(rng, big):\n    n = 20 if big else rng.randint(1, 5)\n    lo, hi = (-1000, 1000) if big else (-5, 5)\n    return [[rand_ints(rng, n, lo, hi) for _ in range(n)]]\n"
+}

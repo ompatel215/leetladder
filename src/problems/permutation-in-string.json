@@ -1,0 +1,122 @@
+{
+  "id": "permutation-in-string",
+  "title": "Permutation in String",
+  "difficulty": "Medium",
+  "pattern": "sliding-window",
+  "leetcodeUrl": "https://leetcode.com/problems/permutation-in-string/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+permutation+in+string",
+  "description": {
+    "statement": "Given two strings `s1` and `s2`, return `true` if some rearrangement of `s1` shows up as a contiguous substring of `s2`, and `false` otherwise.\n\nIn other words: does `s2` contain a window of length `len(s1)` that uses exactly the same letters as `s1`, with the same counts?",
+    "examples": [
+      {
+        "args": [
+          "ab",
+          "eidbaooo"
+        ],
+        "expected": true,
+        "explanation": "\"ba\" is a rearrangement of \"ab\", and it appears in s2."
+      },
+      {
+        "args": [
+          "ab",
+          "eidboaoo"
+        ],
+        "expected": false,
+        "explanation": "The \"b\" and \"a\" are separated by an \"o\", so no window of length 2 works."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s1.length, s2.length ≤ 10⁴",
+      "`s1` and `s2` contain only lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:\n        pass\n",
+  "fn": "checkInclusion",
+  "tests": [
+    {
+      "args": [
+        "ab",
+        "eidbaooo"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "ab",
+        "eidboaoo"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "a",
+        "a"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "abc",
+        "ab"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "adc",
+        "dcda"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "ab",
+        "ba"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "aab",
+        "abbab"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "hello",
+        "ooolleoooleh"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "abc",
+        "xyzcab"
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "A rearrangement has exactly the same letter counts. Which windows of s2 do you need to look at?",
+    "Only windows of length len(s1). Sliding one step changes exactly two counts: one letter enters, one leaves.",
+    "Pattern: fixed-size sliding window with two count arrays (26 letters) that you compare as the window moves.",
+    "Count s1 and the first window of s2. If equal, return True. For each next index r: add s2[r], remove s2[r - len(s1)], compare again."
+  ],
+  "brute": "class Solution:\n    def checkInclusion(self, s1, s2):\n        target = sorted(s1)\n        for i in range(len(s2) - len(s1) + 1):\n            if sorted(s2[i:i + len(s1)]) == target:\n                return True\n        return False",
+  "solution": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:\n        n = len(s1)\n        if n > len(s2):\n            return False\n        need, have = [0] * 26, [0] * 26\n        for i in range(n):\n            need[ord(s1[i]) - 97] += 1\n            have[ord(s2[i]) - 97] += 1\n        if need == have:\n            return True\n        for r in range(n, len(s2)):\n            have[ord(s2[r]) - 97] += 1\n            have[ord(s2[r - n]) - 97] -= 1\n            if need == have:\n                return True\n        return False",
+  "lineNotes": {
+    "4": "s1 can't fit inside a shorter string.",
+    "6": "Letter counts for s1 and for the current window of s2.",
+    "9": "Build the first window, s2[0..n-1].",
+    "12": "Slide the window one step at a time; it always has length n.",
+    "13": "The new right letter enters the window...",
+    "14": "...and the old left letter leaves it.",
+    "10": "Comparing two 26-length lists is constant work."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        s1 = rand_str(rng, 3000, 'abcdefghijklmnopqrstuvwxyz')\n        s2 = list(rand_str(rng, 10000, 'abcdefghijklmnopqrstuvwxyz'))\n        if rng.random() < 0.5:\n            p = list(s1)\n            rng.shuffle(p)\n            s2[7000:10000] = p\n        return [s1, ''.join(s2)]\n    a = rng.choice(['ab', 'abc'])\n    return [rand_str(rng, rng.randint(1, 4), a), rand_str(rng, rng.randint(1, 10), a)]\n"
+}

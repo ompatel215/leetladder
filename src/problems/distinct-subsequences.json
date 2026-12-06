@@ -1,0 +1,121 @@
+{
+  "id": "distinct-subsequences",
+  "title": "Distinct Subsequences",
+  "difficulty": "Hard",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/distinct-subsequences/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+distinct+subsequences",
+  "description": {
+    "statement": "Given two strings `s` and `t`, count the number of different ways to pick characters from `s` (keeping their order) so that the picked characters spell `t`.\n\nTwo ways are different if they pick a different set of positions in `s`, even when the resulting strings look the same.\n\nThe answer always fits in a signed 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          "rabbbit",
+          "rabbit"
+        ],
+        "expected": 3,
+        "explanation": "s has three b's in a row and t needs two of them: choose which one to skip, 3 ways."
+      },
+      {
+        "args": [
+          "babgbag",
+          "bag"
+        ],
+        "expected": 5
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length, t.length ≤ 1000",
+      "`s` and `t` contain only English letters",
+      "The answer fits in a signed 32-bit integer"
+    ]
+  },
+  "starter": "class Solution:\n    def numDistinct(self, s: str, t: str) -> int:\n        pass\n",
+  "fn": "numDistinct",
+  "tests": [
+    {
+      "args": [
+        "rabbbit",
+        "rabbit"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "babgbag",
+        "bag"
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        "a",
+        "a"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "abc",
+        "abcd"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "aaaa",
+        "aa"
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        "abc",
+        "abc"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "aAbB",
+        "ab"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "xyzxyz",
+        "xz"
+      ],
+      "expected": 3
+    }
+  ],
+  "hints": [
+    "Look at the first character of s. Either it's used to match the first character of t, or it's skipped.",
+    "Skipping is always allowed. Using it is only allowed when s[i] == t[j]. The number of ways is the sum of both options.",
+    "Pattern: 2-D DP over suffixes, dp[i][j] = ways s[i:] contains t[j:]. An empty t is matched exactly one way.",
+    "dp[i][n] = 1 for all i. Going backwards: dp[i][j] = dp[i+1][j] + (dp[i+1][j+1] if s[i] == t[j] else 0). Answer dp[0][0]."
+  ],
+  "brute": "class Solution:\n    def numDistinct(self, s, t):\n        def go(i, j):\n            if j == len(t):\n                return 1\n            if i == len(s):\n                return 0\n            ways = go(i + 1, j)\n            if s[i] == t[j]:\n                ways += go(i + 1, j + 1)\n            return ways\n        return go(0, 0)",
+  "solution": "class Solution:\n    def numDistinct(self, s: str, t: str) -> int:\n        m, n = len(s), len(t)\n        dp = [[0] * (n + 1) for _ in range(m + 1)]\n        for i in range(m + 1):\n            dp[i][n] = 1\n        for i in range(m - 1, -1, -1):\n            for j in range(n - 1, -1, -1):\n                dp[i][j] = dp[i + 1][j]\n                if s[i] == t[j]:\n                    dp[i][j] += dp[i + 1][j + 1]\n        return dp[0][0]",
+  "lineNotes": {
+    "4": "dp[i][j] = ways to form t[j:] from s[i:]. Row m (empty s) stays 0 except the last column.",
+    "6": "Every suffix of s forms the empty string exactly once: pick nothing.",
+    "7": "Fill from the back so the needed cells already exist.",
+    "9": "Option 1: skip s[i].",
+    "10": "Option 2, only when the characters match: use s[i] for t[j].",
+    "12": "Whole s, whole t."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def _count(s, t):\n    dp = [1] + [0] * len(t)\n    for ch in s:\n        for j in range(len(t), 0, -1):\n            if t[j - 1] == ch:\n                dp[j] += dp[j - 1]\n    return dp[-1]\n\ndef gen(rng, big):\n    if big:\n        while True:  # keep LeetCode's guarantee: the answer fits in 32 bits\n            s = rand_str(rng, 1000, 'abcdefghijklmnopqrstuvwxyz')\n            keep = sorted(rng.sample(range(1000), rng.randint(500, 700)))\n            t = ''.join(s[i] for i in keep)\n            if _count(s, t) < 2**31:\n                return [s, t]\n    return [rand_str(rng, rng.randint(1, 9), 'ab'), rand_str(rng, rng.randint(1, 4), 'ab')]\n"
+}

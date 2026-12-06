@@ -1,0 +1,275 @@
+{
+  "id": "find-median-from-data-stream",
+  "title": "Find Median from Data Stream",
+  "difficulty": "Hard",
+  "pattern": "heap-priority-queue",
+  "leetcodeUrl": "https://leetcode.com/problems/find-median-from-data-stream/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+find+median+from+data+stream",
+  "description": {
+    "statement": "The **median** of a list of numbers is the middle value once they're sorted. If the list has an even length there is no single middle value, so the median is the average of the two middle values. For example, the median of `[2, 3, 4]` is `3`, and the median of `[2, 3]` is `2.5`.\n\nImplement the `MedianFinder` class, which receives numbers one at a time:\n\n- `MedianFinder()` starts with no numbers.\n- `addNum(num)` adds the integer `num` to the collection.\n- `findMedian()` returns the median of all numbers added so far. Answers within `10⁻⁵` of the true value are accepted.",
+    "examples": [
+      {
+        "ops": [
+          "MedianFinder",
+          "addNum",
+          "addNum",
+          "findMedian",
+          "addNum",
+          "findMedian"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [
+            3
+          ],
+          []
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          1.5,
+          null,
+          2.0
+        ],
+        "explanation": "After adding 1 and 2, the median is (1 + 2) / 2 = 1.5. After adding 3, the sorted list is [1, 2, 3] and the median is 2."
+      }
+    ],
+    "constraints": [
+      "−10⁵ ≤ num ≤ 10⁵",
+      "`findMedian` is only called after at least one number has been added",
+      "At most 5 × 10⁴ calls to `addNum` and `findMedian` in total"
+    ]
+  },
+  "starter": "class MedianFinder:\n    def __init__(self):\n        pass\n\n    def addNum(self, num: int) -> None:\n        pass\n\n    def findMedian(self) -> float:\n        pass\n",
+  "fn": "MedianFinder",
+  "design": true,
+  "tests": [
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [],
+        [
+          3
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        1.5,
+        null,
+        2.0
+      ]
+    },
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          -100000
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        -100000.0
+      ]
+    },
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          5
+        ],
+        [],
+        [
+          4
+        ],
+        [],
+        [
+          3
+        ],
+        [],
+        [
+          2
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        5.0,
+        null,
+        4.5,
+        null,
+        4.0,
+        null,
+        3.5
+      ]
+    },
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "addNum",
+        "addNum",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        7.0
+      ]
+    },
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          -1
+        ],
+        [
+          -2
+        ],
+        [],
+        [
+          100000
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        -1.5,
+        null,
+        -1.0
+      ]
+    },
+    {
+      "ops": [
+        "MedianFinder",
+        "addNum",
+        "addNum",
+        "addNum",
+        "findMedian",
+        "addNum",
+        "findMedian"
+      ],
+      "args": [
+        [],
+        [
+          6
+        ],
+        [
+          10
+        ],
+        [
+          2
+        ],
+        [],
+        [
+          6
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        6.0,
+        null,
+        6.0
+      ]
+    }
+  ],
+  "hints": [
+    "Keeping a sorted list makes findMedian easy, but inserting into the middle costs O(n). You only ever look at the middle, though.",
+    "Split the numbers into a lower half and an upper half. The median depends only on the largest value of the lower half and the smallest value of the upper half.",
+    "Pattern: two heaps. A max-heap for the small half and a min-heap for the large half, kept balanced so their sizes differ by at most one.",
+    "addNum: push onto small, move small's max to large, and if large becomes bigger move its min back. findMedian: small's top if small is bigger, else the average of both tops."
+  ],
+  "brute": "class MedianFinder:\n    def __init__(self):\n        self.nums = []\n\n    def addNum(self, num):\n        self.nums.append(num)\n\n    def findMedian(self):\n        s = sorted(self.nums)\n        n = len(s)\n        if n % 2:\n            return float(s[n // 2])\n        return (s[n // 2 - 1] + s[n // 2]) / 2",
+  "solution": "class MedianFinder:\n    def __init__(self):\n        self.small = []  # max-heap (negated) holding the lower half\n        self.large = []  # min-heap holding the upper half\n\n    def addNum(self, num: int) -> None:\n        heapq.heappush(self.small, -num)\n        heapq.heappush(self.large, -heapq.heappop(self.small))\n        if len(self.large) > len(self.small):\n            heapq.heappush(self.small, -heapq.heappop(self.large))\n\n    def findMedian(self) -> float:\n        if len(self.small) > len(self.large):\n            return float(-self.small[0])\n        return (-self.small[0] + self.large[0]) / 2",
+  "lineNotes": {
+    "3": "Negated values turn Python's min-heap into a max-heap, so -small[0] is the largest of the lower half.",
+    "4": "large[0] is the smallest of the upper half.",
+    "8": "Passing num through small means the largest of the lower half moves up, so every value in small stays ≤ every value in large.",
+    "9": "Keep sizes balanced: small may hold one extra element, never fewer.",
+    "13": "Odd count: the extra element in small is the exact middle.",
+    "15": "Even count: average the two middle values."
+  },
+  "complexity": {
+    "time": "O(log n) addNum, O(1) findMedian",
+    "space": "O(n)"
+  },
+  "compare": "float",
+  "generator": "def gen(rng, big):\n    calls = 50000 if big else rng.randint(1, 15)\n    lo, hi = (-10**5, 10**5) if big else (-5, 5)\n    ops, args = ['MedianFinder', 'addNum'], [[], [rng.randint(lo, hi)]]\n    for _ in range(calls - 1):\n        if rng.random() < 0.5:\n            ops.append('addNum')\n            args.append([rng.randint(lo, hi)])\n        else:\n            ops.append('findMedian')\n            args.append([])\n    return {'ops': ops, 'args': args}\n"
+}

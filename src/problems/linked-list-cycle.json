@@ -1,0 +1,189 @@
+{
+  "id": "linked-list-cycle",
+  "title": "Linked List Cycle",
+  "difficulty": "Easy",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+linked+list+cycle",
+  "description": {
+    "statement": "You're given the `head` of a linked list. Return `true` if the list contains a **cycle**, meaning that following `next` pointers from some node eventually brings you back to that same node. Otherwise return `false`.\n\nIn the examples, a list is written as `[values, pos]`: `pos` is the index of the node the tail links back to, or `-1` if there is no cycle. `pos` is only used to build the list; your method receives just the `head`.\n\nCan you solve it with O(1) extra memory?",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              3,
+              2,
+              0,
+              -4
+            ],
+            1
+          ]
+        ],
+        "expected": true,
+        "explanation": "The tail (-4) links back to the node at index 1 (value 2)."
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            0
+          ]
+        ],
+        "expected": true,
+        "explanation": "The tail links back to the head."
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            -1
+          ]
+        ],
+        "expected": false,
+        "explanation": "A single node with no cycle."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 10⁴",
+      "−10⁵ ≤ Node.val ≤ 10⁵",
+      "`pos` is −1 or a valid index in the list"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        pass\n",
+  "fn": "hasCycle",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            3,
+            2,
+            0,
+            -4
+          ],
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ],
+          -1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [],
+          -1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ],
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          -1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          4
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          -1
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "hints": [
+    "Walking the list until you hit None works only when there's no cycle. How can you tell you're going in circles?",
+    "Remembering every node you've visited works but costs O(n) memory. What if two walkers moved at different speeds?",
+    "Pattern: Floyd's tortoise and hare (fast and slow pointers).",
+    "slow moves 1 step, fast moves 2. If fast reaches None there's no cycle; if slow is ever the same node as fast, there's a cycle."
+  ],
+  "brute": "class Solution:\n    def hasCycle(self, head):\n        seen = set()\n        while head:\n            if head in seen:\n                return True\n            seen.add(head)\n            head = head.next\n        return False",
+  "solution": "class Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        slow = fast = head\n        while fast and fast.next:\n            slow = slow.next\n            fast = fast.next.next\n            if slow is fast:\n                return True\n        return False",
+  "lineNotes": {
+    "3": "Both walkers start at the head.",
+    "4": "If fast can reach the end, the list has an end, so no cycle.",
+    "6": "fast gains one node on slow per step, so inside a cycle it must catch up.",
+    "7": "Compare node identity, not values: values can repeat.",
+    "9": "fast fell off the end, so the list is finite."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 10000 if big else rng.randint(0, 6)\n    vals = rand_ints(rng, n, -10**5, 10**5) if big else rand_ints(rng, n, 0, 3)\n    pos = rng.randint(-1, n - 1) if n and rng.random() < 0.6 else -1\n    return [[vals, pos]]\n",
+  "adapt": {
+    "args": [
+      "cyclelist"
+    ]
+  },
+  "prelude": "\ndef __cyclelist(arg):\n    vals, pos = arg\n    nodes = [ListNode(v) for v in vals]\n    for a, b in zip(nodes, nodes[1:]):\n        a.next = b\n    if nodes and pos >= 0:\n        nodes[-1].next = nodes[pos]\n    return nodes[0] if nodes else None\n\n__adapters__ = {'cyclelist': (__cyclelist, None)}\n"
+}

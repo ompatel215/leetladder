@@ -1,0 +1,230 @@
+{
+  "id": "rotting-oranges",
+  "title": "Rotting Oranges",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/rotting-oranges/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+rotting+oranges",
+  "description": {
+    "statement": "You're given an `m × n` grid where each cell is:\n\n- `0`: empty,\n- `1`: a fresh orange,\n- `2`: a rotten orange.\n\nEvery minute, each fresh orange that sits directly above, below, left or right of a rotten orange turns rotten.\n\nReturn the number of minutes until no fresh orange is left. If some fresh orange can never rot, return `-1`.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 4,
+        "explanation": "The rot spreads one step per minute from the top-left corner; the bottom-right orange is the last to go, after 4 minutes."
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": -1,
+        "explanation": "The orange in the bottom-left corner has no neighbouring oranges, so it never rots."
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": 0,
+        "explanation": "There are no fresh oranges to begin with, so no time passes."
+      }
+    ],
+    "constraints": [
+      "m == grid.length",
+      "n == grid[i].length",
+      "1 ≤ m, n ≤ 10",
+      "grid[i][j] is 0, 1 or 2"
+    ]
+  },
+  "starter": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        pass\n",
+  "fn": "orangesRotting",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            0
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          [
+            2
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "Think of the rot spreading in waves, one wave per minute. What tool naturally processes things in waves?",
+    "All the rotten oranges start spreading at the same time, so they should all start the search together.",
+    "Pattern: multi-source BFS, processed one level at a time. Each level is one minute.",
+    "Queue every rotten orange and count the fresh ones. While the queue is non-empty and fresh > 0: process exactly len(q) cells, rotting fresh neighbours (fresh -= 1), then minutes += 1. Return minutes if fresh == 0 else -1."
+  ],
+  "brute": "class Solution:\n    def orangesRotting(self, grid):\n        rows, cols = len(grid), len(grid[0])\n        minutes = 0\n        while True:\n            # simulate one minute by rescanning the whole grid\n            to_rot = []\n            for r in range(rows):\n                for c in range(cols):\n                    if grid[r][c] == 1 and any(\n                        0 <= x < rows and 0 <= y < cols and grid[x][y] == 2\n                        for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))\n                    ):\n                        to_rot.append((r, c))\n            if not to_rot:\n                break\n            for r, c in to_rot:\n                grid[r][c] = 2\n            minutes += 1\n        if any(1 in row for row in grid):\n            return -1\n        return minutes",
+  "solution": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        q = deque()\n        fresh = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1:\n                    fresh += 1\n                elif grid[r][c] == 2:\n                    q.append((r, c))\n\n        minutes = 0\n        while q and fresh > 0:\n            for _ in range(len(q)):\n                r, c = q.popleft()\n                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:\n                        grid[nr][nc] = 2\n                        fresh -= 1\n                        q.append((nr, nc))\n            minutes += 1\n        return minutes if fresh == 0 else -1",
+  "lineNotes": {
+    "10": "Every rotten orange is a starting point, all at minute 0.",
+    "14": "Stop as soon as nothing is fresh, otherwise we'd count one extra empty minute.",
+    "15": "Handle exactly one layer, the oranges that rotted in the previous minute.",
+    "19": "Rot it now so no other neighbour queues it a second time.",
+    "22": "One whole layer done means one minute passed.",
+    "23": "Leftover fresh oranges were walled off from every rotten one."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 10\n        w = [0.1, 0.85, 0.05]\n    else:\n        m, n = rng.randint(1, 5), rng.randint(1, 5)\n        w = [rng.random(), rng.random(), rng.random() * 0.6]\n    return [[[rng.choices([0, 1, 2], w)[0] for _ in range(n)] for _ in range(m)]]\n"
+}

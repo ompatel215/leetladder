@@ -1,0 +1,179 @@
+{
+  "id": "binary-search",
+  "title": "Binary Search",
+  "difficulty": "Easy",
+  "pattern": "binary-search",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-search/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+binary+search",
+  "description": {
+    "statement": "You're given `nums`, a list of integers sorted in increasing order, and a number `target`. Return the index of `target` in `nums`, or `-1` if it isn't there.\n\nYour solution must run in **O(log n)** time.",
+    "examples": [
+      {
+        "args": [
+          [
+            -1,
+            0,
+            3,
+            5,
+            9,
+            12
+          ],
+          9
+        ],
+        "expected": 4,
+        "explanation": "9 is at index 4."
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            3,
+            5,
+            9,
+            12
+          ],
+          2
+        ],
+        "expected": -1,
+        "explanation": "2 is not in the list."
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10⁴",
+      "−10⁴ < nums[i], target < 10⁴",
+      "All values in `nums` are distinct",
+      "`nums` is sorted in ascending order"
+    ]
+  },
+  "starter": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        pass\n",
+  "fn": "search",
+  "tests": [
+    {
+      "args": [
+        [
+          -1,
+          0,
+          3,
+          5,
+          9,
+          12
+        ],
+        9
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          -1,
+          0,
+          3,
+          5,
+          9,
+          12
+        ],
+        2
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          5
+        ],
+        5
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          5
+        ],
+        -5
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          5,
+          7
+        ],
+        1
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          5,
+          7
+        ],
+        7
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          5,
+          7
+        ],
+        8
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          5,
+          7
+        ],
+        0
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          -9999,
+          0,
+          9999
+        ],
+        0
+      ],
+      "expected": 1
+    }
+  ],
+  "hints": [
+    "Scanning every element works, but the list is sorted. What does comparing target with the middle element tell you?",
+    "If the middle value is smaller than target, the answer can only be to its right; if larger, only to its left. Each comparison halves the search space.",
+    "Pattern: classic binary search with two pointers l and r over the range still possible.",
+    "l, r = 0, n - 1; while l <= r: m = (l + r) // 2; if nums[m] == target return m; elif nums[m] < target: l = m + 1; else r = m - 1. Return -1."
+  ],
+  "brute": "class Solution:\n    def search(self, nums, target):\n        for i, n in enumerate(nums):\n            if n == target:\n                return i\n        return -1",
+  "solution": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        l, r = 0, len(nums) - 1\n        while l <= r:\n            m = (l + r) // 2\n            if nums[m] == target:\n                return m\n            if nums[m] < target:\n                l = m + 1\n            else:\n                r = m - 1\n        return -1",
+  "lineNotes": {
+    "3": "The target, if present, is somewhere in nums[l..r].",
+    "4": "Keep going while the range is non-empty (l == r is still one element).",
+    "5": "Check the middle of the remaining range.",
+    "9": "nums[m] is too small, and so is everything left of it.",
+    "11": "nums[m] is too big, and so is everything right of it.",
+    "12": "The range became empty without finding target."
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = sorted(rng.sample(range(-9999, 10000), 10000))\n        return [nums, rng.choice([rng.choice(nums), rng.randint(-9999, 9999)])]\n    nums = sorted(rng.sample(range(-15, 16), rng.randint(1, 10)))\n    return [nums, rng.choice([rng.choice(nums), rng.randint(-16, 16)])]\n"
+}

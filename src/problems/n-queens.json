@@ -1,0 +1,230 @@
+{
+  "id": "n-queens",
+  "title": "N-Queens",
+  "difficulty": "Hard",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/n-queens/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+n+queens",
+  "description": {
+    "statement": "Place `n` chess queens on an `n × n` board so that no two of them attack each other. Queens attack along their row, their column, and both diagonals.\n\nReturn **every** valid placement. Each placement is a list of `n` strings, one per row, where `'Q'` marks a queen and `'.'` an empty square.\n\nThe placements can be returned in any order.",
+    "examples": [
+      {
+        "args": [
+          4
+        ],
+        "expected": [
+          [
+            ".Q..",
+            "...Q",
+            "Q...",
+            "..Q."
+          ],
+          [
+            "..Q.",
+            "Q...",
+            "...Q",
+            ".Q.."
+          ]
+        ],
+        "explanation": "A 4 × 4 board has exactly two placements, and each is the mirror image of the other."
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": [
+          [
+            "Q"
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 9"
+    ]
+  },
+  "starter": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        pass\n",
+  "fn": "solveNQueens",
+  "tests": [
+    {
+      "args": [
+        4
+      ],
+      "expected": [
+        [
+          ".Q..",
+          "...Q",
+          "Q...",
+          "..Q."
+        ],
+        [
+          "..Q.",
+          "Q...",
+          "...Q",
+          ".Q.."
+        ]
+      ]
+    },
+    {
+      "args": [
+        1
+      ],
+      "expected": [
+        [
+          "Q"
+        ]
+      ]
+    },
+    {
+      "args": [
+        2
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        3
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        5
+      ],
+      "expected": [
+        [
+          "Q....",
+          "..Q..",
+          "....Q",
+          ".Q...",
+          "...Q."
+        ],
+        [
+          "Q....",
+          "...Q.",
+          ".Q...",
+          "....Q",
+          "..Q.."
+        ],
+        [
+          ".Q...",
+          "...Q.",
+          "Q....",
+          "..Q..",
+          "....Q"
+        ],
+        [
+          ".Q...",
+          "....Q",
+          "..Q..",
+          "Q....",
+          "...Q."
+        ],
+        [
+          "..Q..",
+          "Q....",
+          "...Q.",
+          ".Q...",
+          "....Q"
+        ],
+        [
+          "..Q..",
+          "....Q",
+          ".Q...",
+          "...Q.",
+          "Q...."
+        ],
+        [
+          "...Q.",
+          "Q....",
+          "..Q..",
+          "....Q",
+          ".Q..."
+        ],
+        [
+          "...Q.",
+          ".Q...",
+          "....Q",
+          "..Q..",
+          "Q...."
+        ],
+        [
+          "....Q",
+          ".Q...",
+          "...Q.",
+          "Q....",
+          "..Q.."
+        ],
+        [
+          "....Q",
+          "..Q..",
+          "Q....",
+          "...Q.",
+          ".Q..."
+        ]
+      ]
+    },
+    {
+      "args": [
+        6
+      ],
+      "expected": [
+        [
+          ".Q....",
+          "...Q..",
+          ".....Q",
+          "Q.....",
+          "..Q...",
+          "....Q."
+        ],
+        [
+          "..Q...",
+          ".....Q",
+          ".Q....",
+          "....Q.",
+          "Q.....",
+          "...Q.."
+        ],
+        [
+          "...Q..",
+          "Q.....",
+          "....Q.",
+          ".Q....",
+          ".....Q",
+          "..Q..."
+        ],
+        [
+          "....Q.",
+          "..Q...",
+          "Q.....",
+          ".....Q",
+          "...Q..",
+          ".Q...."
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Every row must hold exactly one queen. So instead of choosing squares, choose a column for each row.",
+    "Placing row by row means you only need to check columns and diagonals. On a ↘ diagonal r − c is constant; on a ↙ diagonal r + c is constant.",
+    "Pattern: backtracking with three sets: used columns, used r + c values and used r − c values.",
+    "backtrack(r): if r == n, record the board. For each c not attacked: add c, r + c, r − c to the sets, place 'Q', backtrack(r + 1), then undo everything."
+  ],
+  "brute": "class Solution:\n    def solveNQueens(self, n):\n        # try every column order (one queen per row and column), keep those with no shared diagonal\n        res = []\n        for cols in itertools.permutations(range(n)):\n            if len({r + c for r, c in enumerate(cols)}) == n and len({r - c for r, c in enumerate(cols)}) == n:\n                res.append(['.' * c + 'Q' + '.' * (n - c - 1) for c in cols])\n        return res",
+  "solution": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        col = set()\n        posDiag = set()  # r + c\n        negDiag = set()  # r - c\n        res = []\n        board = [['.'] * n for _ in range(n)]\n\n        def backtrack(r):\n            if r == n:\n                res.append([''.join(row) for row in board])\n                return\n            for c in range(n):\n                if c in col or (r + c) in posDiag or (r - c) in negDiag:\n                    continue\n                col.add(c)\n                posDiag.add(r + c)\n                negDiag.add(r - c)\n                board[r][c] = 'Q'\n                backtrack(r + 1)\n                col.remove(c)\n                posDiag.remove(r + c)\n                negDiag.remove(r - c)\n                board[r][c] = '.'\n\n        backtrack(0)\n        return res",
+  "lineNotes": {
+    "4": "Squares on the same ↙ diagonal share the value r + c.",
+    "5": "Squares on the same ↘ diagonal share the value r − c.",
+    "10": "A queen in every row means a complete, valid board.",
+    "11": "Snapshot the board as strings, because board keeps changing.",
+    "14": "O(1) check whether this square is attacked by an earlier queen.",
+    "20": "Rows are filled top to bottom, so we never need a row check.",
+    "21": "Undo the placement so the next column can be tried."
+  },
+  "complexity": {
+    "time": "O(n!)",
+    "space": "O(n²)"
+  },
+  "checker": "def __check__(args, got, expected):\n    # any order of boards, but the order inside each board matters\n    try:\n        return sorted(tuple(x) for x in got) == sorted(tuple(x) for x in expected)\n    except Exception:\n        return False\n",
+  "generator": "def gen(rng, big):\n    return [9 if big else rng.randint(1, 7)]\n"
+}

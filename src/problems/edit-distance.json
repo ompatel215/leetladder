@@ -1,0 +1,135 @@
+{
+  "id": "edit-distance",
+  "title": "Edit Distance",
+  "difficulty": "Medium",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/edit-distance/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+edit+distance",
+  "description": {
+    "statement": "Given two strings `word1` and `word2`, return the smallest number of single-character edits needed to turn `word1` into `word2`.\n\nEach edit is one of:\n\n- **insert** a character anywhere,\n- **delete** a character,\n- **replace** a character with a different one.",
+    "examples": [
+      {
+        "args": [
+          "horse",
+          "ros"
+        ],
+        "expected": 3,
+        "explanation": "horse → rorse (replace h with r) → rose (delete r) → ros (delete e)."
+      },
+      {
+        "args": [
+          "intention",
+          "execution"
+        ],
+        "expected": 5,
+        "explanation": "Delete t, replace i→e, replace n→x, replace n→c, insert u."
+      },
+      {
+        "args": [
+          "",
+          "abc"
+        ],
+        "expected": 3
+      }
+    ],
+    "constraints": [
+      "0 ≤ word1.length, word2.length ≤ 500",
+      "Both words contain only lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def minDistance(self, word1: str, word2: str) -> int:\n        pass\n",
+  "fn": "minDistance",
+  "tests": [
+    {
+      "args": [
+        "horse",
+        "ros"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "intention",
+        "execution"
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        "",
+        ""
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "",
+        "abc"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "abc",
+        ""
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "abc",
+        "abc"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "ab",
+        "ba"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "kitten",
+        "sitting"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "abcdef",
+        "azced"
+      ],
+      "expected": 3
+    }
+  ],
+  "hints": [
+    "Compare the first characters. If they're equal, do you ever need to touch them?",
+    "If they differ, the first edit fixes word1[i] by inserting word2[j] before it, deleting it, or replacing it. Each option leaves a smaller version of the same problem.",
+    "Pattern: 2-D DP over suffixes. dp[i][j] = edits to turn word1[i:] into word2[j:]. An empty side costs the length of the other.",
+    "Base: dp[m][j] = n - j and dp[i][n] = m - i. Going backwards: if equal dp[i][j] = dp[i+1][j+1], else 1 + min(dp[i][j+1] (insert), dp[i+1][j] (delete), dp[i+1][j+1] (replace))."
+  ],
+  "brute": "class Solution:\n    def minDistance(self, word1, word2):\n        def go(i, j):\n            if i == len(word1):\n                return len(word2) - j\n            if j == len(word2):\n                return len(word1) - i\n            if word1[i] == word2[j]:\n                return go(i + 1, j + 1)\n            return 1 + min(go(i, j + 1), go(i + 1, j), go(i + 1, j + 1))\n        return go(0, 0)",
+  "solution": "class Solution:\n    def minDistance(self, word1: str, word2: str) -> int:\n        m, n = len(word1), len(word2)\n        dp = [[0] * (n + 1) for _ in range(m + 1)]\n        for j in range(n + 1):\n            dp[m][j] = n - j\n        for i in range(m + 1):\n            dp[i][n] = m - i\n        for i in range(m - 1, -1, -1):\n            for j in range(n - 1, -1, -1):\n                if word1[i] == word2[j]:\n                    dp[i][j] = dp[i + 1][j + 1]\n                else:\n                    dp[i][j] = 1 + min(dp[i][j + 1], dp[i + 1][j], dp[i + 1][j + 1])\n        return dp[0][0]",
+  "lineNotes": {
+    "4": "dp[i][j] = edits to turn word1[i:] into word2[j:].",
+    "6": "word1 is used up: insert the rest of word2.",
+    "8": "word2 is used up: delete the rest of word1.",
+    "11": "Matching characters cost nothing; move past both.",
+    "14": "Insert, delete or replace, whichever leaves the cheapest subproblem.",
+    "15": "The full words."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        a = 'abcdefghijklmnopqrstuvwxyz'\n        return [rand_str(rng, 500, a), rand_str(rng, 500, a)]\n    return [rand_str(rng, rng.randint(0, 6)), rand_str(rng, rng.randint(0, 6))]\n"
+}

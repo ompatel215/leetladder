@@ -1,0 +1,301 @@
+{
+  "id": "number-of-islands",
+  "title": "Number of Islands",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-islands/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+number+of+islands",
+  "description": {
+    "statement": "You're given a map `grid` with `m` rows and `n` columns. Each cell is the string `\"1\"` (land) or `\"0\"` (water).\n\nAn **island** is a group of land cells joined up, down, left or right (diagonals don't count), with water all around it. Treat everything beyond the edge of the grid as water.\n\nReturn how many islands the map contains.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "expected": 1,
+        "explanation": "All the land cells touch each other through their sides, so they form one island."
+      },
+      {
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 3,
+        "explanation": "The top-left block, the lone middle cell and the bottom-right pair are three separate islands."
+      }
+    ],
+    "constraints": [
+      "m == grid.length",
+      "n == grid[i].length",
+      "1 ≤ m, n ≤ 300",
+      "grid[i][j] is `\"0\"` or `\"1\"`"
+    ]
+  },
+  "starter": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        pass\n",
+  "fn": "numIslands",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            "0"
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          [
+            "1"
+          ],
+          [
+            "0"
+          ],
+          [
+            "1"
+          ],
+          [
+            "1"
+          ],
+          [
+            "0"
+          ],
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "0",
+            "1",
+            "0",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "hints": [
+    "Every time you step onto land you haven't seen before, you've found a new island. How do you avoid counting the rest of it again?",
+    "When you find new land, explore its whole island right away and mark every cell as seen.",
+    "Pattern: flood fill with BFS or DFS over the grid, once per unvisited land cell.",
+    "for each cell: if it's \"1\" and not visited: count += 1, then BFS from it, adding in-bounds, unvisited \"1\" neighbours to the queue and the visited set."
+  ],
+  "brute": "class Solution:\n    def numIslands(self, grid):\n        rows, cols = len(grid), len(grid[0])\n        count = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] != \"1\":\n                    continue\n                # explore this cell's island from scratch; count it only if (r, c) is its first cell\n                seen, stack, first = {(r, c)}, [(r, c)], (r, c)\n                while stack:\n                    x, y = stack.pop()\n                    first = min(first, (x, y))\n                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                        if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == \"1\" and (nx, ny) not in seen:\n                            seen.add((nx, ny))\n                            stack.append((nx, ny))\n                if first == (r, c):\n                    count += 1\n        return count",
+  "solution": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        visit = set()\n        islands = 0\n\n        def bfs(r, c):\n            q = deque([(r, c)])\n            visit.add((r, c))\n            while q:\n                row, col = q.popleft()\n                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                    nr, nc = row + dr, col + dc\n                    if (0 <= nr < rows and 0 <= nc < cols and\n                            grid[nr][nc] == \"1\" and (nr, nc) not in visit):\n                        visit.add((nr, nc))\n                        q.append((nr, nc))\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == \"1\" and (r, c) not in visit:\n                    bfs(r, c)\n                    islands += 1\n        return islands",
+  "lineNotes": {
+    "4": "Remembers every land cell already assigned to an island.",
+    "8": "A queue instead of recursion, so a huge island can't overflow the call stack.",
+    "9": "Mark on enqueue, not on dequeue, so no cell is queued twice.",
+    "12": "Only the four side neighbours count; diagonals don't connect land.",
+    "14": "Stay inside the grid: everything outside is water.",
+    "21": "Unvisited land means an island we haven't counted yet.",
+    "23": "The BFS just swallowed the whole island, so it's counted exactly once."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 300\n        p = 0.62\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        p = rng.random()\n    return [[[\"1\" if rng.random() < p else \"0\" for _ in range(n)] for _ in range(m)]]\n"
+}

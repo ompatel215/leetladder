@@ -1,0 +1,172 @@
+{
+  "id": "kth-largest-element-in-an-array",
+  "title": "Kth Largest Element in an Array",
+  "difficulty": "Medium",
+  "pattern": "heap-priority-queue",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+kth+largest+element+in+an+array",
+  "description": {
+    "statement": "Given an integer array `nums` and an integer `k`, return the **k-th largest** element.\n\nThis means the k-th element in sorted (descending) order, so duplicates count separately: in `[3, 3, 1]` the 2nd largest is `3`.\n\nCan you do it without fully sorting the array?",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            2,
+            1,
+            5,
+            6,
+            4
+          ],
+          2
+        ],
+        "expected": 5,
+        "explanation": "Sorted from largest: 6, 5, 4, 3, 2, 1. The 2nd one is 5."
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            3,
+            1,
+            2,
+            4,
+            5,
+            5,
+            6
+          ],
+          4
+        ],
+        "expected": 4,
+        "explanation": "Sorted from largest: 6, 5, 5, 4, ... The two 5s count separately, so 4th place is 4."
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ nums.length ≤ 10⁵",
+      "−10⁴ ≤ nums[i] ≤ 10⁴"
+    ]
+  },
+  "starter": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        pass\n",
+  "fn": "findKthLargest",
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          2,
+          1,
+          5,
+          6,
+          4
+        ],
+        2
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          3,
+          2,
+          3,
+          1,
+          2,
+          4,
+          5,
+          5,
+          6
+        ],
+        4
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          7,
+          7,
+          7,
+          7
+        ],
+        3
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          -1,
+          -5,
+          -3
+        ],
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          -1,
+          -5,
+          -3
+        ],
+        3
+      ],
+      "expected": -5
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        5
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          10000,
+          -10000,
+          0
+        ],
+        2
+      ],
+      "expected": 0
+    }
+  ],
+  "hints": [
+    "Sorting gives the answer in O(n log n). Do you need the order of every element, or only the top k?",
+    "If you keep the k largest values seen so far, the smallest of them is the answer.",
+    "Pattern: a min-heap of size k (Quickselect is the O(n)-average alternative).",
+    "heap = nums[:k]; heapify. For each remaining n: if n > heap[0], heapreplace(heap, n). Return heap[0]."
+  ],
+  "brute": "class Solution:\n    def findKthLargest(self, nums, k):\n        return sorted(nums, reverse=True)[k - 1]",
+  "solution": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        heap = nums[:k]\n        heapq.heapify(heap)\n        for n in nums[k:]:\n            if n > heap[0]:\n                heapq.heapreplace(heap, n)\n        return heap[0]",
+  "lineNotes": {
+    "3": "Start with any k elements as the current top-k candidates.",
+    "4": "Min-heap: the weakest candidate sits at heap[0].",
+    "6": "Only a value larger than the weakest candidate can join the top k.",
+    "7": "Pop the weakest and push n in a single O(log k) step.",
+    "8": "The smallest of the k largest is the k-th largest."
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(k)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    nums = rand_ints(rng, n, -10**4, 10**4) if big else rand_ints(rng, n, -5, 5)\n    return [nums, rng.randint(1, n)]\n"
+}

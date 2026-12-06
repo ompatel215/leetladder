@@ -1,0 +1,409 @@
+{
+  "id": "detect-squares",
+  "title": "Detect Squares",
+  "difficulty": "Medium",
+  "pattern": "math-geometry",
+  "leetcodeUrl": "https://leetcode.com/problems/detect-squares/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+detect+squares",
+  "description": {
+    "statement": "Build a data structure that collects points on a 2-D grid and answers square-counting questions about them. Implement the `DetectSquares` class:\n\n- `DetectSquares()` starts with no points.\n- `add(point)` stores the point `[x, y]`. The same point may be added several times; every copy counts separately.\n- `count(point)` returns how many ways you can pick **three stored points** that, together with the query `point`, form an **axis-aligned square with positive area** (sides parallel to the x and y axes, side length > 0).\n\nThe query point itself is not stored by `count`.",
+    "examples": [
+      {
+        "ops": [
+          "DetectSquares",
+          "add",
+          "add",
+          "add",
+          "count",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [
+            [
+              3,
+              10
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ],
+          [
+            [
+              14,
+              8
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          null,
+          1,
+          0,
+          null,
+          2
+        ],
+        "explanation": "With (3, 10), (11, 2) and (3, 2) stored, the query (11, 10) completes one 8 × 8 square. No square fits (14, 8). After a second copy of (11, 2) is added, the same square can be formed in 2 ways."
+      }
+    ],
+    "constraints": [
+      "point.length == 2",
+      "0 ≤ x, y ≤ 1000",
+      "At most 3000 calls in total are made to `add` and `count`"
+    ]
+  },
+  "starter": "class DetectSquares:\n\n    def __init__(self):\n        pass\n\n    def add(self, point: List[int]) -> None:\n        pass\n\n    def count(self, point: List[int]) -> int:\n        pass\n",
+  "fn": "DetectSquares",
+  "design": true,
+  "tests": [
+    {
+      "ops": [
+        "DetectSquares",
+        "add",
+        "add",
+        "add",
+        "count",
+        "count",
+        "add",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            3,
+            10
+          ]
+        ],
+        [
+          [
+            11,
+            2
+          ]
+        ],
+        [
+          [
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            11,
+            10
+          ]
+        ],
+        [
+          [
+            14,
+            8
+          ]
+        ],
+        [
+          [
+            11,
+            2
+          ]
+        ],
+        [
+          [
+            11,
+            10
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        0,
+        null,
+        2
+      ]
+    },
+    {
+      "ops": [
+        "DetectSquares",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        0
+      ]
+    },
+    {
+      "ops": [
+        "DetectSquares",
+        "add",
+        "add",
+        "add",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0
+      ]
+    },
+    {
+      "ops": [
+        "DetectSquares",
+        "add",
+        "add",
+        "add",
+        "add",
+        "add",
+        "add",
+        "add",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            4,
+            2
+          ]
+        ],
+        [
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        3
+      ]
+    },
+    {
+      "ops": [
+        "DetectSquares",
+        "add",
+        "add",
+        "add",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0
+      ]
+    },
+    {
+      "ops": [
+        "DetectSquares",
+        "add",
+        "add",
+        "add",
+        "count",
+        "count"
+      ],
+      "args": [
+        [],
+        [
+          [
+            1000,
+            1000
+          ]
+        ],
+        [
+          [
+            0,
+            1000
+          ]
+        ],
+        [
+          [
+            1000,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            1000,
+            1000
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        0
+      ]
+    }
+  ],
+  "hints": [
+    "A square is pinned down by the query point plus the corner diagonally opposite it.",
+    "For each stored point (x, y) that could be the diagonal corner, |x − px| must equal |y − py| and be non-zero. The other two corners are then fixed: (x, py) and (px, y).",
+    "Pattern: hash map of point counts. Count copies of each point so the number of squares for a diagonal is cnt[(x, py)] × cnt[(px, y)].",
+    "add: cnt[(x, y)] += 1 and append to a list. count: for each stored (x, y), skip if |px − x| != |py − y| or x == px; otherwise res += cnt[(x, py)] * cnt[(px, y)]."
+  ],
+  "brute": "class DetectSquares:\n    def __init__(self):\n        self.cnt = {}\n\n    def add(self, point):\n        p = tuple(point)\n        self.cnt[p] = self.cnt.get(p, 0) + 1\n\n    def count(self, point):\n        px, py = point\n        c = self.cnt\n        res = 0\n        for d in range(1, 1001):\n            for dx in (d, -d):\n                for dy in (d, -d):\n                    res += c.get((px + dx, py), 0) * c.get((px, py + dy), 0) * c.get((px + dx, py + dy), 0)\n        return res",
+  "solution": "class DetectSquares:\n    def __init__(self):\n        self.ptsCount = defaultdict(int)\n        self.pts = []\n\n    def add(self, point: List[int]) -> None:\n        self.ptsCount[tuple(point)] += 1\n        self.pts.append(point)\n\n    def count(self, point: List[int]) -> int:\n        res = 0\n        px, py = point\n        for x, y in self.pts:\n            if abs(py - y) != abs(px - x) or x == px or y == py:\n                continue\n            res += self.ptsCount[(x, py)] * self.ptsCount[(px, y)]\n        return res",
+  "lineNotes": {
+    "3": "How many copies of each point we have, for O(1) lookups of the other corners.",
+    "4": "Every added point, duplicates included, so each copy can serve as a diagonal corner.",
+    "13": "Try each stored point as the corner diagonally opposite the query.",
+    "14": "A diagonal of a square has equal width and height, and positive area rules out zero.",
+    "16": "The two remaining corners are fixed; every combination of their copies is a different square."
+  },
+  "complexity": {
+    "time": "O(1) add, O(n) count",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 3000 if big else rng.randint(1, 10)\n    hi = 40 if big else 3\n    ops, args = ['DetectSquares'], [[]]\n    for _ in range(n):\n        ops.append('add' if rng.random() < 0.5 else 'count')\n        args.append([[rng.randint(0, hi), rng.randint(0, hi)]])\n    return {'ops': ops, 'args': args}\n"
+}

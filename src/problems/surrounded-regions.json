@@ -1,0 +1,501 @@
+{
+  "id": "surrounded-regions",
+  "title": "Surrounded Regions",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/surrounded-regions/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+surrounded+regions",
+  "description": {
+    "statement": "You're given an `m × n` board of `\"X\"` and `\"O\"` cells. Group `\"O\"` cells into regions, where two cells are in the same region if they touch up, down, left or right.\n\nA region is **surrounded** if none of its cells lies on the border of the board: it is completely enclosed by `\"X\"` cells. Capture every surrounded region by turning all of its `\"O\"`s into `\"X\"`s. Regions that reach the border stay as they are.\n\nModify `board` **in place**; don't return anything.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              "X",
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "X",
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ]
+        ],
+        "explanation": "The three connected `O`s in the middle are enclosed, so they're captured. The `O` on the bottom edge touches the border and survives."
+      },
+      {
+        "args": [
+          [
+            [
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X"
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "m == board.length",
+      "n == board[i].length",
+      "1 ≤ m, n ≤ 200",
+      "board[i][j] is `\"X\"` or `\"O\"`"
+    ]
+  },
+  "starter": "class Solution:\n    def solve(self, board: List[List[str]]) -> None:\n        \"\"\"\n        Do not return anything, modify board in-place instead.\n        \"\"\"\n        pass\n",
+  "fn": "solve",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            "O"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "O"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "O",
+          "O"
+        ],
+        [
+          "O",
+          "O"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "X",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "O",
+          "O",
+          "O"
+        ],
+        [
+          "O",
+          "X",
+          "O"
+        ],
+        [
+          "O",
+          "O",
+          "O"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "X",
+          "O",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "O",
+          "O",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "O",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "X",
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "O",
+            "X",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X",
+            "O"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "O",
+            "X",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "X",
+            "X",
+            "O",
+            "X",
+            "O"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "O",
+          "X",
+          "X",
+          "O",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "O"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "O",
+          "X"
+        ],
+        [
+          "O",
+          "X",
+          "O",
+          "O",
+          "O"
+        ],
+        [
+          "X",
+          "X",
+          "O",
+          "X",
+          "O"
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Deciding whether a region is enclosed is awkward. Is it easier to find the regions that are NOT enclosed?",
+    "An `O` survives exactly when it connects to an `O` on the border. Start from the border and work inwards.",
+    "Pattern: reverse thinking plus flood fill from the edges.",
+    "Flood fill from every border `O`, marking reached cells as \"T\". Then sweep the board: remaining \"O\" → \"X\", \"T\" → \"O\"."
+  ],
+  "brute": "class Solution:\n    def solve(self, board):\n        rows, cols = len(board), len(board[0])\n        doomed = []\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] != \"O\":\n                    continue\n                # can this cell reach the border through O cells?\n                seen, stack, escapes = {(r, c)}, [(r, c)], False\n                while stack and not escapes:\n                    x, y = stack.pop()\n                    if x in (0, rows - 1) or y in (0, cols - 1):\n                        escapes = True\n                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                        if 0 <= nx < rows and 0 <= ny < cols and board[nx][ny] == \"O\" and (nx, ny) not in seen:\n                            seen.add((nx, ny))\n                            stack.append((nx, ny))\n                if not escapes:\n                    doomed.append((r, c))\n        for r, c in doomed:\n            board[r][c] = \"X\"",
+  "solution": "class Solution:\n    def solve(self, board: List[List[str]]) -> None:\n        rows, cols = len(board), len(board[0])\n\n        def mark(r, c):\n            stack = [(r, c)]\n            while stack:\n                r, c = stack.pop()\n                if 0 <= r < rows and 0 <= c < cols and board[r][c] == \"O\":\n                    board[r][c] = \"T\"\n                    stack.extend(((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)))\n\n        for r in range(rows):\n            mark(r, 0)\n            mark(r, cols - 1)\n        for c in range(cols):\n            mark(0, c)\n            mark(rows - 1, c)\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == \"O\":\n                    board[r][c] = \"X\"\n                elif board[r][c] == \"T\":\n                    board[r][c] = \"O\"",
+  "lineNotes": {
+    "6": "An explicit stack: a winding 200×200 region would blow the recursion limit.",
+    "9": "Only expand through unmarked O cells inside the board.",
+    "10": "Tag it as safe (connected to the border). This also stops us revisiting it.",
+    "14": "Start from every O on the left and right edges...",
+    "17": "...and on the top and bottom edges.",
+    "23": "Any O still untagged couldn't reach the border: capture it.",
+    "24": "Restore the safe cells to O."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 200\n        p = 0.55\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        p = rng.random()\n    return [[[\"O\" if rng.random() < p else \"X\" for _ in range(n)] for _ in range(m)]]\n",
+  "adapt": {
+    "inplace": 0
+  }
+}

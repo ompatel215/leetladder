@@ -1,0 +1,351 @@
+{
+  "id": "max-area-of-island",
+  "title": "Max Area of Island",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/max-area-of-island/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+max+area+of+island",
+  "description": {
+    "statement": "You're given an `m × n` grid of `0`s (water) and `1`s (land). An **island** is a group of land cells connected up, down, left or right; cells that only touch diagonally are not connected. Everything outside the grid is water.\n\nThe **area** of an island is the number of land cells in it. Return the area of the largest island, or `0` if there is no land at all.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 6,
+        "explanation": "The biggest island is the 6-cell one in the middle-right. The 4-connected rule matters: cells that only touch at a corner belong to different islands."
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0,
+        "explanation": "No land, so the answer is 0."
+      }
+    ],
+    "constraints": [
+      "m == grid.length",
+      "n == grid[i].length",
+      "1 ≤ m, n ≤ 50",
+      "grid[i][j] is 0 or 1"
+    ]
+  },
+  "starter": "class Solution:\n    def maxAreaOfIsland(self, grid: List[List[int]]) -> int:\n        pass\n",
+  "fn": "maxAreaOfIsland",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            0
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 8
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "hints": [
+    "This is a cousin of counting islands. Instead of counting islands, what would you measure while exploring each one?",
+    "Explore each island once and count how many cells you visit along the way. Keep the biggest count.",
+    "Pattern: flood fill (DFS/BFS) that returns the size of the component it explored.",
+    "for each unvisited land cell: push it on a stack, mark it, area = 0; while the stack isn't empty: pop, area += 1, push unvisited land neighbours. best = max(best, area)."
+  ],
+  "brute": "class Solution:\n    def maxAreaOfIsland(self, grid):\n        rows, cols = len(grid), len(grid[0])\n        best = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] != 1:\n                    continue\n                # measure this cell's island from scratch (no shared visited set)\n                seen, stack = {(r, c)}, [(r, c)]\n                while stack:\n                    x, y = stack.pop()\n                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                        if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == 1 and (nx, ny) not in seen:\n                            seen.add((nx, ny))\n                            stack.append((nx, ny))\n                best = max(best, len(seen))\n        return best",
+  "solution": "class Solution:\n    def maxAreaOfIsland(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        visit = set()\n\n        def area(r, c):\n            stack = [(r, c)]\n            visit.add((r, c))\n            size = 0\n            while stack:\n                row, col = stack.pop()\n                size += 1\n                for nr, nc in ((row + 1, col), (row - 1, col), (row, col + 1), (row, col - 1)):\n                    if (0 <= nr < rows and 0 <= nc < cols and\n                            grid[nr][nc] == 1 and (nr, nc) not in visit):\n                        visit.add((nr, nc))\n                        stack.append((nr, nc))\n            return size\n\n        best = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1 and (r, c) not in visit:\n                    best = max(best, area(r, c))\n        return best",
+  "lineNotes": {
+    "7": "An explicit stack: a 50×50 island would be 2500 calls deep with recursion.",
+    "8": "Mark the start right away so nothing re-adds it.",
+    "12": "Every cell popped is a distinct land cell of this island.",
+    "14": "Inside the grid, land, and not yet counted: only then does it grow the island.",
+    "23": "Each island is measured once, from the first cell we meet.",
+    "24": "Keep the largest island area seen so far."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 50\n        p = 0.6\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        p = rng.random()\n    return [[[1 if rng.random() < p else 0 for _ in range(n)] for _ in range(m)]]\n"
+}

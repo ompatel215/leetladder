@@ -1,0 +1,144 @@
+{
+  "id": "single-number",
+  "title": "Single Number",
+  "difficulty": "Easy",
+  "pattern": "bit-manipulation",
+  "leetcodeUrl": "https://leetcode.com/problems/single-number/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+single+number",
+  "description": {
+    "statement": "You're given a non-empty integer array `nums`. Every value in it appears **exactly twice**, except for one value that appears only once. Return that lonely value.\n\nAim for **O(n)** time and **O(1)** extra space.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        "expected": 1,
+        "explanation": "2 appears twice, 1 only once."
+      },
+      {
+        "args": [
+          [
+            4,
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 3 × 10⁴",
+      "−3 × 10⁴ ≤ nums[i] ≤ 3 × 10⁴",
+      "Every element appears twice except for exactly one, which appears once"
+    ]
+  },
+  "starter": "class Solution:\n    def singleNumber(self, nums: List[int]) -> int:\n        pass\n",
+  "fn": "singleNumber",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          4,
+          1,
+          2,
+          1,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          -1,
+          -1,
+          -2
+        ]
+      ],
+      "expected": -2
+    },
+    {
+      "args": [
+        [
+          0,
+          5,
+          5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          30000,
+          -30000,
+          -30000
+        ]
+      ],
+      "expected": 30000
+    },
+    {
+      "args": [
+        [
+          7,
+          3,
+          5,
+          3,
+          7
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "hints": [
+    "A hash map of counts works, but uses O(n) space. Is there an operation where a pair of equal numbers cancels out?",
+    "XOR has exactly that property: a ^ a = 0 and a ^ 0 = a, and the order doesn't matter.",
+    "Pattern: XOR everything. All the pairs cancel and only the single value is left.",
+    "res = 0; for n in nums: res ^= n; return res."
+  ],
+  "brute": "class Solution:\n    def singleNumber(self, nums):\n        for n in nums:\n            if nums.count(n) == 1:\n                return n",
+  "solution": "class Solution:\n    def singleNumber(self, nums: List[int]) -> int:\n        res = 0\n        for n in nums:\n            res ^= n\n        return res",
+  "lineNotes": {
+    "3": "0 is the identity for XOR: 0 ^ a = a.",
+    "4": "One pass, constant extra space.",
+    "5": "Pairs cancel (a ^ a = 0) no matter where they sit in the array, since XOR is order-independent.",
+    "6": "Everything that appeared twice has cancelled; only the single value remains."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    k = 14999 if big else rng.randint(0, 5)\n    lim = 30000 if big else 6\n    vals = rng.sample(range(-lim, lim + 1), k + 1)\n    nums = [vals[0]] + vals[1:] * 2\n    rng.shuffle(nums)\n    return [nums]\n"
+}

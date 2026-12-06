@@ -1,0 +1,471 @@
+{
+  "id": "pacific-atlantic-water-flow",
+  "title": "Pacific Atlantic Water Flow",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+pacific+atlantic+water+flow",
+  "description": {
+    "statement": "An island is described by an `m × n` grid `heights`, where `heights[r][c]` is the height of the land at that cell. The **Pacific Ocean** borders the island's top and left edges, and the **Atlantic Ocean** borders its bottom and right edges.\n\nRain falling on a cell can flow to a neighbouring cell (up, down, left or right) if that neighbour's height is **less than or equal to** the current cell's height. Water on a cell next to an ocean can flow into that ocean.\n\nReturn every coordinate `[r, c]` from which rain can reach **both** oceans. The cells may be listed in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              2,
+              3,
+              5
+            ],
+            [
+              3,
+              2,
+              3,
+              4,
+              4
+            ],
+            [
+              2,
+              4,
+              5,
+              3,
+              1
+            ],
+            [
+              6,
+              7,
+              1,
+              4,
+              5
+            ],
+            [
+              5,
+              1,
+              1,
+              2,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "explanation": "For example, from [2,2] (height 5) water can flow up through heights 3 and 2 to the top edge (Pacific), and right through heights 3 and 1 to the right edge (Atlantic)."
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ]
+        ],
+        "explanation": "A single cell touches both oceans."
+      }
+    ],
+    "constraints": [
+      "m == heights.length",
+      "n == heights[r].length",
+      "1 ≤ m, n ≤ 200",
+      "0 ≤ heights[r][c] ≤ 10⁵"
+    ]
+  },
+  "starter": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:\n        pass\n",
+  "fn": "pacificAtlantic",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            10,
+            1,
+            10
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            10,
+            1,
+            10
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            8,
+            9,
+            4
+          ],
+          [
+            7,
+            6,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            100000,
+            0
+          ],
+          [
+            0,
+            100000
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Checking every cell by simulating water flowing downhill repeats a lot of work. Can you flip the direction?",
+    "Start at the ocean and walk uphill (to neighbours that are at least as high). Every cell you reach can drain into that ocean.",
+    "Pattern: multi-source BFS/DFS from each ocean's border cells, then intersect the two reachable sets.",
+    "pac = search from row 0 and column 0; atl = search from the last row and last column; each step moves to an unvisited neighbour with height ≥ current. Return the cells in both sets."
+  ],
+  "brute": "class Solution:\n    def pacificAtlantic(self, heights):\n        rows, cols = len(heights), len(heights[0])\n        res = []\n        for r in range(rows):\n            for c in range(cols):\n                # follow the water downhill from (r, c) and see which edges it reaches\n                pac = atl = False\n                seen, stack = {(r, c)}, [(r, c)]\n                while stack:\n                    x, y = stack.pop()\n                    if x == 0 or y == 0:\n                        pac = True\n                    if x == rows - 1 or y == cols - 1:\n                        atl = True\n                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                        if (0 <= nx < rows and 0 <= ny < cols and (nx, ny) not in seen\n                                and heights[nx][ny] <= heights[x][y]):\n                            seen.add((nx, ny))\n                            stack.append((nx, ny))\n                if pac and atl:\n                    res.append([r, c])\n        return res",
+  "solution": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:\n        rows, cols = len(heights), len(heights[0])\n\n        def reach(starts):\n            seen = set(starts)\n            stack = list(starts)\n            while stack:\n                r, c = stack.pop()\n                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                    if (0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in seen\n                            and heights[nr][nc] >= heights[r][c]):\n                        seen.add((nr, nc))\n                        stack.append((nr, nc))\n            return seen\n\n        pac = reach([(0, c) for c in range(cols)] + [(r, 0) for r in range(rows)])\n        atl = reach([(rows - 1, c) for c in range(cols)] + [(r, cols - 1) for r in range(rows)])\n        return [[r, c] for r, c in pac & atl]",
+  "lineNotes": {
+    "6": "Every border cell already touches its ocean.",
+    "7": "Iterative DFS: a 200×200 grid could make recursion 40,000 deep.",
+    "12": "Walking backwards from the ocean, so we may only step *up* (or level).",
+    "17": "Pacific: the top row and left column.",
+    "18": "Atlantic: the bottom row and right column.",
+    "19": "Cells that drain into both oceans are in both sets."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 200\n        hi = 3\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        hi = rng.choice([1, 3, 9])\n    return [[rand_ints(rng, n, 0, hi) for _ in range(m)]]\n",
+  "compare": "sorted"
+}

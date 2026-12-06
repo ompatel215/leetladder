@@ -1,0 +1,172 @@
+{
+  "id": "largest-rectangle-in-histogram",
+  "title": "Largest Rectangle in Histogram",
+  "difficulty": "Hard",
+  "pattern": "stack",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+largest+rectangle+in+histogram",
+  "description": {
+    "statement": "You're given `heights`, the heights of the bars in a histogram. Every bar is 1 unit wide and the bars stand side by side.\n\nReturn the area of the **largest rectangle** that fits entirely inside the histogram. The rectangle must be made of whole adjacent bars, and its height can't exceed the shortest bar it covers.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            1,
+            5,
+            6,
+            2,
+            3
+          ]
+        ],
+        "expected": 10,
+        "explanation": "The bars of height 5 and 6 together hold a 5 × 2 rectangle with area 10."
+      },
+      {
+        "args": [
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": 4,
+        "explanation": "Either the single bar of height 4, or both bars at height 2. Both give 4."
+      }
+    ],
+    "constraints": [
+      "1 ≤ heights.length ≤ 10⁵",
+      "0 ≤ heights[i] ≤ 10⁴"
+    ]
+  },
+  "starter": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:\n        pass\n",
+  "fn": "largestRectangleArea",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      ],
+      "expected": 10
+    },
+    {
+      "args": [
+        [
+          2,
+          4
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          3,
+          3,
+          3,
+          3
+        ]
+      ],
+      "expected": 12
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          2,
+          0,
+          2
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          6,
+          2,
+          5,
+          4,
+          5,
+          1,
+          6
+        ]
+      ],
+      "expected": 12
+    },
+    {
+      "args": [
+        [
+          10000,
+          10000
+        ]
+      ],
+      "expected": 20000
+    }
+  ],
+  "hints": [
+    "Every best rectangle is as tall as some bar. For a given bar, how far can its rectangle stretch left and right?",
+    "Bar i's rectangle extends until it hits a shorter bar on each side. A bar is \"finished\" exactly when you first meet a shorter bar to its right.",
+    "Pattern: monotonic stack of (start index, height) with increasing heights. When a shorter bar arrives, pop taller bars and measure their rectangles.",
+    "for i, h: start = i; while stack top height > h: pop (idx, ht), area = ht * (i - idx), start = idx; push (start, h). Afterward, each leftover (idx, ht) spans to the end: ht * (n - idx)."
+  ],
+  "brute": "class Solution:\n    def largestRectangleArea(self, heights):\n        best = 0\n        for i in range(len(heights)):\n            low = heights[i]\n            for j in range(i, len(heights)):\n                low = min(low, heights[j])\n                best = max(best, low * (j - i + 1))\n        return best",
+  "solution": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:\n        best = 0\n        stack = []\n        for i, h in enumerate(heights):\n            start = i\n            while stack and stack[-1][1] > h:\n                idx, height = stack.pop()\n                best = max(best, height * (i - idx))\n                start = idx\n            stack.append((start, h))\n        for idx, height in stack:\n            best = max(best, height * (len(heights) - idx))\n        return best",
+  "lineNotes": {
+    "4": "(start index, height) pairs with heights increasing from bottom to top.",
+    "7": "A shorter bar ends every taller rectangle still open.",
+    "9": "That rectangle ran from idx up to i - 1.",
+    "10": "The new bar can stretch left over the taller bars it just popped.",
+    "11": "Open a rectangle of height h that began at start.",
+    "12": "Bars never popped stretch all the way to the right end."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 100000, 0, 10000)]\n    return [rand_ints(rng, rng.randint(1, 10), 0, 6)]\n"
+}

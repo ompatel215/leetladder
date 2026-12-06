@@ -1,0 +1,193 @@
+{
+  "id": "same-tree",
+  "title": "Same Tree",
+  "difficulty": "Easy",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/same-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+same+tree",
+  "description": {
+    "statement": "Given the roots `p` and `q` of two binary trees, return `true` if they are **identical**: the same shape, with equal values in matching positions. Otherwise return `false`.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": true,
+        "explanation": "Same shape and same values everywhere."
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            null,
+            2
+          ]
+        ],
+        "expected": false,
+        "explanation": "The 2 hangs on the left in one tree and on the right in the other."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": false
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes in each tree ≤ 100",
+      "−10⁴ ≤ Node.val ≤ 10⁴"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:\n        pass\n",
+  "fn": "isSameTree",
+  "adapt": {
+    "args": [
+      "tree",
+      "tree"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          null,
+          2
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [],
+        []
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        []
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          0,
+          -5
+        ],
+        [
+          0,
+          -5
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          null,
+          4
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "hints": [
+    "Two trees match if their roots match and... what else?",
+    "Roots must have equal values, then the left subtrees must match and the right subtrees must match.",
+    "Pattern: simultaneous DFS over both trees.",
+    "Both None → True; exactly one None or values differ → False; else recurse on (p.left, q.left) and (p.right, q.right)."
+  ],
+  "brute": "class Solution:\n    def isSameTree(self, p, q):\n        # Write both trees out level by level (with None for gaps) and compare the lists\n        def dump(root):\n            out, queue = [], deque([root])\n            while queue:\n                node = queue.popleft()\n                out.append(node.val if node else None)\n                if node:\n                    queue.append(node.left)\n                    queue.append(node.right)\n            return out\n\n        return dump(p) == dump(q)",
+  "solution": "class Solution:\n    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:\n        if not p and not q:\n            return True\n        if not p or not q or p.val != q.val:\n            return False\n        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)",
+  "lineNotes": {
+    "3": "Two empty trees are identical.",
+    "5": "One empty and one not, or different values: mismatch.",
+    "7": "Both pairs of subtrees must match; `and` stops at the first mismatch."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    n = 2000 if big else rng.randint(0, 7)\n    p = rand_tree(rng, n, -3, 3)\n    r = rng.random()\n    if r < 0.4 or big:\n        return [p, list(p)]\n    q = list(p)\n    if r < 0.7 and q:\n        i = rng.choice([i for i, v in enumerate(q) if v is not None])\n        q[i] = rng.randint(-3, 3)\n    elif r < 0.85 and q:\n        q.pop()\n        while q and q[-1] is None:\n            q.pop()\n    else:\n        q = rand_tree(rng, rng.randint(0, 7), -3, 3)\n    return [p, q]\n"
+}

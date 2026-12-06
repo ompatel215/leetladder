@@ -1,0 +1,167 @@
+{
+  "id": "kth-smallest-element-in-a-bst",
+  "title": "Kth Smallest Element in a BST",
+  "difficulty": "Medium",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+kth+smallest+element+in+a+bst",
+  "description": {
+    "statement": "Given the `root` of a binary search tree and an integer `k`, return the `k`-th smallest value in the tree, counting from 1 (so `k = 1` asks for the minimum).\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            1,
+            4,
+            null,
+            2
+          ],
+          1
+        ],
+        "expected": 1,
+        "explanation": "Sorted values are 1, 2, 3, 4; the 1st is 1."
+      },
+      {
+        "args": [
+          [
+            5,
+            3,
+            6,
+            2,
+            4,
+            null,
+            null,
+            1
+          ],
+          3
+        ],
+        "expected": 3,
+        "explanation": "Sorted values are 1, 2, 3, 4, 5, 6; the 3rd is 3."
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ n ≤ 10⁴ (n is the number of nodes)",
+      "0 ≤ Node.val ≤ 10⁴",
+      "The tree is a valid BST"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:\n        pass\n",
+  "fn": "kthSmallest",
+  "adapt": {
+    "args": [
+      "tree",
+      null
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          1,
+          4,
+          null,
+          2
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          null,
+          1
+        ],
+        3
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          3
+        ],
+        3
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          4,
+          3,
+          null,
+          2,
+          null,
+          1
+        ],
+        4
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ],
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          0,
+          null,
+          10000
+        ],
+        2
+      ],
+      "expected": 10000
+    }
+  ],
+  "hints": [
+    "In a BST, which traversal order lists the values from smallest to largest?",
+    "An in-order traversal (left, node, right) visits values in sorted order, so the k-th node it visits is the answer.",
+    "Pattern: iterative in-order traversal with a stack, stopping early.",
+    "stack, node = [], root; loop: push node and go left until None; pop a node, decrement k, return its val if k == 0; then go to node.right."
+  ],
+  "brute": "class Solution:\n    def kthSmallest(self, root, k):\n        # Collect every value, sort, and index: O(n log n), ignores the BST ordering\n        vals, stack = [], [root]\n        while stack:\n            node = stack.pop()\n            if node:\n                vals.append(node.val)\n                stack += [node.left, node.right]\n        return sorted(vals)[k - 1]",
+  "solution": "class Solution:\n    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:\n        stack, node = [], root\n        while stack or node:\n            while node:\n                stack.append(node)\n                node = node.left\n            node = stack.pop()\n            k -= 1\n            if k == 0:\n                return node.val\n            node = node.right",
+  "lineNotes": {
+    "5": "Dive left: the smallest unvisited value is at the bottom of this left chain.",
+    "8": "The next value in sorted order.",
+    "10": "We've just visited the k-th smallest, so stop early without touching the rest.",
+    "12": "Everything in the right subtree comes next in sorted order."
+  },
+  "complexity": {
+    "time": "O(h + k)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    n = 10**4 if big else rng.randint(1, 10)\n    vals = rand_bst(rng, n, 0, 10**4 if big else 20)\n    return [vals, rng.randint(n // 2, n) if big else rng.randint(1, n)]\n"
+}

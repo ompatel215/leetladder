@@ -1,0 +1,163 @@
+{
+  "id": "best-time-to-buy-and-sell-stock",
+  "title": "Best Time to Buy and Sell Stock",
+  "difficulty": "Easy",
+  "pattern": "sliding-window",
+  "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+best+time+to+buy+and+sell+stock",
+  "description": {
+    "statement": "You're given `prices`, where `prices[i]` is a stock's price on day `i`.\n\nYou may make **one** trade: buy on some day, then sell on a **later** day. Return the biggest profit you can make. If no trade makes money, return `0`.",
+    "examples": [
+      {
+        "args": [
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 5,
+        "explanation": "Buy on day 1 at price 1 and sell on day 4 at price 6, for a profit of 5. Selling before buying is not allowed."
+      },
+      {
+        "args": [
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
+        ],
+        "expected": 0,
+        "explanation": "Prices only fall, so the best move is not to trade."
+      }
+    ],
+    "constraints": [
+      "1 ≤ prices.length ≤ 10⁵",
+      "0 ≤ prices[i] ≤ 10⁴"
+    ]
+  },
+  "starter": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        pass\n",
+  "fn": "maxProfit",
+  "tests": [
+    {
+      "args": [
+        [
+          7,
+          1,
+          5,
+          3,
+          6,
+          4
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          7,
+          6,
+          4,
+          3,
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          4,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          3,
+          8,
+          1,
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          0,
+          10000
+        ]
+      ],
+      "expected": 10000
+    },
+    {
+      "args": [
+        [
+          9,
+          2,
+          8,
+          1,
+          4
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "hints": [
+    "Trying every buy/sell pair is O(n²). If you knew the cheapest price so far, what would selling today earn?",
+    "For each day, the best sale ending today is today's price minus the lowest price seen before it.",
+    "Pattern: sliding window / two pointers. A left pointer marks the buy day, a right pointer scans sell days; jump left forward whenever a new low appears.",
+    "l = 0; for r in 1..n-1: if prices[r] < prices[l]: l = r, else best = max(best, prices[r] - prices[l])."
+  ],
+  "brute": "class Solution:\n    def maxProfit(self, prices):\n        best = 0\n        for i in range(len(prices)):\n            for j in range(i + 1, len(prices)):\n                best = max(best, prices[j] - prices[i])\n        return best",
+  "solution": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        l, best = 0, 0\n        for r in range(1, len(prices)):\n            if prices[r] < prices[l]:\n                l = r\n            else:\n                best = max(best, prices[r] - prices[l])\n        return best",
+  "lineNotes": {
+    "3": "l is the buy day (cheapest so far); best starts at 0 because not trading is allowed.",
+    "4": "r is the candidate sell day, always after l.",
+    "5": "A new lowest price: any future sale does better buying here.",
+    "6": "Move the buy day forward; nothing to the left of r can beat it.",
+    "8": "Selling today after buying at l: keep the best profit seen."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    return [rand_ints(rng, n, 0, 10000 if big else 10)]\n"
+}

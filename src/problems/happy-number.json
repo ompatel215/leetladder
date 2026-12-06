@@ -1,0 +1,108 @@
+{
+  "id": "happy-number",
+  "title": "Happy Number",
+  "difficulty": "Easy",
+  "pattern": "math-geometry",
+  "leetcodeUrl": "https://leetcode.com/problems/happy-number/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+happy+number",
+  "description": {
+    "statement": "Start with a positive integer `n` and repeatedly replace it with the **sum of the squares of its digits**. If this process eventually reaches `1` (where it stays, since 1² = 1), `n` is called **happy**. Otherwise the numbers loop around forever without ever hitting `1`.\n\nReturn `true` if `n` is happy and `false` if it isn't.",
+    "examples": [
+      {
+        "args": [
+          19
+        ],
+        "expected": true,
+        "explanation": "1² + 9² = 82 → 8² + 2² = 68 → 6² + 8² = 100 → 1² + 0² + 0² = 1."
+      },
+      {
+        "args": [
+          2
+        ],
+        "expected": false,
+        "explanation": "2 → 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4, and 4 has been seen before, so it loops forever."
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 2³¹ − 1"
+    ]
+  },
+  "starter": "class Solution:\n    def isHappy(self, n: int) -> bool:\n        pass\n",
+  "fn": "isHappy",
+  "tests": [
+    {
+      "args": [
+        19
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        2
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        1
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        7
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        4
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        100
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        116
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        1111111
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        2147483647
+      ],
+      "expected": false
+    }
+  ],
+  "hints": [
+    "Write out the sequence for a few numbers. Either it reaches 1, or what happens?",
+    "Numbers shrink fast (any number with 4+ digits maps to something smaller), so the sequence can't grow forever. If it never reaches 1, it must repeat a value: it's stuck in a cycle.",
+    "Pattern: cycle detection. Store seen values in a set, or use Floyd's fast and slow pointers to do it in O(1) space.",
+    "slow = n, fast = next(n). While fast != 1 and slow != fast: slow = next(slow), fast = next(next(fast)). Return fast == 1."
+  ],
+  "brute": "class Solution:\n    def isHappy(self, n):\n        seen = set()\n        while n != 1 and n not in seen:\n            seen.add(n)\n            n = sum(int(d) ** 2 for d in str(n))\n        return n == 1",
+  "solution": "class Solution:\n    def isHappy(self, n: int) -> bool:\n        def sumOfSquares(n):\n            total = 0\n            while n:\n                n, digit = divmod(n, 10)\n                total += digit * digit\n            return total\n\n        slow, fast = n, sumOfSquares(n)\n        while fast != 1 and slow != fast:\n            slow = sumOfSquares(slow)\n            fast = sumOfSquares(sumOfSquares(fast))\n        return fast == 1",
+  "lineNotes": {
+    "6": "Peel off the last digit with arithmetic, no string conversion needed.",
+    "10": "Two walkers on the same sequence, the fast one a step ahead.",
+    "11": "Stop when we reach 1 (happy) or the walkers meet inside a cycle (not happy).",
+    "13": "Fast moves two steps per round, so inside a cycle it must catch up with slow.",
+    "14": "1 maps to itself, so if 1 is reached the walkers end there; otherwise they met in a loop without 1."
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rng.randint(10**9, 2**31 - 1)]\n    return [rng.randint(1, 200) if rng.random() < 0.7 else rng.randint(1, 2**31 - 1)]\n"
+}

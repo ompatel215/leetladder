@@ -1,0 +1,261 @@
+{
+  "id": "implement-trie-prefix-tree",
+  "title": "Implement Trie (Prefix Tree)",
+  "difficulty": "Medium",
+  "pattern": "tries",
+  "leetcodeUrl": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+implement+trie+prefix+tree",
+  "description": {
+    "statement": "A **trie** (prefix tree) stores strings so that looking up a word, or checking whether any stored word starts with some prefix, takes time proportional to the length of the query. Implement the `Trie` class:\n\n- `Trie()` creates an empty trie.\n- `insert(word)` adds `word` to the trie.\n- `search(word)` returns `true` if `word` was inserted before, otherwise `false`.\n- `startsWith(prefix)` returns `true` if some inserted word begins with `prefix`, otherwise `false`.",
+    "examples": [
+      {
+        "ops": [
+          "Trie",
+          "insert",
+          "search",
+          "search",
+          "startsWith",
+          "insert",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "apple"
+          ],
+          [
+            "apple"
+          ],
+          [
+            "app"
+          ],
+          [
+            "app"
+          ],
+          [
+            "app"
+          ],
+          [
+            "app"
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          true,
+          false,
+          true,
+          null,
+          true
+        ],
+        "explanation": "After inserting \"apple\", \"app\" is only a prefix, not a word. Once \"app\" is inserted too, searching for it succeeds."
+      }
+    ],
+    "constraints": [
+      "1 ≤ word.length, prefix.length ≤ 2000",
+      "`word` and `prefix` contain only lowercase English letters",
+      "At most 3 × 10⁴ calls to `insert`, `search` and `startsWith` in total"
+    ]
+  },
+  "starter": "class Trie:\n\n    def __init__(self):\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def startsWith(self, prefix: str) -> bool:\n        pass\n",
+  "fn": "Trie",
+  "tests": [
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "search",
+        "search",
+        "startsWith",
+        "insert",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "apple"
+        ],
+        [
+          "apple"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        false,
+        true,
+        null,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "search",
+        "startsWith"
+      ],
+      "args": [
+        [],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        null,
+        false,
+        false
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "insert",
+        "search",
+        "search",
+        "startsWith",
+        "startsWith"
+      ],
+      "args": [
+        [],
+        [
+          "a"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "a"
+        ],
+        [
+          "abc"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "insert",
+        "search",
+        "startsWith",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "hello"
+        ],
+        [
+          "hello"
+        ],
+        [
+          "hello"
+        ],
+        [
+          "hello"
+        ],
+        [
+          "hell"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "startsWith",
+        "search",
+        "insert",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "abc"
+        ],
+        [
+          "abcd"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "ab"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        false,
+        false,
+        null,
+        true
+      ]
+    }
+  ],
+  "hints": [
+    "Storing words in a set makes search fast, but prefix checks would scan every word. How can words that share a beginning share storage?",
+    "Build a tree where each edge is a letter. Every word is a path from the root, and words with a common prefix share the start of their path.",
+    "Pattern: trie. Each node has a map of children (letter → node) and a flag marking whether a word ends there.",
+    "insert: walk from the root, creating missing children, then mark the last node as an end. search: walk; fail on a missing child; return the end flag. startsWith: same walk, but any path that exists counts."
+  ],
+  "brute": "class Trie:\n    def __init__(self):\n        self.words = set()\n\n    def insert(self, word):\n        self.words.add(word)\n\n    def search(self, word):\n        return word in self.words\n\n    def startsWith(self, prefix):\n        return any(w.startswith(prefix) for w in self.words)",
+  "solution": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.end = False\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word: str) -> None:\n        cur = self.root\n        for c in word:\n            if c not in cur.children:\n                cur.children[c] = TrieNode()\n            cur = cur.children[c]\n        cur.end = True\n\n    def search(self, word: str) -> bool:\n        node = self.walk(word)\n        return node is not None and node.end\n\n    def startsWith(self, prefix: str) -> bool:\n        return self.walk(prefix) is not None\n\n    def walk(self, s):\n        cur = self.root\n        for c in s:\n            if c not in cur.children:\n                return None\n            cur = cur.children[c]\n        return cur",
+  "lineNotes": {
+    "3": "Letter → child node; only letters actually used take memory.",
+    "4": "Marks that a whole word ends here, not just a prefix.",
+    "15": "Create the path as needed while inserting.",
+    "17": "Without this, \"app\" would look stored as soon as \"apple\" is.",
+    "21": "search needs the path AND an end marker.",
+    "24": "startsWith only needs the path to exist."
+  },
+  "complexity": {
+    "time": "O(L) per call",
+    "space": "O(total characters inserted)"
+  },
+  "generator": "def gen(rng, big):\n    calls = 30000 if big else rng.randint(1, 10)\n    ops, args = ['Trie'], [[]]\n    for _ in range(calls):\n        w = rand_str(rng, rng.randint(1, 12 if big else 3), 'abc')\n        ops.append(rng.choice(['insert', 'search', 'startsWith']))\n        args.append([w])\n    return {'ops': ops, 'args': args}\n",
+  "design": true
+}

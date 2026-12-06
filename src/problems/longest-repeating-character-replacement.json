@@ -1,0 +1,121 @@
+{
+  "id": "longest-repeating-character-replacement",
+  "title": "Longest Repeating Character Replacement",
+  "difficulty": "Medium",
+  "pattern": "sliding-window",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+longest+repeating+character+replacement",
+  "description": {
+    "statement": "You're given a string `s` of uppercase letters and an integer `k`. You may change any character into any other uppercase letter, at most `k` times in total.\n\nReturn the length of the longest substring that can be made of a **single repeated letter** after those changes.",
+    "examples": [
+      {
+        "args": [
+          "ABAB",
+          2
+        ],
+        "expected": 4,
+        "explanation": "Change both \"A\"s to \"B\" (or both \"B\"s to \"A\") and the whole string is one letter."
+      },
+      {
+        "args": [
+          "AABABBA",
+          1
+        ],
+        "expected": 4,
+        "explanation": "Change the \"B\" at index 2 into \"A\" to get \"AAAABBA\", which starts with \"AAAA\". Other single changes also reach 4, but none reach 5."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 10⁵",
+      "`s` contains only uppercase English letters",
+      "0 ≤ k ≤ s.length"
+    ]
+  },
+  "starter": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:\n        pass\n",
+  "fn": "characterReplacement",
+  "tests": [
+    {
+      "args": [
+        "ABAB",
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "AABABBA",
+        1
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "A",
+        0
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "AAAA",
+        0
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "ABCD",
+        0
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "ABCD",
+        4
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "ABBB",
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        "BAAAB",
+        0
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "ABCABCAA",
+        2
+      ],
+      "expected": 5
+    }
+  ],
+  "hints": [
+    "For any window, how many changes does it need to become one letter? Think about the letter you would keep.",
+    "A window needs (window length − count of its most frequent letter) changes. It's valid when that is ≤ k.",
+    "Pattern: sliding window with a letter-count map. Grow on the right; when the window becomes invalid, shrink from the left.",
+    "for r: count[s[r]] += 1; maxf = max(maxf, count[s[r]]); while (r - l + 1) - maxf > k: count[s[l]] -= 1; l += 1; best = max(best, r - l + 1)."
+  ],
+  "brute": "class Solution:\n    def characterReplacement(self, s, k):\n        best = 0\n        for i in range(len(s)):\n            count = {}\n            maxf = 0\n            for j in range(i, len(s)):\n                count[s[j]] = count.get(s[j], 0) + 1\n                maxf = max(maxf, count[s[j]])\n                if (j - i + 1) - maxf <= k:\n                    best = max(best, j - i + 1)\n        return best",
+  "solution": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:\n        count = {}\n        l = maxf = best = 0\n        for r in range(len(s)):\n            count[s[r]] = count.get(s[r], 0) + 1\n            maxf = max(maxf, count[s[r]])\n            while (r - l + 1) - maxf > k:\n                count[s[l]] -= 1\n                l += 1\n            best = max(best, r - l + 1)\n        return best",
+  "lineNotes": {
+    "3": "How many of each letter are inside the window s[l..r].",
+    "7": "The most frequent letter is the one worth keeping; everything else gets replaced.",
+    "8": "Window length minus kept letters = changes needed. Too many means shrink.",
+    "9": "Remove the leftmost letter from the window. maxf may now be stale (too high), but that only stops the answer from growing, never makes it wrong.",
+    "11": "The window is valid here, so its length is a candidate."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 100000\n        return [rand_str(rng, n, 'ABCDE'), rng.randint(0, 50)]\n    n = rng.randint(1, 10)\n    return [rand_str(rng, n, rng.choice(['AB', 'ABC'])), rng.randint(0, n)]\n"
+}

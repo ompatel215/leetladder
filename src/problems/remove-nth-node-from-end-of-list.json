@@ -1,0 +1,191 @@
+{
+  "id": "remove-nth-node-from-end-of-list",
+  "title": "Remove Nth Node From End of List",
+  "difficulty": "Medium",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+remove+nth+node+from+end+of+list",
+  "description": {
+    "statement": "You're given the `head` of a linked list and a number `n`. Delete the `n`-th node counting from the **end** of the list (`n = 1` means the last node), then return the head of the list.\n\n`n` is always between 1 and the length of the list. Can you do it in a single pass?",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "explanation": "The 2nd node from the end has value 4, so it's removed."
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [],
+        "explanation": "Removing the only node leaves an empty list."
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ number of nodes (sz) ≤ 30",
+      "0 ≤ Node.val ≤ 100",
+      "1 ≤ n ≤ sz"
+    ]
+  },
+  "starter": "# Definition for singly-linked list (already provided):\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        pass\n",
+  "fn": "removeNthFromEnd",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        2
+      ],
+      "expected": [
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        5
+      ],
+      "expected": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0
+        ],
+        2
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    }
+  ],
+  "hints": [
+    "Counting the length first and then walking again works. Can you find the right node in one walk?",
+    "If one pointer starts n steps ahead of another, the trailing pointer is n nodes from the end when the leader falls off.",
+    "Pattern: two pointers with a fixed gap, plus a dummy node in case the head itself is removed.",
+    "dummy -> head; move right n steps from head; then move left (from dummy) and right together until right is None; set left.next = left.next.next."
+  ],
+  "brute": "class Solution:\n    def removeNthFromEnd(self, head, n):\n        vals = []\n        while head:\n            vals.append(head.val)\n            head = head.next\n        del vals[len(vals) - n]\n        dummy = cur = ListNode()\n        for v in vals:\n            cur.next = ListNode(v)\n            cur = cur.next\n        return dummy.next",
+  "solution": "class Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        dummy = ListNode(0, head)\n        left, right = dummy, head\n        for _ in range(n):\n            right = right.next\n        while right:\n            left, right = left.next, right.next\n        left.next = left.next.next\n        return dummy.next",
+  "lineNotes": {
+    "3": "A dummy before head handles removing the head itself.",
+    "5": "Open a gap of n nodes between left and right.",
+    "7": "Slide both until right runs off the end.",
+    "9": "left now sits just before the target node; skip over it.",
+    "10": "Not head: the head may have been removed."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    sz = 30 if big else rng.randint(1, 8)\n    return [rand_ints(rng, sz, 0, 100 if big else 5), rng.randint(1, sz)]\n",
+  "adapt": {
+    "args": [
+      "list",
+      null
+    ],
+    "ret": "list"
+  }
+}

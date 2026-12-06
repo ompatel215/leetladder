@@ -1,0 +1,274 @@
+{
+  "id": "word-search-ii",
+  "title": "Word Search II",
+  "difficulty": "Hard",
+  "pattern": "tries",
+  "leetcodeUrl": "https://leetcode.com/problems/word-search-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+word+search+ii",
+  "description": {
+    "statement": "You're given an `m × n` grid of letters, `board`, and a list of distinct strings, `words`. Return every word from the list that can be traced on the board.\n\nA word is traced by starting on any cell and moving to a horizontally or vertically adjacent cell for each next letter. A single cell can't be used twice within the same word.\n\nReturn the words in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              "o",
+              "a",
+              "a",
+              "n"
+            ],
+            [
+              "e",
+              "t",
+              "a",
+              "e"
+            ],
+            [
+              "i",
+              "h",
+              "k",
+              "r"
+            ],
+            [
+              "i",
+              "f",
+              "l",
+              "v"
+            ]
+          ],
+          [
+            "oath",
+            "pea",
+            "eat",
+            "rain"
+          ]
+        ],
+        "expected": [
+          "eat",
+          "oath"
+        ],
+        "explanation": "\"oath\" and \"eat\" can be traced through neighbouring cells; there's no \"p\" for \"pea\", and \"rain\" can't be connected."
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          [
+            "abcb"
+          ]
+        ],
+        "expected": [],
+        "explanation": "Tracing \"abcb\" would need to reuse the \"b\" cell."
+      }
+    ],
+    "constraints": [
+      "m == board.length, n == board[i].length",
+      "1 ≤ m, n ≤ 12",
+      "board[i][j] is a lowercase English letter",
+      "1 ≤ words.length ≤ 3 × 10⁴",
+      "1 ≤ words[i].length ≤ 10",
+      "words[i] consists of lowercase English letters",
+      "All strings in `words` are unique"
+    ]
+  },
+  "starter": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        pass\n",
+  "fn": "findWords",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            "o",
+            "a",
+            "a",
+            "n"
+          ],
+          [
+            "e",
+            "t",
+            "a",
+            "e"
+          ],
+          [
+            "i",
+            "h",
+            "k",
+            "r"
+          ],
+          [
+            "i",
+            "f",
+            "l",
+            "v"
+          ]
+        ],
+        [
+          "oath",
+          "pea",
+          "eat",
+          "rain"
+        ]
+      ],
+      "expected": [
+        "eat",
+        "oath"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        [
+          "abcb"
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          [
+            "a"
+          ]
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "a"
+          ]
+        ],
+        [
+          "b",
+          "aa"
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "a"
+          ]
+        ],
+        [
+          "aaa",
+          "aa",
+          "a"
+        ]
+      ],
+      "expected": [
+        "aa",
+        "a"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        [
+          "abdc",
+          "acdb",
+          "ad",
+          "bd"
+        ]
+      ],
+      "expected": [
+        "abdc",
+        "acdb",
+        "bd"
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "a",
+            "e",
+            "d"
+          ],
+          [
+            "a",
+            "f",
+            "g"
+          ]
+        ],
+        [
+          "abcdefg",
+          "gfedcbaaa",
+          "eaabcdgfa",
+          "befa",
+          "dgc",
+          "ade"
+        ]
+      ],
+      "expected": [
+        "abcdefg",
+        "befa",
+        "eaabcdgfa",
+        "gfedcbaaa"
+      ]
+    }
+  ],
+  "hints": [
+    "Running a separate Word Search for every word repeats the same grid exploration over and over. How could one walk of the grid check many words at once?",
+    "Put all the words into a trie. While walking the grid, follow the trie alongside you; the moment the current path isn't a prefix of any word, stop.",
+    "Pattern: trie + backtracking DFS on the grid.",
+    "Build the trie with the full word stored at its last node. From each cell, dfs(r, c, node): step into the child for board[r][c]; if it holds a word, record it and clear it; mark the cell used, recurse into the 4 neighbours, unmark it; prune trie nodes that become empty."
+  ],
+  "brute": "class Solution:\n    def findWords(self, board, words):\n        rows, cols = len(board), len(board[0])\n\n        def exists(word):\n            def dfs(r, c, i):\n                if i == len(word):\n                    return True\n                if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:\n                    return False\n                board[r][c] = '#'\n                ok = any(dfs(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))\n                board[r][c] = word[i]\n                return ok\n\n            return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))\n\n        return [w for w in words if exists(w)]",
+  "solution": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        root = {}\n        for w in words:\n            node = root\n            for c in w:\n                node = node.setdefault(c, {})\n            node['$'] = w\n        rows, cols = len(board), len(board[0])\n        found = []\n\n        def dfs(r, c, parent):\n            ch = board[r][c]\n            node = parent[ch]\n            word = node.pop('$', None)\n            if word:\n                found.append(word)\n            board[r][c] = '#'\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] in node:\n                    dfs(nr, nc, node)\n            board[r][c] = ch\n            if not node:\n                parent.pop(ch)\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] in root:\n                    dfs(r, c, root)\n        return found",
+  "lineNotes": {
+    "8": "Store the whole word at its last node, so we don't need to rebuild the path string.",
+    "15": "Popping records each word once, even if it can be traced several ways.",
+    "18": "Mark this cell as used on the current path ('#' is never a trie key).",
+    "20": "Only step where the trie says some word continues: this is the big pruning.",
+    "22": "Backtrack: free the cell for other paths.",
+    "24": "Remove trie branches with nothing left to find, so later searches skip them."
+  },
+  "complexity": {
+    "time": "O(m·n·4·3^(L−1)), L = longest word",
+    "space": "O(total characters in words)"
+  },
+  "generator": "def gen(rng, big):\n    m, n = (12, 12) if big else (rng.randint(1, 4), rng.randint(1, 4))\n    alpha = 'abcdefghijklmnopqrstuvwxyz' if big else 'abc'\n    board = [[rng.choice(alpha) for _ in range(n)] for _ in range(m)]\n    words = set()\n    want = 30000 if big else rng.randint(1, 6)\n    maxlen = 10 if big else 4\n    while len(words) < want:\n        if rng.random() < 0.5:\n            r, c = rng.randrange(m), rng.randrange(n)\n            w = board[r][c]\n            for _ in range(rng.randint(0, maxlen - 1)):\n                r, c = rng.choice([(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)])\n                if not (0 <= r < m and 0 <= c < n):\n                    break\n                w += board[r][c]\n        else:\n            w = rand_str(rng, rng.randint(1, maxlen), alpha)\n        words.add(w)\n    return [board, sorted(words)]\n",
+  "compare": "sorted"
+}

@@ -114,6 +114,49 @@
         ]
       ],
       "expected": true
+    },
+    {
+      "args": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          7,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          -1000000000,
+          1000000000
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1000000000,
+          -1000000000,
+          1000000000
+        ]
+      ],
+      "expected": true
     }
   ],
   "hints": [
@@ -133,5 +176,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(n)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rng.sample(range(-10**9, 10**9), 100000)\n        if rng.random() < 0.5:\n            nums[-1] = nums[0]\n        return [nums]\n    n = rng.randint(1, 10)\n    return [rand_ints(rng, n, -5, 5) if rng.random() < 0.5 else rng.sample(range(-20, 20), n)]\n"
 }

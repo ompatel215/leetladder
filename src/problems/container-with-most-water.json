@@ -103,6 +103,38 @@
         ]
       ],
       "expected": 36
+    },
+    {
+      "args": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          10000,
+          10000,
+          1
+        ]
+      ],
+      "expected": 10000
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 6
     }
   ],
   "hints": [
@@ -122,5 +154,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 100000, 0, 10**4)]\n    return [rand_ints(rng, rng.randint(2, 10), 0, 8)]\n"
 }

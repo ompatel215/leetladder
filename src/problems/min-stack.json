@@ -163,6 +163,74 @@
         3,
         3
       ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0,
+        null,
+        0
+      ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "getMin",
+        "top"
+      ],
+      "args": [
+        [],
+        [
+          2147483647
+        ],
+        [
+          -2147483648
+        ],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        -2147483648,
+        null,
+        2147483647,
+        2147483647
+      ]
     }
   ],
   "hints": [
@@ -182,5 +250,6 @@
   "complexity": {
     "time": "O(1)",
     "space": "O(n)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        ops, args = ['MinStack'], [[]]\n        for _ in range(15000):\n            ops.append('push'); args.append([rng.randint(-2**31, 2**31 - 1)])\n        for _ in range(5000):\n            for op in ('getMin', 'top', 'pop'):\n                ops.append(op); args.append([])\n        return {'ops': ops, 'args': args}\n    ops, args, size = ['MinStack'], [[]], 0\n    for _ in range(rng.randint(1, 12)):\n        op = 'push' if size == 0 else rng.choice(['push', 'push', 'pop', 'top', 'getMin'])\n        ops.append(op)\n        args.append([rng.randint(-3, 3)] if op == 'push' else [])\n        size += {'push': 1, 'pop': -1}.get(op, 0)\n    return {'ops': ops, 'args': args}\n"
 }

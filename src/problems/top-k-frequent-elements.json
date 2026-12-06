@@ -122,6 +122,68 @@
       "expected": [
         0
       ]
+    },
+    {
+      "args": [
+        [
+          5,
+          5,
+          5,
+          5
+        ],
+        1
+      ],
+      "expected": [
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          3,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        2
+      ],
+      "expected": [
+        3,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          -10000,
+          10000,
+          10000
+        ],
+        1
+      ],
+      "expected": [
+        10000
+      ]
     }
   ],
   "hints": [
@@ -130,7 +192,7 @@
     "Pattern: count with a hash map, then 'bucket sort': buckets[f] holds the numbers that appear f times.",
     "Walk the buckets from the highest frequency down, collecting numbers until you have k."
   ],
-  "brute": "class Solution:\n    def topKFrequent(self, nums, k):\n        count = Counter(nums)\n        return [n for n, _ in sorted(count.items(), key=lambda x: -x[1])[:k]]",
+  "brute": "class Solution:\n    def topKFrequent(self, nums, k):\n        freq = {n: nums.count(n) for n in set(nums)}\n        return sorted(freq, key=lambda n: -freq[n])[:k]",
   "solution": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        count = Counter(nums)\n        buckets = [[] for _ in range(len(nums) + 1)]\n        for n, c in count.items():\n            buckets[c].append(n)\n        res = []\n        for c in range(len(buckets) - 1, 0, -1):\n            for n in buckets[c]:\n                res.append(n)\n                if len(res) == k:\n                    return res",
   "lineNotes": {
     "3": "Value to how many times it appears.",
@@ -142,5 +204,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(n)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 100000, -10**4, 10**4)\n    else:\n        nums = rand_ints(rng, rng.randint(1, 10), -3, 3)\n    counts = sorted(Counter(nums).values(), reverse=True)\n    # k is valid only where the k-th and (k+1)-th counts differ, so the top-k set is unique\n    ks = [k for k in range(1, len(counts) + 1) if k == len(counts) or counts[k - 1] > counts[k]]\n    return [nums, rng.choice(ks)]\n"
 }

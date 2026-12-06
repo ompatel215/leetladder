@@ -1,0 +1,491 @@
+{
+  "id": "subsets-ii",
+  "title": "Subsets II",
+  "difficulty": "Medium",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/subsets-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+subsets+ii",
+  "description": {
+    "statement": "Given an integer array `nums` that **may contain duplicates**, return every possible subset of it.\n\nThe answer must not contain the same subset twice. Two subsets count as the same if they hold the same numbers with the same multiplicities, so with `nums = [1, 2, 2]` the subset `[2]` should appear only once, even though there are two 2s to pick from.\n\nReturn the subsets in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          [],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "explanation": "Picking \"the first 2\" or \"the second 2\" gives the same subset, so [2] and [1,2] are only listed once."
+      },
+      {
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": [
+          [],
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10",
+      "−10 ≤ nums[i] ≤ 10"
+    ]
+  },
+  "starter": "class Solution:\n    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+  "fn": "subsetsWithDup",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          4,
+          4,
+          4,
+          1,
+          4
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          1,
+          4,
+          4,
+          4
+        ],
+        [
+          1,
+          4,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1
+        ],
+        [
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4
+        ],
+        []
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          0,
+          -1,
+          10,
+          -10,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          -10,
+          -1,
+          -1,
+          0,
+          0,
+          10
+        ],
+        [
+          -10,
+          -1,
+          -1,
+          0,
+          0
+        ],
+        [
+          -10,
+          -1,
+          -1,
+          0,
+          10
+        ],
+        [
+          -10,
+          -1,
+          -1,
+          0
+        ],
+        [
+          -10,
+          -1,
+          -1,
+          10
+        ],
+        [
+          -10,
+          -1,
+          -1
+        ],
+        [
+          -10,
+          -1,
+          0,
+          0,
+          10
+        ],
+        [
+          -10,
+          -1,
+          0,
+          0
+        ],
+        [
+          -10,
+          -1,
+          0,
+          10
+        ],
+        [
+          -10,
+          -1,
+          0
+        ],
+        [
+          -10,
+          -1,
+          10
+        ],
+        [
+          -10,
+          -1
+        ],
+        [
+          -10,
+          0,
+          0,
+          10
+        ],
+        [
+          -10,
+          0,
+          0
+        ],
+        [
+          -10,
+          0,
+          10
+        ],
+        [
+          -10,
+          0
+        ],
+        [
+          -10,
+          10
+        ],
+        [
+          -10
+        ],
+        [
+          -1,
+          -1,
+          0,
+          0,
+          10
+        ],
+        [
+          -1,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          -1,
+          0,
+          10
+        ],
+        [
+          -1,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          10
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          10
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          10
+        ],
+        [
+          -1
+        ],
+        [
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0
+        ],
+        [
+          10
+        ],
+        []
+      ]
+    }
+  ],
+  "hints": [
+    "Start from the plain Subsets solution. Where do the repeated subsets come from?",
+    "Sort the array so equal values sit next to each other. A duplicate subset appears when you skip one copy of a value but later pick another copy of the same value.",
+    "Pattern: backtracking with duplicate skipping. When you decide to leave a value out, leave out all of its copies at once.",
+    "Sort. dfs(i): at the end record a copy. Otherwise include nums[i] and dfs(i + 1); then pop, advance i past every copy of nums[i], and dfs(i)."
+  ],
+  "brute": "class Solution:\n    def subsetsWithDup(self, nums):\n        nums = sorted(nums)\n        n = len(nums)\n        seen = set()\n        for mask in range(1 << n):\n            seen.add(tuple(nums[i] for i in range(n) if mask >> i & 1))\n        return [list(t) for t in seen]",
+  "solution": "class Solution:\n    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:\n        nums.sort()\n        res = []\n        subset = []\n\n        def dfs(i):\n            if i == len(nums):\n                res.append(subset.copy())\n                return\n            subset.append(nums[i])\n            dfs(i + 1)\n            subset.pop()\n            while i + 1 < len(nums) and nums[i] == nums[i + 1]:\n                i += 1\n            dfs(i + 1)\n\n        dfs(0)\n        return res",
+  "lineNotes": {
+    "3": "Sorting puts equal values side by side, so copies are easy to skip.",
+    "9": "Every decision is made: record a copy of this subset.",
+    "11": "Branch 1: include nums[i] (later copies can still be included too).",
+    "13": "Undo the choice before trying the other branch.",
+    "14": "Branch 2 skips nums[i], so skip every copy of it, otherwise a later copy would rebuild the same subsets.",
+    "16": "Continue with the first value that differs."
+  },
+  "complexity": {
+    "time": "O(n·2ⁿ)",
+    "space": "O(n) extra (output is O(n·2ⁿ))"
+  },
+  "compare": "nested-sorted",
+  "generator": "def gen(rng, big):\n    # big = constraint maximum (n = 10, all distinct, so 1024 subsets); the brute force is also O(n·2^n)\n    if big:\n        return [rng.sample(range(-10, 11), 10)]\n    return [rand_ints(rng, rng.randint(1, 7), -2, 2)]\n"
+}

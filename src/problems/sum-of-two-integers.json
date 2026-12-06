@@ -1,0 +1,112 @@
+{
+  "id": "sum-of-two-integers",
+  "title": "Sum of Two Integers",
+  "difficulty": "Medium",
+  "pattern": "bit-manipulation",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-two-integers/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+sum+of+two+integers",
+  "description": {
+    "statement": "Return the sum of the integers `a` and `b` **without** using the `+` or `-` operators.\n\nPython ints never overflow and negative numbers have infinitely many leading 1 bits, so a bitwise solution has to pretend it's working with **32-bit** integers: mask results to 32 bits and convert back to a signed value at the end.",
+    "examples": [
+      {
+        "args": [
+          1,
+          2
+        ],
+        "expected": 3,
+        "explanation": "01 + 10 = 11 in binary, with no carries."
+      },
+      {
+        "args": [
+          2,
+          3
+        ],
+        "expected": 5
+      }
+    ],
+    "constraints": [
+      "−1000 ≤ a, b ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def getSum(self, a: int, b: int) -> int:\n        pass\n",
+  "fn": "getSum",
+  "tests": [
+    {
+      "args": [
+        1,
+        2
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        2,
+        3
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        -1,
+        1
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        -1000,
+        -1000
+      ],
+      "expected": -2000
+    },
+    {
+      "args": [
+        1000,
+        1000
+      ],
+      "expected": 2000
+    },
+    {
+      "args": [
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        -5,
+        3
+      ],
+      "expected": -2
+    },
+    {
+      "args": [
+        7,
+        -12
+      ],
+      "expected": -5
+    }
+  ],
+  "hints": [
+    "How does binary addition work by hand? What happens in a column with 1 + 1?",
+    "a ^ b adds the bits but ignores carries. (a & b) << 1 is exactly the carries. Their sum is still a + b, so repeat until there are no carries left.",
+    "Pattern: XOR for the sum without carry, AND + shift for the carry. In Python, mask with 0xFFFFFFFF to simulate 32-bit two's complement.",
+    "mask = 0xFFFFFFFF; while b: carry = ((a & b) << 1) & mask; a = (a ^ b) & mask; b = carry. If a > 0x7FFFFFFF it's negative: return ~(a ^ mask); else return a."
+  ],
+  "brute": "class Solution:\n    def getSum(self, a, b):\n        return a + b  # reference answer for cross-checking only",
+  "solution": "class Solution:\n    def getSum(self, a: int, b: int) -> int:\n        mask = 0xFFFFFFFF\n        max_int = 0x7FFFFFFF\n\n        while b != 0:\n            carry = ((a & b) << 1) & mask\n            a = (a ^ b) & mask\n            b = carry\n\n        return a if a <= max_int else ~(a ^ mask)",
+  "lineNotes": {
+    "3": "Keeps every value to 32 bits, as in a language with fixed-size ints.",
+    "4": "The largest positive 32-bit signed value; anything above it has the sign bit set.",
+    "6": "b holds the carries still to be added; once there are none, a is the sum.",
+    "7": "A carry appears where both bits are 1, and it moves one column to the left.",
+    "8": "XOR adds each column while ignoring carries.",
+    "11": "Turn a 32-bit pattern with the sign bit set back into a negative Python int."
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    return [rng.randint(-1000, 1000), rng.randint(-1000, 1000)]\n"
+}

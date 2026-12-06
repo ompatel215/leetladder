@@ -1,0 +1,101 @@
+{
+  "id": "climbing-stairs",
+  "title": "Climbing Stairs",
+  "difficulty": "Easy",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/climbing-stairs/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+climbing+stairs",
+  "description": {
+    "statement": "You're at the bottom of a staircase with `n` steps. Each move, you can go up either **1 step** or **2 steps**.\n\nReturn how many different sequences of moves get you exactly to the top.",
+    "examples": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 2,
+        "explanation": "Two ways: 1 + 1, or 2."
+      },
+      {
+        "args": [
+          3
+        ],
+        "expected": 3,
+        "explanation": "Three ways: 1 + 1 + 1, 1 + 2, or 2 + 1."
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 8
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 45"
+    ]
+  },
+  "starter": "class Solution:\n    def climbStairs(self, n: int) -> int:\n        pass\n",
+  "fn": "climbStairs",
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        3
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        10
+      ],
+      "expected": 89
+    },
+    {
+      "args": [
+        20
+      ],
+      "expected": 10946
+    },
+    {
+      "args": [
+        28
+      ],
+      "expected": 514229
+    }
+  ],
+  "hints": [
+    "Think about your very last move. How did you arrive at step n?",
+    "You got to step n either from step n − 1 (a 1-step) or from step n − 2 (a 2-step), so ways(n) = ways(n − 1) + ways(n − 2).",
+    "Pattern: 1-D dynamic programming. It's the Fibonacci sequence, and you only need the last two values.",
+    "one, two = 1, 1; repeat n − 1 times: one, two = one + two, one; return one."
+  ],
+  "brute": "class Solution:\n    def climbStairs(self, n):\n        if n <= 1:\n            return 1\n        return self.climbStairs(n - 1) + self.climbStairs(n - 2)",
+  "solution": "class Solution:\n    def climbStairs(self, n: int) -> int:\n        one, two = 1, 1\n        for _ in range(n - 1):\n            one, two = one + two, one\n        return one",
+  "lineNotes": {
+    "3": "one = ways to reach the current step, two = ways to reach the step below it. Both start at 1 (steps 1 and 0).",
+    "4": "Each pass moves one step higher; we start at step 1, so n − 1 passes reach step n.",
+    "5": "ways(i) = ways(i − 1) + ways(i − 2); the old 'one' slides down to become 'two'.",
+    "6": "After the loop, 'one' holds ways(n)."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    return [rng.randint(40, 45) if big else rng.randint(1, 20)]\n"
+}

@@ -1,0 +1,190 @@
+{
+  "id": "trapping-rain-water",
+  "title": "Trapping Rain Water",
+  "difficulty": "Hard",
+  "pattern": "two-pointers",
+  "leetcodeUrl": "https://leetcode.com/problems/trapping-rain-water/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+trapping+rain+water",
+  "description": {
+    "statement": "Picture `height` as a row of bars, each 1 unit wide, where `height[i]` is the height of bar `i`. After a heavy rain, water settles in the dips between bars.\n\nReturn the total number of units of water that stay trapped.\n\nWater above a bar can rise only as high as the **shorter** of the tallest bar to its left and the tallest bar to its right; anything higher spills off the ends.",
+    "examples": [
+      {
+        "args": [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 6,
+        "explanation": "One unit sits at index 2, four between the bars of height 2 and 3 (indices 4–6), and one at index 9: 1 + 4 + 1 = 6."
+      },
+      {
+        "args": [
+          [
+            4,
+            2,
+            0,
+            3,
+            2,
+            5
+          ]
+        ],
+        "expected": 9
+      }
+    ],
+    "constraints": [
+      "1 ≤ height.length ≤ 2 × 10⁴",
+      "0 ≤ height[i] ≤ 10⁵"
+    ]
+  },
+  "starter": "class Solution:\n    def trap(self, height: List[int]) -> int:\n        pass\n",
+  "fn": "trap",
+  "tests": [
+    {
+      "args": [
+        [
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          1,
+          3,
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          4,
+          2,
+          0,
+          3,
+          2,
+          5
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          3,
+          0,
+          3
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          5,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          2,
+          0,
+          2,
+          0,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          100000,
+          0,
+          100000
+        ]
+      ],
+      "expected": 100000
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "hints": [
+    "Think about one bar at a time. How much water can sit directly on top of bar i?",
+    "Water at i = min(tallest bar to the left, tallest bar to the right) − height[i], if that's positive. Precomputing both maxima gives O(n) time and O(n) space.",
+    "Pattern: two pointers. Whichever side has the smaller max so far is the limiting wall, so that side's water is already known.",
+    "l, r = 0, n-1; lmax, rmax = h[l], h[r]. while l < r: if lmax < rmax: l += 1; lmax = max(lmax, h[l]); water += lmax - h[l]; else the mirror image on the right."
+  ],
+  "solution": "class Solution:\n    def trap(self, height: List[int]) -> int:\n        l, r = 0, len(height) - 1\n        left_max, right_max = height[l], height[r]\n        water = 0\n        while l < r:\n            if left_max < right_max:\n                l += 1\n                left_max = max(left_max, height[l])\n                water += left_max - height[l]\n            else:\n                r -= 1\n                right_max = max(right_max, height[r])\n                water += right_max - height[r]\n        return water",
+  "brute": "class Solution:\n    def trap(self, height):\n        water = 0\n        for i in range(len(height)):\n            left = max(height[:i + 1])\n            right = max(height[i:])\n            water += min(left, right) - height[i]\n        return water",
+  "lineNotes": {
+    "4": "Tallest bar seen so far from each end.",
+    "7": "The smaller side limits the water. The other side is known to have a wall at least this tall, so we can settle this side now.",
+    "9": "Update the max first, so the water below is never negative.",
+    "10": "Water above bar l is its side's max minus its own height (0 if it's the new max).",
+    "12": "Mirror case: the right side is the limiting wall."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 20000, 0, 10**5)]\n    return [rand_ints(rng, rng.randint(1, 10), 0, 5)]\n"
+}

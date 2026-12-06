@@ -1,0 +1,108 @@
+{
+  "id": "palindromic-substrings",
+  "title": "Palindromic Substrings",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/palindromic-substrings/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+palindromic+substrings",
+  "description": {
+    "statement": "Given a string `s`, count how many of its substrings are **palindromes** (read the same forwards and backwards).\n\nA substring is a contiguous, non-empty run of characters. Substrings at different positions count separately, even if they contain the same letters.",
+    "examples": [
+      {
+        "args": [
+          "abc"
+        ],
+        "expected": 3,
+        "explanation": "Only the single letters: \"a\", \"b\", \"c\"."
+      },
+      {
+        "args": [
+          "aaa"
+        ],
+        "expected": 6,
+        "explanation": "\"a\" three times, \"aa\" twice, and \"aaa\" once."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 1000",
+      "s consists of lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def countSubstrings(self, s: str) -> int:\n        pass\n",
+  "fn": "countSubstrings",
+  "tests": [
+    {
+      "args": [
+        "abc"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "aaa"
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "ab"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "aa"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "abba"
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        "racecar"
+      ],
+      "expected": 10
+    },
+    {
+      "args": [
+        "aaaaaaaaaa"
+      ],
+      "expected": 55
+    },
+    {
+      "args": [
+        "abacaba"
+      ],
+      "expected": 12
+    }
+  ],
+  "hints": [
+    "Checking all O(n²) substrings and reversing each is O(n³). Can you find palindromes without re-checking from scratch?",
+    "If s[l..r] is a palindrome and s[l − 1] == s[r + 1], then s[l − 1..r + 1] is one too. Grow from the middle.",
+    "Pattern: expand around center, counting every successful expansion.",
+    "For each i, expand from (i, i) and from (i, i + 1); add 1 for each step where s[l] == s[r]."
+  ],
+  "brute": "class Solution:\n    def countSubstrings(self, s):\n        count = 0\n        for i in range(len(s)):\n            for j in range(i + 1, len(s) + 1):\n                if self.isPal(s, i, j - 1):\n                    count += 1\n        return count\n\n    def isPal(self, s, l, r):\n        while l < r:\n            if s[l] != s[r]:\n                return False\n            l += 1\n            r -= 1\n        return True",
+  "solution": "class Solution:\n    def countSubstrings(self, s: str) -> int:\n        res = 0\n        for i in range(len(s)):\n            res += self.countPali(s, i, i)\n            res += self.countPali(s, i, i + 1)\n        return res\n\n    def countPali(self, s, l, r):\n        res = 0\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            res += 1\n            l -= 1\n            r += 1\n        return res",
+  "lineNotes": {
+    "5": "Odd-length palindromes centered on character i.",
+    "6": "Even-length palindromes centered on the gap after i.",
+    "11": "Each pass where the ends match is one more palindrome.",
+    "13": "Widen by one on both sides and try again."
+  },
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 1000\n        p = rng.choice([0.0, 0.002, 0.01])\n        return [''.join('b' if rng.random() < p else 'a' for _ in range(n))]\n    return [rand_str(rng, rng.randint(1, 10), rng.choice(['ab', 'abc']))]\n"
+}

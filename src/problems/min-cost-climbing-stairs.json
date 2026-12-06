@@ -1,0 +1,164 @@
+{
+  "id": "min-cost-climbing-stairs",
+  "title": "Min Cost Climbing Stairs",
+  "difficulty": "Easy",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+min+cost+climbing+stairs",
+  "description": {
+    "statement": "You get an integer array `cost`, where `cost[i]` is what you pay when you step **on** stair `i`. After paying, you can move up one or two stairs.\n\nYou may start on stair `0` or stair `1` for free (you still pay for the stair you stand on). The top is just past the last stair.\n\nReturn the **minimum total cost** to reach the top.",
+    "examples": [
+      {
+        "args": [
+          [
+            10,
+            15,
+            20
+          ]
+        ],
+        "expected": 15,
+        "explanation": "Start on stair 1, pay 15, and jump two stairs to the top."
+      },
+      {
+        "args": [
+          [
+            1,
+            100,
+            1,
+            1,
+            1,
+            100,
+            1,
+            1,
+            100,
+            1
+          ]
+        ],
+        "expected": 6,
+        "explanation": "Step on stairs 0, 2, 4, 6, 7 and 9, paying 1 each time."
+      }
+    ],
+    "constraints": [
+      "2 ≤ cost.length ≤ 1000",
+      "0 ≤ cost[i] ≤ 999"
+    ]
+  },
+  "starter": "class Solution:\n    def minCostClimbingStairs(self, cost: List[int]) -> int:\n        pass\n",
+  "fn": "minCostClimbingStairs",
+  "tests": [
+    {
+      "args": [
+        [
+          10,
+          15,
+          20
+        ]
+      ],
+      "expected": 15
+    },
+    {
+      "args": [
+        [
+          1,
+          100,
+          1,
+          1,
+          1,
+          100,
+          1,
+          1,
+          100,
+          1
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          5,
+          3
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          999,
+          999,
+          999,
+          999,
+          999
+        ]
+      ],
+      "expected": 1998
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        [
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "hints": [
+    "You must eventually step past the last stair. From any stair, what's the cheapest way to finish?",
+    "The cheapest finish from stair i is cost[i] plus the cheaper of the finishes from i + 1 and i + 2.",
+    "Pattern: 1-D DP, filled from the top down to stair 0. Answer is the cheaper of starting at 0 or 1.",
+    "Append a 0 for the top. For i from len − 3 down to 0: cost[i] += min(cost[i + 1], cost[i + 2]). Return min(cost[0], cost[1])."
+  ],
+  "brute": "class Solution:\n    def minCostClimbingStairs(self, cost):\n        n = len(cost)\n        def go(i):\n            if i >= n:\n                return 0\n            return cost[i] + min(go(i + 1), go(i + 2))\n        return min(go(0), go(1))",
+  "solution": "class Solution:\n    def minCostClimbingStairs(self, cost: List[int]) -> int:\n        cost.append(0)\n        for i in range(len(cost) - 3, -1, -1):\n            cost[i] += min(cost[i + 1], cost[i + 2])\n        return min(cost[0], cost[1])",
+  "lineNotes": {
+    "3": "The top is a free 'stair' past the end, so the last real stairs can jump onto it.",
+    "4": "Fill from the top down, so both stairs above i are already final. The last two real stairs finish directly.",
+    "5": "cost[i] now means: the cheapest total from stair i to the top.",
+    "6": "You may begin on either of the first two stairs."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 1000 if big else rng.randint(2, 12)\n    return [rand_ints(rng, n, 0, 999 if big else 20)]\n"
+}

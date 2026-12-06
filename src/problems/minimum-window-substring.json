@@ -1,0 +1,138 @@
+{
+  "id": "minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "difficulty": "Hard",
+  "pattern": "sliding-window",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-window-substring/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+minimum+window+substring",
+  "description": {
+    "statement": "Given two strings `s` and `t`, return the **shortest substring of `s`** that contains every character of `t`, counting duplicates. If `t` has two `\"a\"`s, the window needs at least two `\"a\"`s too.\n\nIf no such substring exists, return the empty string `\"\"`. When an answer exists, it is guaranteed to be unique.",
+    "examples": [
+      {
+        "args": [
+          "ADOBECODEBANC",
+          "ABC"
+        ],
+        "expected": "BANC",
+        "explanation": "\"BANC\" has an \"A\", a \"B\" and a \"C\", and no shorter window of s does."
+      },
+      {
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": "a",
+        "explanation": "The whole string is the answer."
+      },
+      {
+        "args": [
+          "a",
+          "aa"
+        ],
+        "expected": "",
+        "explanation": "t needs two \"a\"s but s only has one, so there is no valid window."
+      }
+    ],
+    "constraints": [
+      "m == s.length, n == t.length",
+      "1 ≤ m, n ≤ 10⁵",
+      "`s` and `t` contain uppercase and lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        pass\n",
+  "fn": "minWindow",
+  "tests": [
+    {
+      "args": [
+        "ADOBECODEBANC",
+        "ABC"
+      ],
+      "expected": "BANC"
+    },
+    {
+      "args": [
+        "a",
+        "a"
+      ],
+      "expected": "a"
+    },
+    {
+      "args": [
+        "a",
+        "aa"
+      ],
+      "expected": ""
+    },
+    {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expected": ""
+    },
+    {
+      "args": [
+        "ab",
+        "b"
+      ],
+      "expected": "b"
+    },
+    {
+      "args": [
+        "bba",
+        "ab"
+      ],
+      "expected": "ba"
+    },
+    {
+      "args": [
+        "aaflslflsldkalskaaa",
+        "aaa"
+      ],
+      "expected": "aaa"
+    },
+    {
+      "args": [
+        "abc",
+        "cba"
+      ],
+      "expected": "abc"
+    },
+    {
+      "args": [
+        "aA",
+        "A"
+      ],
+      "expected": "A"
+    },
+    {
+      "args": [
+        "xyzzyx",
+        "xx"
+      ],
+      "expected": "xyzzyx"
+    }
+  ],
+  "hints": [
+    "Try fixing a window and asking: does it contain all of t? How can you reuse work as the window moves?",
+    "Grow the right edge until the window covers t, then shrink the left edge as far as it can while still covering t. Each such moment is a candidate answer.",
+    "Pattern: variable-size sliding window with two count maps, plus a counter of how many distinct characters are fully satisfied, so \"is it valid?\" is O(1).",
+    "need = Counter(t); have = 0 satisfied chars. For r: add s[r]; if its count just reached need, have += 1. While have == len(need): record window if shorter; remove s[l]; if its count drops below need, have -= 1; l += 1."
+  ],
+  "brute": "class Solution:\n    def minWindow(self, s, t):\n        best = ''\n        for i in range(len(s)):\n            need = Counter(t)\n            missing = len(t)\n            for j in range(i, len(s)):\n                if need[s[j]] > 0:\n                    missing -= 1\n                need[s[j]] -= 1\n                if missing == 0:\n                    if not best or j - i + 1 < len(best):\n                        best = s[i:j + 1]\n                    break\n        return best",
+  "solution": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        need = Counter(t)\n        window = defaultdict(int)\n        have, required = 0, len(need)\n        best, best_len = (0, 0), float('inf')\n        l = 0\n        for r, c in enumerate(s):\n            window[c] += 1\n            if c in need and window[c] == need[c]:\n                have += 1\n            while have == required:\n                if r - l + 1 < best_len:\n                    best, best_len = (l, r), r - l + 1\n                window[s[l]] -= 1\n                if s[l] in need and window[s[l]] < need[s[l]]:\n                    have -= 1\n                l += 1\n        l, r = best\n        return s[l:r + 1] if best_len != float('inf') else ''",
+  "lineNotes": {
+    "5": "required = distinct characters in t; have = how many of them the window already has enough of.",
+    "10": "Count a character as satisfied exactly once, at the moment it reaches its quota.",
+    "12": "The window covers t, so try to shrink it from the left.",
+    "13": "Every valid window is a candidate; keep the shortest.",
+    "16": "Removing s[l] dropped below its quota, so the window stops being valid.",
+    "20": "If no window was ever valid, return the empty string."
+  },
+  "complexity": {
+    "time": "O(m + n)",
+    "space": "O(m + n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'\n        return [rand_str(rng, 100000, letters), rand_str(rng, rng.randint(40, 80), letters)]\n    a = rng.choice(['ab', 'abc', 'abcd'])\n    return [rand_str(rng, rng.randint(1, 10), a), rand_str(rng, rng.randint(1, 4), a)]\n",
+  "checker": "def __check__(args, got, expected):\n    s, t = args\n    if not isinstance(got, str) or len(got) != len(expected):\n        return False\n    if expected == '':\n        return got == ''\n    return got in s and not (Counter(t) - Counter(got))\n"
+}

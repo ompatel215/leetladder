@@ -1,0 +1,156 @@
+{
+  "id": "interleaving-string",
+  "title": "Interleaving String",
+  "difficulty": "Medium",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/interleaving-string/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+interleaving+string",
+  "description": {
+    "statement": "Given three strings `s1`, `s2` and `s3`, decide whether `s3` can be built by **interleaving** `s1` and `s2`.\n\nInterleaving means splitting each of `s1` and `s2` into pieces and merging the pieces in alternating order, keeping each string's own characters in their original order. Put simply: walk through `s3` and assign every character to either `s1` or `s2`, so that the characters given to `s1` spell exactly `s1` and the ones given to `s2` spell exactly `s2`.\n\nReturn `true` if that's possible, otherwise `false`.",
+    "examples": [
+      {
+        "args": [
+          "aabcc",
+          "dbbca",
+          "aadbbcbcac"
+        ],
+        "expected": true,
+        "explanation": "Take \"aa\" from s1, \"dbbc\" from s2, \"bc\" from s1, \"a\" from s2 and \"c\" from s1."
+      },
+      {
+        "args": [
+          "aabcc",
+          "dbbca",
+          "aadbbbaccc"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "",
+          "",
+          ""
+        ],
+        "expected": true
+      }
+    ],
+    "constraints": [
+      "0 ≤ s1.length, s2.length ≤ 100",
+      "0 ≤ s3.length ≤ 200",
+      "All strings contain only lowercase English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:\n        pass\n",
+  "fn": "isInterleave",
+  "tests": [
+    {
+      "args": [
+        "aabcc",
+        "dbbca",
+        "aadbbcbcac"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "aabcc",
+        "dbbca",
+        "aadbbbaccc"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "",
+        "",
+        ""
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "",
+        "",
+        "a"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "abc",
+        "",
+        "abc"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "",
+        "abc",
+        "acb"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "a",
+        "b",
+        "ab"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "a",
+        "b",
+        "abc"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "ab",
+        "ab",
+        "abab"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "aa",
+        "ab",
+        "abaa"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "abc",
+        "def",
+        "abdecf"
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "If len(s3) isn't len(s1) + len(s2), the answer is immediately false. Otherwise, where can s3's first character come from?",
+    "Once you've used i characters of s1 and j of s2, the next character of s3 is s3[i + j]. The state is just (i, j).",
+    "Pattern: 2-D DP over (i, j). dp[i][j] = can s1[i:] and s2[j:] interleave into s3[i+j:]?",
+    "Fill from the bottom-right with dp[len1][len2] = True: dp[i][j] = (s1[i] == s3[i+j] and dp[i+1][j]) or (s2[j] == s3[i+j] and dp[i][j+1]). Return dp[0][0]."
+  ],
+  "brute": "class Solution:\n    def isInterleave(self, s1, s2, s3):\n        if len(s1) + len(s2) != len(s3):\n            return False\n        def go(i, j):\n            if i == len(s1) and j == len(s2):\n                return True\n            if i < len(s1) and s1[i] == s3[i + j] and go(i + 1, j):\n                return True\n            return j < len(s2) and s2[j] == s3[i + j] and go(i, j + 1)\n        return go(0, 0)",
+  "solution": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:\n        m, n = len(s1), len(s2)\n        if m + n != len(s3):\n            return False\n        dp = [[False] * (n + 1) for _ in range(m + 1)]\n        dp[m][n] = True\n        for i in range(m, -1, -1):\n            for j in range(n, -1, -1):\n                if i < m and s1[i] == s3[i + j] and dp[i + 1][j]:\n                    dp[i][j] = True\n                if j < n and s2[j] == s3[i + j] and dp[i][j + 1]:\n                    dp[i][j] = True\n        return dp[0][0]",
+  "lineNotes": {
+    "4": "Lengths must add up, or some character is left over or missing.",
+    "7": "Both strings used up: the empty suffixes interleave trivially.",
+    "8": "Go backwards so dp[i + 1][j] and dp[i][j + 1] are ready.",
+    "10": "Give s3[i + j] to s1 if it matches and the rest still works.",
+    "12": "Or give it to s2.",
+    "14": "dp[0][0] covers all three full strings."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        k = rng.randint(150, 199)\n        return ['a' * 100, 'a' * 100, 'a' * k + 'b' + 'a' * (199 - k)]\n    s1 = rand_str(rng, rng.randint(0, 5), 'ab')\n    s2 = rand_str(rng, rng.randint(0, 5), 'ab')\n    r = rng.random()\n    if r < 0.5:\n        i = j = 0\n        out = []\n        while i < len(s1) or j < len(s2):\n            if j == len(s2) or (i < len(s1) and rng.random() < 0.5):\n                out.append(s1[i]); i += 1\n            else:\n                out.append(s2[j]); j += 1\n        s3 = ''.join(out)\n    elif r < 0.8:\n        s3 = ''.join(rng.sample(s1 + s2, len(s1) + len(s2)))\n    else:\n        s3 = rand_str(rng, rng.randint(0, 10), 'ab')\n    return [s1, s2, s3]\n"
+}

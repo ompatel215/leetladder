@@ -1,0 +1,188 @@
+{
+  "id": "encode-and-decode-strings",
+  "title": "Encode and Decode Strings",
+  "difficulty": "Medium",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/encode-and-decode-strings/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+encode+and+decode+strings",
+  "description": {
+    "statement": "Build a `Codec` class that can pack a list of strings into **one** string and later unpack it back into the exact same list.\n\n- `encode(strs)` takes a list of strings and returns a single string.\n- `decode(s)` takes a string produced by `encode` and returns the original list.\n\nThe strings may contain **any** of the 256 ASCII characters, including digits, `#`, commas and spaces, so no character is safe to use as a plain separator. Don't rely on built-in serializers like `eval` or `json`; the point is to design the format yourself.\n\nThe judge checks that `decode(encode(strs))` gives back `strs` exactly.",
+    "examples": [
+      {
+        "args": [
+          [
+            "neet",
+            "code",
+            "love",
+            "you"
+          ]
+        ],
+        "expected": [
+          "neet",
+          "code",
+          "love",
+          "you"
+        ],
+        "explanation": "One possible encoding is \"4#neet4#code4#love3#you\", which decodes back to the same four strings."
+      },
+      {
+        "args": [
+          [
+            "we",
+            "say",
+            ":",
+            "yes"
+          ]
+        ],
+        "expected": [
+          "we",
+          "say",
+          ":",
+          "yes"
+        ]
+      },
+      {
+        "args": [
+          [
+            ""
+          ]
+        ],
+        "expected": [
+          ""
+        ],
+        "explanation": "A list holding one empty string must not come back as an empty list."
+      }
+    ],
+    "constraints": [
+      "0 ≤ strs.length < 200",
+      "0 ≤ strs[i].length < 200",
+      "`strs[i]` can contain any of the 256 ASCII characters"
+    ]
+  },
+  "starter": "class Codec:\n    def encode(self, strs: List[str]) -> str:\n        pass\n\n    def decode(self, s: str) -> List[str]:\n        pass\n",
+  "fn": "Codec",
+  "prelude": "def __invoke__(Codec, args):\n    encoded = Codec().encode(args[0])\n    assert isinstance(encoded, str), 'encode must return a str'\n    return Codec().decode(encoded)\n",
+  "tests": [
+    {
+      "args": [
+        [
+          "neet",
+          "code",
+          "love",
+          "you"
+        ]
+      ],
+      "expected": [
+        "neet",
+        "code",
+        "love",
+        "you"
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          ""
+        ]
+      ],
+      "expected": [
+        ""
+      ]
+    },
+    {
+      "args": [
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "expected": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "args": [
+        [
+          "#",
+          "4#ab",
+          "12#3",
+          "##"
+        ]
+      ],
+      "expected": [
+        "#",
+        "4#ab",
+        "12#3",
+        "##"
+      ]
+    },
+    {
+      "args": [
+        [
+          "abcdefghijklmnop",
+          "x"
+        ]
+      ],
+      "expected": [
+        "abcdefghijklmnop",
+        "x"
+      ]
+    },
+    {
+      "args": [
+        [
+          "a,b",
+          " ",
+          "a b,c"
+        ]
+      ],
+      "expected": [
+        "a,b",
+        " ",
+        "a b,c"
+      ]
+    },
+    {
+      "args": [
+        [
+          "\u0000ÿ",
+          "\n\t"
+        ]
+      ],
+      "expected": [
+        "\u0000ÿ",
+        "\n\t"
+      ]
+    }
+  ],
+  "hints": [
+    "Joining with a separator like `,` breaks as soon as a string contains that separator. What extra information would make the split unambiguous?",
+    "If you knew how long the next string is, you could read exactly that many characters, no matter what they are.",
+    "Pattern: length-prefix encoding (like how network protocols frame messages). Write each string as its length, a delimiter, then the string.",
+    "encode: join f'{len(s)}#{s}'. decode: i = 0; while i < len(s): j = index of '#' from i; n = int(s[i:j]); take s[j+1 : j+1+n]; i = j+1+n."
+  ],
+  "solution": "class Codec:\n    def encode(self, strs: List[str]) -> str:\n        return ''.join(f'{len(s)}#{s}' for s in strs)\n\n    def decode(self, s: str) -> List[str]:\n        res, i = [], 0\n        while i < len(s):\n            j = s.index('#', i)\n            n = int(s[i:j])\n            res.append(s[j + 1:j + 1 + n])\n            i = j + 1 + n\n        return res",
+  "brute": "class Codec:\n    def encode(self, strs):\n        # every string becomes '.' + the hex of its bytes; hex never contains '.'\n        return ''.join('.' + s.encode('latin-1').hex() for s in strs)\n\n    def decode(self, s):\n        return [bytes.fromhex(h).decode('latin-1') for h in s.split('.')[1:]]",
+  "lineNotes": {
+    "3": "Length first, then '#', then the raw string. The string itself is never scanned, so any '#' inside it is harmless.",
+    "7": "Each loop reads one whole length#string chunk.",
+    "8": "The first '#' after i must end the length, because the length is only digits.",
+    "9": "Lengths can have several digits (e.g. 12), so read up to the '#', not just one character.",
+    "10": "Slice exactly n characters, whatever they are.",
+    "11": "Jump to the start of the next chunk."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        chars = ''.join(map(chr, range(256)))\n        return [[rand_str(rng, rng.randint(0, 199), chars) for _ in range(199)]]\n    return [[rand_str(rng, rng.randint(0, 4), 'a#1, 2\\x00\\xff') for _ in range(rng.randint(0, 5))]]\n"
+}

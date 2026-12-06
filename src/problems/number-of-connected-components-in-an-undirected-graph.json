@@ -1,0 +1,228 @@
+{
+  "id": "number-of-connected-components-in-an-undirected-graph",
+  "title": "Number of Connected Components in an Undirected Graph",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+number+of+connected+components+in+an+undirected+graph",
+  "description": {
+    "statement": "You have `n` nodes labelled `0` to `n - 1` and a list of undirected `edges`, where `[a, b]` connects nodes `a` and `b`.\n\nReturn the number of **connected components**: groups of nodes that can reach each other through edges. A node with no edges is a component on its own.",
+    "examples": [
+      {
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 2,
+        "explanation": "{0, 1, 2} and {3, 4}."
+      },
+      {
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 1,
+        "explanation": "One long chain links every node."
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 2000",
+      "1 ≤ edges.length ≤ 5000",
+      "edges[i].length == 2",
+      "0 ≤ aᵢ ≤ bᵢ < n",
+      "aᵢ ≠ bᵢ",
+      "No repeated edges"
+    ]
+  },
+  "starter": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:\n        pass\n",
+  "fn": "countComponents",
+  "tests": [
+    {
+      "args": [
+        2,
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        3,
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        6,
+        [
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        6,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        5,
+        [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        7,
+        [
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "hints": [
+    "Start by assuming every node is its own component. What happens to the count when an edge joins two of them?",
+    "An edge reduces the count by one only if its two ends were in different components so far.",
+    "Pattern: union-find (disjoint set union) with path compression and union by rank. DFS/BFS works too.",
+    "res = n. For each edge, find both roots; if they differ, attach the smaller tree under the larger and res -= 1. Return res."
+  ],
+  "brute": "class Solution:\n    def countComponents(self, n, edges):\n        adj = [[] for _ in range(n)]\n        for a, b in edges:\n            adj[a].append(b)\n            adj[b].append(a)\n        count = 0\n        for start in range(n):\n            # explore start's component from scratch; count it only if start is its smallest node\n            seen, stack = {start}, [start]\n            while stack:\n                for nb in adj[stack.pop()]:\n                    if nb not in seen:\n                        seen.add(nb)\n                        stack.append(nb)\n            if min(seen) == start:\n                count += 1\n        return count",
+  "solution": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:\n        par = list(range(n))\n        rank = [1] * n\n\n        def find(x):\n            while x != par[x]:\n                par[x] = par[par[x]]\n                x = par[x]\n            return x\n\n        def union(a, b):\n            ra, rb = find(a), find(b)\n            if ra == rb:\n                return 0\n            if rank[ra] < rank[rb]:\n                ra, rb = rb, ra\n            par[rb] = ra\n            rank[ra] += rank[rb]\n            return 1\n\n        res = n\n        for a, b in edges:\n            res -= union(a, b)\n        return res",
+  "lineNotes": {
+    "3": "Every node starts as the root of its own one-node set.",
+    "8": "Path compression: point x at its grandparent so later finds are shorter.",
+    "14": "Already in the same component; this edge merges nothing.",
+    "16": "Union by size: hang the smaller tree under the bigger one to keep trees shallow.",
+    "22": "Begin with n separate components.",
+    "24": "Each successful merge removes exactly one component."
+  },
+  "complexity": {
+    "time": "O(V + E·α(V))",
+    "space": "O(V)"
+  },
+  "generator": "def gen(rng, big):\n    n = 2000 if big else rng.randint(2, 8)\n    edges = set()\n    if big:  # a few long, stringy components (one BFS per node is then slow)\n        for i in range(1, n):\n            if rng.random() < 0.998:\n                edges.add((rng.randint(max(0, i - 3), i - 1), i))\n    else:\n        for _ in range(rng.randint(1, 8)):\n            edges.add(tuple(sorted(rng.sample(range(n), 2))))\n    edges = [list(e) for e in edges]\n    rng.shuffle(edges)\n    return [n, edges]\n"
+}

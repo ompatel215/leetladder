@@ -1,0 +1,180 @@
+{
+  "id": "koko-eating-bananas",
+  "title": "Koko Eating Bananas",
+  "difficulty": "Medium",
+  "pattern": "binary-search",
+  "leetcodeUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+koko+eating+bananas",
+  "description": {
+    "statement": "Koko has `piles` of bananas, where `piles[i]` is the size of pile `i`, and `h` hours before the guards return.\n\nShe picks an eating speed of `k` bananas per hour. Each hour she chooses one pile and eats `k` bananas from it. If the pile has fewer than `k` left, she finishes it and waits out the rest of that hour without eating more.\n\nReturn the **smallest whole number `k`** that lets her finish every pile within `h` hours.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            6,
+            7,
+            11
+          ],
+          8
+        ],
+        "expected": 4,
+        "explanation": "At speed 4 the piles take 1 + 2 + 2 + 3 = 8 hours. At speed 3 they would take 1 + 2 + 3 + 4 = 10 hours, which is too many."
+      },
+      {
+        "args": [
+          [
+            30,
+            11,
+            23,
+            4,
+            20
+          ],
+          5
+        ],
+        "expected": 30,
+        "explanation": "With one hour per pile, she must finish the biggest pile (30) in a single hour."
+      },
+      {
+        "args": [
+          [
+            30,
+            11,
+            23,
+            4,
+            20
+          ],
+          6
+        ],
+        "expected": 23
+      }
+    ],
+    "constraints": [
+      "1 ≤ piles.length ≤ 10⁴",
+      "piles.length ≤ h ≤ 10⁹",
+      "1 ≤ piles[i] ≤ 10⁹"
+    ]
+  },
+  "starter": "class Solution:\n    def minEatingSpeed(self, piles: List[int], h: int) -> int:\n        pass\n",
+  "fn": "minEatingSpeed",
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          6,
+          7,
+          11
+        ],
+        8
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          30,
+          11,
+          23,
+          4,
+          20
+        ],
+        5
+      ],
+      "expected": 30
+    },
+    {
+      "args": [
+        [
+          30,
+          11,
+          23,
+          4,
+          20
+        ],
+        6
+      ],
+      "expected": 23
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1000000000
+        ],
+        2
+      ],
+      "expected": 500000000
+    },
+    {
+      "args": [
+        [
+          312884470
+        ],
+        968709470
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          5,
+          5
+        ],
+        3
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          5,
+          5,
+          5
+        ],
+        15
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          2,
+          2
+        ],
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "Trying k = 1, 2, 3, ... works but can take a billion steps. What do you notice about \"can she finish at speed k?\" as k grows?",
+    "If speed k is fast enough, every faster speed is too. So the answers form a run of \"no\"s followed by \"yes\"es, and you want the first \"yes\".",
+    "Pattern: binary search on the answer. k ranges from 1 to max(piles); checking one k costs O(n).",
+    "l, r = 1, max(piles); while l < r: k = (l + r) // 2; hours = sum(ceil(p / k)); if hours <= h: r = k else l = k + 1. Return l."
+  ],
+  "brute": "class Solution:\n    def minEatingSpeed(self, piles, h):\n        k = 1\n        while sum((p + k - 1) // k for p in piles) > h:\n            k += 1\n        return k",
+  "solution": "class Solution:\n    def minEatingSpeed(self, piles: List[int], h: int) -> int:\n        l, r = 1, max(piles)\n        while l < r:\n            k = (l + r) // 2\n            hours = sum((p + k - 1) // k for p in piles)\n            if hours <= h:\n                r = k\n            else:\n                l = k + 1\n        return l",
+  "lineNotes": {
+    "3": "Speed max(piles) always works (one hour per pile, and h ≥ number of piles), so the answer is in [1, max].",
+    "5": "Try the middle speed.",
+    "6": "(p + k - 1) // k is ceil(p / k) using integers only: the hours one pile takes.",
+    "8": "k is fast enough, but something slower might be too; keep k in range.",
+    "10": "k is too slow, and so is every speed below it.",
+    "11": "l == r: the smallest speed that works."
+  },
+  "complexity": {
+    "time": "O(n · log(max))",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 10000\n        piles = rand_ints(rng, n, 1, 10**9)\n        return [piles, rng.randint(n, 2 * n)]\n    n = rng.randint(1, 5)\n    return [rand_ints(rng, n, 1, 12), rng.randint(n, n + 10)]\n"
+}

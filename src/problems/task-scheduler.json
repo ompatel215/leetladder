@@ -1,0 +1,199 @@
+{
+  "id": "task-scheduler",
+  "title": "Task Scheduler",
+  "difficulty": "Medium",
+  "pattern": "heap-priority-queue",
+  "leetcodeUrl": "https://leetcode.com/problems/task-scheduler/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+task+scheduler",
+  "description": {
+    "statement": "A CPU has a list of `tasks` to run, each labeled with a capital letter. Every task takes exactly one time unit, and in each unit the CPU either runs one task or sits idle.\n\nThere's a cooldown rule: after running a task with some label, the CPU must wait at least `n` units before running another task with the **same** label. Tasks can be done in any order.\n\nReturn the **minimum** number of time units needed to finish all the tasks.",
+    "examples": [
+      {
+        "args": [
+          [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          2
+        ],
+        "expected": 8,
+        "explanation": "One best order is A → B → idle → A → B → idle → A → B. Each A is 3 units after the previous A, and the same for B."
+      },
+      {
+        "args": [
+          [
+            "A",
+            "C",
+            "A",
+            "B",
+            "D",
+            "B"
+          ],
+          1
+        ],
+        "expected": 6,
+        "explanation": "A → B → C → D → A → B works with no idle time."
+      },
+      {
+        "args": [
+          [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          3
+        ],
+        "expected": 10,
+        "explanation": "A → B → idle → idle → A → B → idle → idle → A → B."
+      }
+    ],
+    "constraints": [
+      "1 ≤ tasks.length ≤ 10⁴",
+      "`tasks[i]` is an uppercase English letter",
+      "0 ≤ n ≤ 100"
+    ]
+  },
+  "starter": "class Solution:\n    def leastInterval(self, tasks: List[str], n: int) -> int:\n        pass\n",
+  "fn": "leastInterval",
+  "tests": [
+    {
+      "args": [
+        [
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B"
+        ],
+        2
+      ],
+      "expected": 8
+    },
+    {
+      "args": [
+        [
+          "A",
+          "C",
+          "A",
+          "B",
+          "D",
+          "B"
+        ],
+        1
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B"
+        ],
+        3
+      ],
+      "expected": 10
+    },
+    {
+      "args": [
+        [
+          "A"
+        ],
+        100
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          "A",
+          "A",
+          "A"
+        ],
+        0
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          "A",
+          "A",
+          "A"
+        ],
+        2
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        2
+      ],
+      "expected": 16
+    },
+    {
+      "args": [
+        [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        4
+      ],
+      "expected": 10
+    }
+  ],
+  "hints": [
+    "Which tasks are the troublemakers? Think about the label that appears most often.",
+    "Greedy: whenever the CPU is free, run the available task with the most copies left. Tasks that just ran wait in line until their cooldown ends.",
+    "Pattern: max-heap of remaining counts, plus a queue of (count, time it becomes available) for tasks cooling down.",
+    "Each tick: time += 1; if the heap is empty jump time to q[0]'s ready time, else pop, decrement, and queue it for time + n if anything is left. Then move a ready task from the queue back to the heap."
+  ],
+  "brute": "class Solution:\n    def leastInterval(self, tasks, n):\n        count = Counter(tasks)\n        ready = {t: 0 for t in count}\n        time = 0\n        while count:\n            best = None\n            for t in count:\n                if ready[t] <= time and (best is None or count[t] > count[best]):\n                    best = t\n            if best is not None:\n                count[best] -= 1\n                ready[best] = time + n + 1\n                if count[best] == 0:\n                    del count[best]\n            time += 1\n        return time",
+  "solution": "class Solution:\n    def leastInterval(self, tasks: List[str], n: int) -> int:\n        count = Counter(tasks)\n        maxHeap = [-cnt for cnt in count.values()]\n        heapq.heapify(maxHeap)\n        time = 0\n        q = deque()  # pairs of [-cnt, idleTime]\n        while maxHeap or q:\n            time += 1\n            if not maxHeap:\n                time = q[0][1]\n            else:\n                cnt = 1 + heapq.heappop(maxHeap)\n                if cnt:\n                    q.append([cnt, time + n])\n            if q and q[0][1] == time:\n                heapq.heappush(maxHeap, q.popleft()[0])\n        return time",
+  "lineNotes": {
+    "4": "Only the counts matter, not the labels. Negate them for a max-heap.",
+    "7": "Tasks cooling down, in the order they become available again.",
+    "10": "Nothing is runnable: skip the idle stretch straight to the next ready time.",
+    "13": "Run the task with the most copies left (counts are negative, so +1 means one fewer).",
+    "15": "It can't run again until time + n.",
+    "16": "Its cooldown is over, so it's back in the running."
+  },
+  "complexity": {
+    "time": "O(t·log 26) = O(t)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'\n        heavy = rng.choice(letters)\n        tasks = [heavy if rng.random() < 0.3 else rng.choice(letters) for _ in range(10000)]\n        return [tasks, 100]\n    m = rng.randint(1, 10)\n    return [[rng.choice('ABCD') for _ in range(m)], rng.randint(0, 4)]\n"
+}

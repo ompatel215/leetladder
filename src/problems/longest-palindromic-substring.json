@@ -1,0 +1,109 @@
+{
+  "id": "longest-palindromic-substring",
+  "title": "Longest Palindromic Substring",
+  "difficulty": "Medium",
+  "pattern": "1-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-palindromic-substring/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+longest+palindromic+substring",
+  "description": {
+    "statement": "Given a string `s`, return its **longest substring that reads the same forwards and backwards** (a palindrome).\n\nA substring is a contiguous run of characters. If several palindromic substrings share the maximum length, you may return any of them.",
+    "examples": [
+      {
+        "args": [
+          "babad"
+        ],
+        "expected": "bab",
+        "explanation": "\"aba\" is also a valid answer."
+      },
+      {
+        "args": [
+          "cbbd"
+        ],
+        "expected": "bb"
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 1000",
+      "s contains only digits and English letters"
+    ]
+  },
+  "starter": "class Solution:\n    def longestPalindrome(self, s: str) -> str:\n        pass\n",
+  "fn": "longestPalindrome",
+  "tests": [
+    {
+      "args": [
+        "babad"
+      ],
+      "expected": "bab"
+    },
+    {
+      "args": [
+        "cbbd"
+      ],
+      "expected": "bb"
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expected": "a"
+    },
+    {
+      "args": [
+        "ac"
+      ],
+      "expected": "a"
+    },
+    {
+      "args": [
+        "aaaa"
+      ],
+      "expected": "aaaa"
+    },
+    {
+      "args": [
+        "racecar"
+      ],
+      "expected": "racecar"
+    },
+    {
+      "args": [
+        "abacdfgdcaba"
+      ],
+      "expected": "aba"
+    },
+    {
+      "args": [
+        "xyzzyxq"
+      ],
+      "expected": "xyzzyx"
+    },
+    {
+      "args": [
+        "Aa1bb1aA"
+      ],
+      "expected": "Aa1bb1aA"
+    }
+  ],
+  "hints": [
+    "Checking every substring is O(n³). Every palindrome has a middle; could you build palindromes outward from it?",
+    "There are 2n − 1 possible middles: each character (odd length) and each gap between neighbors (even length).",
+    "Pattern: expand around center. Grow l and r outward while s[l] == s[r].",
+    "For each i, expand from (i, i) and from (i, i + 1); whenever r − l + 1 beats the best, remember s[l:r + 1]."
+  ],
+  "brute": "class Solution:\n    def longestPalindrome(self, s):\n        best = \"\"\n        for i in range(len(s)):\n            for j in range(i + 1, len(s) + 1):\n                if self.isPal(s, i, j - 1) and j - i > len(best):\n                    best = s[i:j]\n        return best\n\n    def isPal(self, s, l, r):\n        while l < r:\n            if s[l] != s[r]:\n                return False\n            l += 1\n            r -= 1\n        return True",
+  "solution": "class Solution:\n    def longestPalindrome(self, s: str) -> str:\n        res, resLen = \"\", 0\n        for i in range(len(s)):\n            for l, r in ((i, i), (i, i + 1)):\n                while l >= 0 and r < len(s) and s[l] == s[r]:\n                    if r - l + 1 > resLen:\n                        res, resLen = s[l:r + 1], r - l + 1\n                    l -= 1\n                    r += 1\n        return res",
+  "lineNotes": {
+    "4": "Every index is the middle of an odd palindrome and the left half of an even one's middle.",
+    "5": "(i, i) grows odd-length palindromes; (i, i + 1) grows even-length ones.",
+    "6": "Keep widening while we're in bounds and both ends match.",
+    "7": "s[l..r] is a palindrome here, so record it if it's the longest so far.",
+    "9": "Step outward on both sides."
+  },
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n = 1000\n        p = rng.choice([0.0, 0.002, 0.01])\n        return [''.join('b' if rng.random() < p else 'a' for _ in range(n))]\n    return [rand_str(rng, rng.randint(1, 10), rng.choice(['ab', 'abc']))]\n",
+  "checker": "\ndef __check__(args, got, expected):\n    s = args[0]\n    return isinstance(got, str) and len(got) == len(expected) and got in s and got == got[::-1]\n"
+}

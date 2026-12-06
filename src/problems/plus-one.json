@@ -1,0 +1,195 @@
+{
+  "id": "plus-one",
+  "title": "Plus One",
+  "difficulty": "Easy",
+  "pattern": "math-geometry",
+  "leetcodeUrl": "https://leetcode.com/problems/plus-one/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+plus+one",
+  "description": {
+    "statement": "A non-negative integer is stored as a list of its decimal digits, `digits`, with the most significant digit first. There are no leading zeros (except for the number 0 itself, which is `[0]`).\n\nAdd one to the number and return the result in the same digit-list form.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4
+        ],
+        "explanation": "123 + 1 = 124."
+      },
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          4,
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            9
+          ]
+        ],
+        "expected": [
+          1,
+          0
+        ],
+        "explanation": "9 + 1 = 10, so the answer gains a digit."
+      }
+    ],
+    "constraints": [
+      "1 ≤ digits.length ≤ 100",
+      "0 ≤ digits[i] ≤ 9",
+      "`digits` has no leading zeros"
+    ]
+  },
+  "starter": "class Solution:\n    def plusOne(self, digits: List[int]) -> List[int]:\n        pass\n",
+  "fn": "plusOne",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          9
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          0
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "expected": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          9,
+          9
+        ]
+      ],
+      "expected": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          8,
+          9,
+          9,
+          9
+        ]
+      ],
+      "expected": [
+        9,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "hints": [
+    "Do it the way you would on paper: start at the last digit.",
+    "Adding 1 to a digit below 9 just bumps it and you're done. A 9 becomes 0 and the 1 carries left.",
+    "Pattern: digit-by-digit carry, walking from the end of the list.",
+    "for i from len-1 down to 0: if digits[i] < 9: digits[i] += 1 and return digits; else digits[i] = 0. If the loop finishes, every digit was 9: return [1] + digits."
+  ],
+  "brute": "class Solution:\n    def plusOne(self, digits):\n        num = int(''.join(map(str, digits))) + 1\n        return [int(c) for c in str(num)]",
+  "solution": "class Solution:\n    def plusOne(self, digits: List[int]) -> List[int]:\n        for i in range(len(digits) - 1, -1, -1):\n            if digits[i] < 9:\n                digits[i] += 1\n                return digits\n            digits[i] = 0\n        return [1] + digits",
+  "lineNotes": {
+    "3": "Carries move right to left, so walk from the last digit.",
+    "4": "This digit can absorb the carry without overflowing.",
+    "6": "Nothing more to carry, so the digits to the left stay as they are.",
+    "7": "9 + 1 = 10: write 0 here and carry 1 to the next digit.",
+    "8": "Only reached when every digit was 9 (e.g. 999 → 1000)."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 100 if big else rng.randint(1, 6)\n    p9 = 0.3 if big else 0.6\n    digits = [9 if rng.random() < p9 else rng.randint(0, 9) for _ in range(n)]\n    if n > 1 and digits[0] == 0:\n        digits[0] = rng.randint(1, 9)\n    return [digits]\n"
+}

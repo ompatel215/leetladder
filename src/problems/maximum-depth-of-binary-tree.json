@@ -1,0 +1,158 @@
+{
+  "id": "maximum-depth-of-binary-tree",
+  "title": "Maximum Depth of Binary Tree",
+  "difficulty": "Easy",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+maximum+depth+of+binary+tree",
+  "description": {
+    "statement": "Given the `root` of a binary tree, return its **maximum depth**: how many nodes sit on the longest path that starts at the root and walks down to the farthest leaf.\n\nAn empty tree has depth `0`.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        ],
+        "expected": 3,
+        "explanation": "The longest root-to-leaf paths are 3 → 20 → 15 and 3 → 20 → 7, each with 3 nodes."
+      },
+      {
+        "args": [
+          [
+            1,
+            null,
+            2
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 10⁴",
+      "−100 ≤ Node.val ≤ 100"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def maxDepth(self, root: Optional[TreeNode]) -> int:\n        pass\n",
+  "fn": "maxDepth",
+  "adapt": {
+    "args": [
+      "tree"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          null,
+          null,
+          null,
+          4,
+          null,
+          5
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          -5,
+          -3
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "The depth of a tree depends on the depths of its two subtrees. How?",
+    "A tree is one node taller than the taller of its two subtrees; an empty tree has depth 0.",
+    "Pattern: recursive DFS (post-order). BFS that counts levels works too.",
+    "if not root: return 0; return 1 + max(maxDepth(root.left), maxDepth(root.right))."
+  ],
+  "brute": "class Solution:\n    def maxDepth(self, root):\n        # BFS: count how many levels we pass through\n        depth, level = 0, [root] if root else []\n        while level:\n            depth += 1\n            level = [c for n in level for c in (n.left, n.right) if c]\n        return depth",
+  "solution": "class Solution:\n    def maxDepth(self, root: Optional[TreeNode]) -> int:\n        if not root:\n            return 0\n        return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))",
+  "lineNotes": {
+    "3": "Base case: an empty subtree adds no depth.",
+    "5": "This node (1) plus whichever subtree goes deeper."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 10000 if big else rng.randint(0, 12))]\n"
+}

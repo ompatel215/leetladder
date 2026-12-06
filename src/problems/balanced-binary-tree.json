@@ -1,0 +1,181 @@
+{
+  "id": "balanced-binary-tree",
+  "title": "Balanced Binary Tree",
+  "difficulty": "Easy",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/balanced-binary-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+balanced+binary+tree",
+  "description": {
+    "statement": "Given the `root` of a binary tree, decide whether it is **height-balanced**.\n\nA tree is height-balanced when, at **every** node, the heights of the left and right subtrees differ by at most 1. An empty tree is balanced.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        ],
+        "expected": true,
+        "explanation": "At the root the subtrees have heights 1 and 2; every other node is also within 1."
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            2,
+            3,
+            3,
+            null,
+            null,
+            4,
+            4
+          ]
+        ],
+        "expected": false,
+        "explanation": "At the root the left subtree has height 3 but the right only 1."
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": true
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 5000",
+      "−10⁴ ≤ Node.val ≤ 10⁴"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        pass\n",
+  "fn": "isBalanced",
+  "adapt": {
+    "args": [
+      "tree"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          2,
+          3,
+          3,
+          null,
+          null,
+          4,
+          4
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          null,
+          3
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          2,
+          3,
+          null,
+          null,
+          3,
+          4,
+          null,
+          null,
+          4
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          null,
+          8
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "hints": [
+    "Checking only the root isn't enough: every node must be balanced.",
+    "Computing height separately at each node repeats work. Can one pass return the height *and* report imbalance?",
+    "Pattern: post-order DFS with a sentinel (return -1 for 'unbalanced').",
+    "height(node): 0 for None; l, r = height(left), height(right); if l < 0 or r < 0 or |l - r| > 1 return -1; else return 1 + max(l, r). Answer: height(root) >= 0."
+  ],
+  "brute": "class Solution:\n    def isBalanced(self, root):\n        # Top-down: recompute heights at every node, O(n·h)\n        def height(node):\n            return 0 if not node else 1 + max(height(node.left), height(node.right))\n\n        if not root:\n            return True\n        return (abs(height(root.left) - height(root.right)) <= 1\n                and self.isBalanced(root.left) and self.isBalanced(root.right))",
+  "solution": "class Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        def height(node):\n            if not node:\n                return 0\n            left, right = height(node.left), height(node.right)\n            if left < 0 or right < 0 or abs(left - right) > 1:\n                return -1\n            return 1 + max(left, right)\n\n        return height(root) >= 0",
+  "lineNotes": {
+    "5": "An empty subtree is balanced with height 0.",
+    "6": "Post-order: measure both children before judging this node.",
+    "7": "Any imbalance below, or here, poisons the whole tree.",
+    "8": "-1 is a sentinel meaning 'unbalanced', so we never need a second pass.",
+    "11": "Balanced exactly when no sentinel came back."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    if not big and rng.random() < 0.3:\n        return [rand_tree(rng, rng.randint(0, 10), -5, 5)]\n    # random AVL-shaped tree; with probability p a node gets children of heights h-1 and h-3 (unbalanced)\n    h = 12 if big else rng.randint(0, 5)\n    p = rng.choice([0, 0.003]) if big else rng.choice([0, 0.3])\n    vals, L, R = [], [], []\n\n    def build(h):\n        if h <= 0:\n            return -1\n        i = len(vals)\n        vals.append(rng.randint(-10**4, 10**4))\n        L.append(-1)\n        R.append(-1)\n        if h >= 3 and rng.random() < p:\n            a, b = h - 1, h - 3\n        else:\n            a, b = rng.choice([(h - 1, h - 1), (h - 1, h - 2)])\n        if rng.random() < 0.5:\n            a, b = b, a\n        L[i] = build(a)\n        R[i] = build(b)\n        return i\n\n    build(h)\n    return [_level_order(vals, L, R) if vals else []]\n"
+}

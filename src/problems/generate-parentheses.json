@@ -1,0 +1,300 @@
+{
+  "id": "generate-parentheses",
+  "title": "Generate Parentheses",
+  "difficulty": "Medium",
+  "pattern": "stack",
+  "leetcodeUrl": "https://leetcode.com/problems/generate-parentheses/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+generate+parentheses",
+  "description": {
+    "statement": "Given an integer `n`, return **every** string made of `n` pairs of parentheses that is well-formed (each `(` is closed by a matching `)` later on, and no `)` appears without an open `(` before it).\n\nYou may return the strings in any order.",
+    "examples": [
+      {
+        "args": [
+          3
+        ],
+        "expected": [
+          "((()))",
+          "(()())",
+          "(())()",
+          "()(())",
+          "()()()"
+        ],
+        "explanation": "These are all five balanced strings with three pairs."
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": [
+          "()"
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ n ≤ 8"
+    ]
+  },
+  "starter": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        pass\n",
+  "fn": "generateParenthesis",
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expected": [
+        "()"
+      ]
+    },
+    {
+      "args": [
+        2
+      ],
+      "expected": [
+        "(())",
+        "()()"
+      ]
+    },
+    {
+      "args": [
+        3
+      ],
+      "expected": [
+        "((()))",
+        "(()())",
+        "(())()",
+        "()(())",
+        "()()()"
+      ]
+    },
+    {
+      "args": [
+        4
+      ],
+      "expected": [
+        "(((())))",
+        "((()()))",
+        "((())())",
+        "((()))()",
+        "(()(()))",
+        "(()()())",
+        "(()())()",
+        "(())(())",
+        "(())()()",
+        "()((()))",
+        "()(()())",
+        "()(())()",
+        "()()(())",
+        "()()()()"
+      ]
+    },
+    {
+      "args": [
+        5
+      ],
+      "expected": [
+        "((((()))))",
+        "(((()())))",
+        "(((())()))",
+        "(((()))())",
+        "(((())))()",
+        "((()(())))",
+        "((()()()))",
+        "((()())())",
+        "((()()))()",
+        "((())(()))",
+        "((())()())",
+        "((())())()",
+        "((()))(())",
+        "((()))()()",
+        "(()((())))",
+        "(()(()()))",
+        "(()(())())",
+        "(()(()))()",
+        "(()()(()))",
+        "(()()()())",
+        "(()()())()",
+        "(()())(())",
+        "(()())()()",
+        "(())((()))",
+        "(())(()())",
+        "(())(())()",
+        "(())()(())",
+        "(())()()()",
+        "()(((())))",
+        "()((()()))",
+        "()((())())",
+        "()((()))()",
+        "()(()(()))",
+        "()(()()())",
+        "()(()())()",
+        "()(())(())",
+        "()(())()()",
+        "()()((()))",
+        "()()(()())",
+        "()()(())()",
+        "()()()(())",
+        "()()()()()"
+      ]
+    },
+    {
+      "args": [
+        6
+      ],
+      "expected": [
+        "(((((())))))",
+        "((((()()))))",
+        "((((())())))",
+        "((((()))()))",
+        "((((())))())",
+        "((((()))))()",
+        "(((()(()))))",
+        "(((()()())))",
+        "(((()())()))",
+        "(((()()))())",
+        "(((()())))()",
+        "(((())(())))",
+        "(((())()()))",
+        "(((())())())",
+        "(((())()))()",
+        "(((()))(()))",
+        "(((()))()())",
+        "(((()))())()",
+        "(((())))(())",
+        "(((())))()()",
+        "((()((()))))",
+        "((()(()())))",
+        "((()(())()))",
+        "((()(()))())",
+        "((()(())))()",
+        "((()()(())))",
+        "((()()()()))",
+        "((()()())())",
+        "((()()()))()",
+        "((()())(()))",
+        "((()())()())",
+        "((()())())()",
+        "((()()))(())",
+        "((()()))()()",
+        "((())((())))",
+        "((())(()()))",
+        "((())(())())",
+        "((())(()))()",
+        "((())()(()))",
+        "((())()()())",
+        "((())()())()",
+        "((())())(())",
+        "((())())()()",
+        "((()))((()))",
+        "((()))(()())",
+        "((()))(())()",
+        "((()))()(())",
+        "((()))()()()",
+        "(()(((()))))",
+        "(()((()())))",
+        "(()((())()))",
+        "(()((()))())",
+        "(()((())))()",
+        "(()(()(())))",
+        "(()(()()()))",
+        "(()(()())())",
+        "(()(()()))()",
+        "(()(())(()))",
+        "(()(())()())",
+        "(()(())())()",
+        "(()(()))(())",
+        "(()(()))()()",
+        "(()()((())))",
+        "(()()(()()))",
+        "(()()(())())",
+        "(()()(()))()",
+        "(()()()(()))",
+        "(()()()()())",
+        "(()()()())()",
+        "(()()())(())",
+        "(()()())()()",
+        "(()())((()))",
+        "(()())(()())",
+        "(()())(())()",
+        "(()())()(())",
+        "(()())()()()",
+        "(())(((())))",
+        "(())((()()))",
+        "(())((())())",
+        "(())((()))()",
+        "(())(()(()))",
+        "(())(()()())",
+        "(())(()())()",
+        "(())(())(())",
+        "(())(())()()",
+        "(())()((()))",
+        "(())()(()())",
+        "(())()(())()",
+        "(())()()(())",
+        "(())()()()()",
+        "()((((()))))",
+        "()(((()())))",
+        "()(((())()))",
+        "()(((()))())",
+        "()(((())))()",
+        "()((()(())))",
+        "()((()()()))",
+        "()((()())())",
+        "()((()()))()",
+        "()((())(()))",
+        "()((())()())",
+        "()((())())()",
+        "()((()))(())",
+        "()((()))()()",
+        "()(()((())))",
+        "()(()(()()))",
+        "()(()(())())",
+        "()(()(()))()",
+        "()(()()(()))",
+        "()(()()()())",
+        "()(()()())()",
+        "()(()())(())",
+        "()(()())()()",
+        "()(())((()))",
+        "()(())(()())",
+        "()(())(())()",
+        "()(())()(())",
+        "()(())()()()",
+        "()()(((())))",
+        "()()((()()))",
+        "()()((())())",
+        "()()((()))()",
+        "()()(()(()))",
+        "()()(()()())",
+        "()()(()())()",
+        "()()(())(())",
+        "()()(())()()",
+        "()()()((()))",
+        "()()()(()())",
+        "()()()(())()",
+        "()()()()(())",
+        "()()()()()()"
+      ]
+    }
+  ],
+  "hints": [
+    "How would you build a valid string one character at a time? When is adding \"(\" allowed? When is \")\" allowed?",
+    "You can add \"(\" while you have used fewer than n of them. You can add \")\" only while it has an unmatched \"(\" to close, i.e. closed < opened.",
+    "Pattern: backtracking. Keep the string under construction (a stack of characters) and counts of open and closed parentheses.",
+    "def bt(open, closed): if open == closed == n: save; if open < n: push \"(\", bt(open+1, closed), pop; if closed < open: push \")\", bt(open, closed+1), pop."
+  ],
+  "brute": "class Solution:\n    def generateParenthesis(self, n):\n        out = []\n        for mask in range(1 << (2 * n)):\n            s = ''.join('(' if mask >> i & 1 else ')' for i in range(2 * n))\n            depth = 0\n            for c in s:\n                depth += 1 if c == '(' else -1\n                if depth < 0:\n                    break\n            if depth == 0:\n                out.append(s)\n        return out",
+  "solution": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        stack, out = [], []\n\n        def backtrack(opened, closed):\n            if opened == closed == n:\n                out.append(''.join(stack))\n                return\n            if opened < n:\n                stack.append('(')\n                backtrack(opened + 1, closed)\n                stack.pop()\n            if closed < opened:\n                stack.append(')')\n                backtrack(opened, closed + 1)\n                stack.pop()\n\n        backtrack(0, 0)\n        return out",
+  "lineNotes": {
+    "3": "stack holds the string being built; out collects finished strings.",
+    "6": "All n pairs placed and every one closed: a complete valid string.",
+    "9": "We can still open a new pair.",
+    "12": "Undo the choice so the next branch starts from the same prefix.",
+    "13": "Only close when there is an unmatched \"(\", so the prefix never goes invalid."
+  },
+  "complexity": {
+    "time": "O(4ⁿ / √n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    return [8 if big else rng.randint(1, 5)]\n",
+  "compare": "sorted"
+}

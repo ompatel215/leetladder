@@ -1,0 +1,363 @@
+{
+  "id": "copy-list-with-random-pointer",
+  "title": "Copy List with Random Pointer",
+  "difficulty": "Medium",
+  "pattern": "linked-list",
+  "leetcodeUrl": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+copy+list+with+random+pointer",
+  "description": {
+    "statement": "Each node of this linked list has a `next` pointer and an extra `random` pointer, which can point to any node in the list or be `null`.\n\nBuild a **deep copy** of the list: a brand-new set of nodes with the same values, where every copied `next` and `random` pointer points to the matching copied node. No pointer in the copy may lead back into the original list, and the original must be left unchanged. Return the head of the copy.\n\nIn the examples, a list is written as `[val, random_index]` pairs, where `random_index` is the position (0-based) of the node that `random` points to, or `null`. Your method receives only the `head` node.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              7,
+              null
+            ],
+            [
+              13,
+              0
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            7,
+            null
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "explanation": "The copy has the same shape: node 13's random points to the copy of node 7, node 11's to the copy of node 1, and so on."
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              null
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              null
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            null
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            null
+          ]
+        ],
+        "explanation": "Equal values don't mean equal nodes, so copy by identity, not by value."
+      }
+    ],
+    "constraints": [
+      "0 ≤ n ≤ 1000",
+      "−10⁴ ≤ Node.val ≤ 10⁴",
+      "Node.random is `null` or points to a node in the list"
+    ]
+  },
+  "starter": "# Definition for a Node (already provided):\n# class Node:\n#     def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):\n#         self.val = int(x)\n#         self.next = next\n#         self.random = random\nclass Solution:\n    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':\n        pass\n",
+  "fn": "copyRandomList",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            7,
+            null
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          null
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            3,
+            null
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          3,
+          null
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          null
+        ]
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          [
+            5,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          null
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            -10000,
+            1
+          ],
+          [
+            10000,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          -10000,
+          1
+        ],
+        [
+          10000,
+          0
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "The trouble is that a random pointer can point to a node you haven't copied yet. How could you avoid that?",
+    "Do it in two passes: first create every copy, then wire up the pointers once all copies exist.",
+    "Pattern: a hash map from each original node to its copy.",
+    "Pass 1: for each node, map[node] = Node(node.val). Pass 2: map[node].next = map[node.next], map[node].random = map[node.random] (with map[None] = None). Return map[head]."
+  ],
+  "brute": "class Solution:\n    def copyRandomList(self, head):\n        olds = []\n        cur = head\n        while cur:\n            olds.append(cur)\n            cur = cur.next\n        copies = [Node(n.val) for n in olds]\n        for i, n in enumerate(olds):\n            if i + 1 < len(copies):\n                copies[i].next = copies[i + 1]\n            if n.random is not None:\n                j = 0\n                while olds[j] is not n.random:\n                    j += 1\n                copies[i].random = copies[j]\n        return copies[0] if copies else None",
+  "solution": "class Solution:\n    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':\n        old_to_copy = {None: None}\n        cur = head\n        while cur:\n            old_to_copy[cur] = Node(cur.val)\n            cur = cur.next\n        cur = head\n        while cur:\n            copy = old_to_copy[cur]\n            copy.next = old_to_copy[cur.next]\n            copy.random = old_to_copy[cur.random]\n            cur = cur.next\n        return old_to_copy[head]",
+  "lineNotes": {
+    "3": "Mapping None to None means null pointers need no special case.",
+    "6": "Pass 1: make a copy of every node, no pointers yet.",
+    "11": "Pass 2: every copy exists now, so pointers can be looked up.",
+    "12": "The random target's copy, found in O(1).",
+    "14": "Works for an empty list too, thanks to the None entry."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    n = 1000 if big else rng.randint(0, 7)\n    hi = 10**4 if big else 3\n    return [[[rng.randint(-hi, hi), rng.choice([None, rng.randrange(n)])] for _ in range(n)]]\n",
+  "prelude": "\nclass Node:\n    def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):\n        self.val = int(x)\n        self.next = next\n        self.random = random\n\ndef __build_random_list(pairs):\n    nodes = [Node(v) for v, _ in pairs]\n    for i, (_, r) in enumerate(pairs):\n        if i + 1 < len(nodes):\n            nodes[i].next = nodes[i + 1]\n        nodes[i].random = None if r is None else nodes[r]\n    return nodes[0] if nodes else None, nodes\n\ndef __encode_random_list(head, limit):\n    nodes = []\n    while head is not None and len(nodes) <= limit:\n        nodes.append(head)\n        head = head.next\n    index = {id(n): i for i, n in enumerate(nodes)}\n    return nodes, [[n.val, None if n.random is None else index.get(id(n.random), 'outside the list')] for n in nodes]\n\ndef __invoke__(method, args):\n    pairs = args[0]\n    head, originals = __build_random_list(pairs)\n    copy = method(head)\n    nodes, out = __encode_random_list(copy, len(pairs) + 1)\n    if {id(n) for n in nodes} & {id(n) for n in originals}:\n        return 'the copy reuses nodes from the original list'\n    if __encode_random_list(head, len(pairs) + 1)[1] != pairs:\n        return 'the original list was modified'\n    return out\n"
+}

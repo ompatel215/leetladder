@@ -1,0 +1,201 @@
+{
+  "id": "product-of-array-except-self",
+  "title": "Product of Array Except Self",
+  "difficulty": "Medium",
+  "pattern": "arrays-hashing",
+  "leetcodeUrl": "https://leetcode.com/problems/product-of-array-except-self/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+product+of+array+except+self",
+  "description": {
+    "statement": "You're given an integer array `nums`. Build an array `answer` where `answer[i]` is the product of every element of `nums` **except** `nums[i]`.\n\nYour algorithm must run in **O(n)** time and must **not** use division.\n\nEvery prefix and suffix product is guaranteed to fit in a 32-bit integer.\n\nFollow-up: can you do it with O(1) extra space? (The output array doesn't count.)",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          24,
+          12,
+          8,
+          6
+        ],
+        "explanation": "answer[0] = 2·3·4 = 24, answer[1] = 1·3·4 = 12, and so on."
+      },
+      {
+        "args": [
+          [
+            -1,
+            1,
+            0,
+            -3,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          9,
+          0,
+          0
+        ],
+        "explanation": "Only the position of the 0 skips the 0, so it is the only non-zero answer."
+      }
+    ],
+    "constraints": [
+      "2 ≤ nums.length ≤ 10⁵",
+      "−30 ≤ nums[i] ≤ 30",
+      "Every prefix and suffix product of `nums` fits in a 32-bit integer"
+    ]
+  },
+  "starter": "class Solution:\n    def productExceptSelf(self, nums: List[int]) -> List[int]:\n        pass\n",
+  "fn": "productExceptSelf",
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        24,
+        12,
+        8,
+        6
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          1,
+          0,
+          -3,
+          3
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          4,
+          5
+        ]
+      ],
+      "expected": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        3,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          0,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        0,
+        30,
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ]
+      ],
+      "expected": [
+        24300000,
+        24300000,
+        24300000,
+        24300000,
+        24300000,
+        24300000
+      ]
+    }
+  ],
+  "hints": [
+    "Dividing the total product by nums[i] is off-limits (and breaks on zeros). What two pieces make up 'everything except i'?",
+    "answer[i] = (product of everything to the left of i) × (product of everything to the right of i).",
+    "Pattern: prefix and suffix products. One pass left-to-right, one pass right-to-left.",
+    "res = [1]*n; pre = 1; for i in range(n): res[i] = pre; pre *= nums[i]. Then suf = 1; for i from n-1 down: res[i] *= suf; suf *= nums[i]."
+  ],
+  "solution": "class Solution:\n    def productExceptSelf(self, nums: List[int]) -> List[int]:\n        res = [1] * len(nums)\n        prefix = 1\n        for i in range(len(nums)):\n            res[i] = prefix\n            prefix *= nums[i]\n        suffix = 1\n        for i in range(len(nums) - 1, -1, -1):\n            res[i] *= suffix\n            suffix *= nums[i]\n        return res",
+  "brute": "class Solution:\n    def productExceptSelf(self, nums):\n        res = []\n        for i in range(len(nums)):\n            prod = 1\n            for j in range(len(nums)):\n                if j != i:\n                    prod *= nums[j]\n            res.append(prod)\n        return res",
+  "lineNotes": {
+    "3": "The output array doubles as storage for the prefix products, so no extra arrays are needed.",
+    "6": "Store the product of everything strictly left of i, before including nums[i].",
+    "7": "Now fold nums[i] in, ready for position i + 1.",
+    "9": "Second pass goes right to left to collect suffix products.",
+    "10": "res[i] already holds the left product; multiply in everything to the right.",
+    "11": "Include nums[i] only after using suffix, so i never multiplies itself."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    if not big:\n        return [rand_ints(rng, rng.randint(2, 8), -3, 3)]\n    n = 100000\n    nums = [rng.choice((-1, 1)) for _ in range(n)]\n    # a few larger factors whose combined size stays under 2^31, so every prefix/suffix fits\n    prod = 1\n    while True:\n        f = rng.randint(2, 30)\n        if prod * f >= 2**31:\n            break\n        prod *= f\n        nums[rng.randrange(n)] = f * rng.choice((-1, 1))\n    for _ in range(rng.randint(0, 1)):\n        nums[rng.randrange(n)] = 0\n    return [nums]\n"
+}

@@ -1,0 +1,220 @@
+{
+  "id": "car-fleet",
+  "title": "Car Fleet",
+  "difficulty": "Medium",
+  "pattern": "stack",
+  "leetcodeUrl": "https://leetcode.com/problems/car-fleet/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+car+fleet",
+  "description": {
+    "statement": "There are `n` cars on a one-lane road, all driving toward the same destination at mile `target`. Car `i` starts at mile `position[i]` and drives at `speed[i]` miles per hour.\n\nCars can't pass each other. When a faster car catches up to a slower one ahead, it slows down and the two drive together, bumper to bumper, as one **fleet**. A fleet is one car or a group of cars moving at the same position and speed. If a car catches a fleet exactly at the destination, it still counts as part of that fleet.\n\nReturn the number of fleets that reach the destination.\n\nAll starting positions are different.",
+    "examples": [
+      {
+        "args": [
+          12,
+          [
+            10,
+            8,
+            0,
+            5,
+            3
+          ],
+          [
+            2,
+            4,
+            1,
+            1,
+            3
+          ]
+        ],
+        "expected": 3,
+        "explanation": "The cars at 10 and 8 meet exactly at mile 12 and arrive as one fleet. The car at 0 never catches anyone. The cars at 5 and 3 meet at mile 6 and finish together. That makes 3 fleets."
+      },
+      {
+        "args": [
+          10,
+          [
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": 1,
+        "explanation": "A single car is a single fleet."
+      },
+      {
+        "args": [
+          100,
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            1
+          ]
+        ],
+        "expected": 1,
+        "explanation": "The car at 0 catches the car at 2 at mile 4, and that pair catches the car at 4 at mile 10; all three arrive together."
+      }
+    ],
+    "constraints": [
+      "n == position.length == speed.length",
+      "1 ≤ n ≤ 10⁵",
+      "0 < target ≤ 10⁶",
+      "0 ≤ position[i] < target",
+      "All values of `position` are unique",
+      "0 < speed[i] ≤ 10⁶"
+    ]
+  },
+  "starter": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:\n        pass\n",
+  "fn": "carFleet",
+  "tests": [
+    {
+      "args": [
+        12,
+        [
+          10,
+          8,
+          0,
+          5,
+          3
+        ],
+        [
+          2,
+          4,
+          1,
+          1,
+          3
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        10,
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        100,
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          4,
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        10,
+        [
+          0,
+          4,
+          2
+        ],
+        [
+          2,
+          1,
+          3
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        10,
+        [
+          6,
+          8
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        10,
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        10,
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        10,
+        [
+          9,
+          0
+        ],
+        [
+          1000000,
+          1000000
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "Simulating the cars minute by minute is messy. What single number decides when each car would arrive if the road were empty?",
+    "Look at cars from closest-to-target to farthest. A car joins the fleet ahead if, driving alone, it would arrive no later than that fleet. Otherwise it starts a new, slower fleet.",
+    "Pattern: stack (monotonic). Sort by position descending and push arrival times; a time that isn't bigger than the top merges into that fleet.",
+    "pairs sorted by position, descending; for each: t = (target - p) / s; if stack is empty or t > stack[-1]: push t. Return len(stack)."
+  ],
+  "brute": "class Solution:\n    def carFleet(self, target, position, speed):\n        cars = sorted(zip(position, speed), reverse=True)\n        fleets = 0\n        for i, (p, s) in enumerate(cars):\n            caught = False\n            for q, v in cars[:i]:\n                if (target - q) * s >= (target - p) * v:\n                    caught = True\n                    break\n            if not caught:\n                fleets += 1\n        return fleets",
+  "solution": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:\n        cars = sorted(zip(position, speed), reverse=True)\n        stack = []\n        for p, s in cars:\n            time = (target - p) / s\n            if not stack or time > stack[-1]:\n                stack.append(time)\n        return len(stack)",
+  "lineNotes": {
+    "3": "Handle cars from the one nearest the target backward; only cars ahead can block you.",
+    "6": "When this car would arrive if nothing were in its way.",
+    "7": "Slower than the fleet ahead, so it never catches up: a new fleet. Otherwise it merges and the fleet keeps the leader's time.",
+    "8": "The new fleet's arrival time; it now blocks every car behind it.",
+    "9": "One entry per fleet."
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        n, target = 100000, 1000000\n        return [target, rng.sample(range(target), n), rand_ints(rng, n, 1, 1000000)]\n    target = rng.randint(1, 12)\n    n = rng.randint(1, min(6, target))\n    return [target, rng.sample(range(target), n), rand_ints(rng, n, 1, 4)]\n"
+}

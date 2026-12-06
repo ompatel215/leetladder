@@ -84,6 +84,12 @@
         ")"
       ],
       "expected": false
+    },
+    {
+      "args": [
+        "(([]){})"
+      ],
+      "expected": true
     }
   ],
   "hints": [
@@ -106,5 +112,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(n)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        k = rng.randint(1, 3)\n        return ['([{'[k - 1] * 5000 + ')]}'[k - 1] * 5000]\n    if rng.random() < 0.5:\n        return [rand_str(rng, rng.randint(1, 8), '()[]{}')]\n    s = ''\n    for _ in range(rng.randint(1, 4)):\n        o, c = rng.choice(['()', '[]', '{}'])\n        s = rng.choice([o + s + c, s + o + c, o + c + s])\n    return [s]\n"
 }

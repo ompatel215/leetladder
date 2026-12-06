@@ -143,6 +143,58 @@
           "q"
         ]
       ]
+    },
+    {
+      "args": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "expected": [
+        [
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "ab",
+          "ba",
+          "abb",
+          "bba",
+          "bab"
+        ]
+      ],
+      "expected": [
+        [
+          "ab",
+          "ba"
+        ],
+        [
+          "abb",
+          "bba",
+          "bab"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "aab",
+          "abb"
+        ]
+      ],
+      "expected": [
+        [
+          "aab"
+        ],
+        [
+          "abb"
+        ]
+      ]
     }
   ],
   "hints": [
@@ -151,7 +203,7 @@
     "Pattern: hash map from signature to list of words. A tuple of 26 counts makes a hashable key.",
     "For each word, build its count tuple and append the word to groups[key]. Return the groups' values."
   ],
-  "brute": "class Solution:\n    def groupAnagrams(self, strs):\n        groups = {}\n        for s in strs:\n            key = ''.join(sorted(s))\n            groups.setdefault(key, []).append(s)\n        return list(groups.values())",
+  "brute": "class Solution:\n    def groupAnagrams(self, strs):\n        groups = []\n        for s in strs:\n            key = sorted(s)\n            for k, g in groups:\n                if k == key:\n                    g.append(s)\n                    break\n            else:\n                groups.append((key, [s]))\n        return [g for _, g in groups]",
   "solution": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        groups = defaultdict(list)\n        for s in strs:\n            key = [0] * 26\n            for c in s:\n                key[ord(c) - ord('a')] += 1\n            groups[tuple(key)].append(s)\n        return list(groups.values())",
   "lineNotes": {
     "3": "Signature to list of words with that signature.",
@@ -163,5 +215,6 @@
   "complexity": {
     "time": "O(n·k)",
     "space": "O(n·k)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [[rand_str(rng, rng.randint(0, 60), 'abcdefghijklmnopqrstuvwxyz') for _ in range(10000)]]\n    return [[rand_str(rng, rng.randint(0, 3), 'abc') for _ in range(rng.randint(1, 8))]]\n"
 }

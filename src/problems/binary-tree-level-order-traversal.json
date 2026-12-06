@@ -1,0 +1,229 @@
+{
+  "id": "binary-tree-level-order-traversal",
+  "title": "Binary Tree Level Order Traversal",
+  "difficulty": "Medium",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+binary+tree+level+order+traversal",
+  "description": {
+    "statement": "Given the `root` of a binary tree, return its values **level by level**: a list of lists, where the first list holds the root, the next holds the root's children, and so on. Within each level, list values from left to right.\n\nAn empty tree gives an empty list.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        ],
+        "expected": [
+          [
+            3
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            15,
+            7
+          ]
+        ],
+        "explanation": "Level 0 is [3], level 1 is [9, 20], level 2 is [15, 7]."
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of nodes ≤ 2000",
+      "−1000 ≤ Node.val ≤ 1000"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:\n        pass\n",
+  "fn": "levelOrder",
+  "adapt": {
+    "args": [
+      "tree"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      ],
+      "expected": [
+        [
+          3
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          15,
+          7
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          null,
+          3
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          null,
+          null,
+          5
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          -1,
+          1,
+          -2,
+          null,
+          null,
+          2
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -2,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Which traversal naturally visits nodes in order of their distance from the root?",
+    "A queue visits nodes level by level. The trick is knowing where one level ends and the next begins.",
+    "Pattern: BFS with a queue, processing one whole level per outer loop.",
+    "q = deque([root]); while q: take exactly len(q) nodes, record their values as one level, and enqueue their children."
+  ],
+  "brute": "class Solution:\n    def levelOrder(self, root):\n        # DFS that remembers each node's depth and files its value under that level\n        res = []\n\n        def dfs(node, depth):\n            if not node:\n                return\n            if depth == len(res):\n                res.append([])\n            res[depth].append(node.val)\n            dfs(node.left, depth + 1)\n            dfs(node.right, depth + 1)\n\n        dfs(root, 0)\n        return res",
+  "solution": "class Solution:\n    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:\n        res = []\n        q = deque([root] if root else [])\n        while q:\n            level = []\n            for _ in range(len(q)):\n                node = q.popleft()\n                level.append(node.val)\n                if node.left:\n                    q.append(node.left)\n                if node.right:\n                    q.append(node.right)\n            res.append(level)\n        return res",
+  "lineNotes": {
+    "4": "BFS queue; skip it entirely for an empty tree.",
+    "7": "Freeze the size first: exactly these nodes form the current level.",
+    "11": "Children join the back of the queue, so they wait for the next level.",
+    "14": "A whole level is done; store it in order."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 20000 if big else rng.randint(0, 12), -1000, 1000)]\n"
+}

@@ -1,0 +1,147 @@
+{
+  "id": "regular-expression-matching",
+  "title": "Regular Expression Matching",
+  "difficulty": "Hard",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/regular-expression-matching/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+regular+expression+matching",
+  "description": {
+    "statement": "Implement a tiny pattern matcher. Given a string `s` and a pattern `p`, return `true` if `p` matches **all** of `s` (not just part of it).\n\nThe pattern supports two special characters:\n\n- `.` matches any single character.\n- `*` means \"zero or more copies of the character right before me\". So `a*` matches `\"\"`, `\"a\"`, `\"aa\"`, and so on, and `.*` matches any string.\n\nEvery other character matches only itself.",
+    "examples": [
+      {
+        "args": [
+          "aa",
+          "a"
+        ],
+        "expected": false,
+        "explanation": "\"a\" covers only the first character; the whole string has to match."
+      },
+      {
+        "args": [
+          "aa",
+          "a*"
+        ],
+        "expected": true,
+        "explanation": "a* can repeat a twice."
+      },
+      {
+        "args": [
+          "ab",
+          ".*"
+        ],
+        "expected": true,
+        "explanation": ".* means any number of any characters."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 20",
+      "1 ≤ p.length ≤ 20",
+      "`s` contains only lowercase English letters",
+      "`p` contains only lowercase English letters, `.` and `*`",
+      "Every `*` has a valid (non-`*`) character before it"
+    ]
+  },
+  "starter": "class Solution:\n    def isMatch(self, s: str, p: str) -> bool:\n        pass\n",
+  "fn": "isMatch",
+  "tests": [
+    {
+      "args": [
+        "aa",
+        "a"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "aa",
+        "a*"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "ab",
+        ".*"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "aab",
+        "c*a*b"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "mississippi",
+        "mis*is*p*."
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "a",
+        "ab*"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "ab",
+        ".*c"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "aaa",
+        "a*a"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "a",
+        "."
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "abc",
+        "a.c"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "aaaaaaaaaaaaaaaaaaab",
+        "a*a*a*a*a*a*a*a*a*c"
+      ],
+      "expected": false
+    }
+  ],
+  "hints": [
+    "Match from left to right. The tricky part is `x*`: how many characters should it eat?",
+    "You don't have to decide up front. At `x*` you either skip it entirely (zero copies), or, if the current character matches x, eat one character and stay on the same `x*`.",
+    "Pattern: 2-D DP over (position in s, position in p). dp[i][j] = does s[i:] match p[j:]?",
+    "dp[len(s)][len(p)] = True. Backwards over i (including len(s)) and j: first = i < len(s) and p[j] in (s[i], '.'). If p[j + 1] == '*': dp[i][j] = dp[i][j + 2] or (first and dp[i + 1][j]); else dp[i][j] = first and dp[i + 1][j + 1]."
+  ],
+  "brute": "class Solution:\n    def isMatch(self, s, p):\n        def go(i, j):\n            if j == len(p):\n                return i == len(s)\n            first = i < len(s) and p[j] in (s[i], '.')\n            if j + 1 < len(p) and p[j + 1] == '*':\n                return go(i, j + 2) or (first and go(i + 1, j))\n            return first and go(i + 1, j + 1)\n        return go(0, 0)",
+  "solution": "class Solution:\n    def isMatch(self, s: str, p: str) -> bool:\n        m, n = len(s), len(p)\n        dp = [[False] * (n + 1) for _ in range(m + 1)]\n        dp[m][n] = True\n        for i in range(m, -1, -1):\n            for j in range(n - 1, -1, -1):\n                first = i < m and p[j] in (s[i], '.')\n                if j + 1 < n and p[j + 1] == '*':\n                    dp[i][j] = dp[i][j + 2] or (first and dp[i + 1][j])\n                else:\n                    dp[i][j] = first and dp[i + 1][j + 1]\n        return dp[0][0]",
+  "lineNotes": {
+    "5": "Empty string matches empty pattern. Any other dp[i][n] is False.",
+    "6": "i runs down to m too: an empty s can still match patterns like a*b*.",
+    "8": "Does the current pattern character match the current string character?",
+    "9": "A star applies to p[j], so look one ahead.",
+    "10": "Use zero copies (skip x*), or eat one matching character and keep the same x*.",
+    "12": "No star: this character must match and both move on.",
+    "13": "Whole string against whole pattern."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        k = rng.randint(6, 9)\n        return ['a' * 20, 'a*' * k + 'a' * rng.randint(0, 19 - 2 * k) + 'b']\n    s = rand_str(rng, rng.randint(1, 6), 'ab')\n    toks = ['a', 'b', '.', 'a*', 'b*', '.*']\n    p = ''.join(rng.choice(toks) for _ in range(rng.randint(1, 5)))\n    return [s, p]\n"
+}

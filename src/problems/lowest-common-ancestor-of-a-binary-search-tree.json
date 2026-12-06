@@ -1,0 +1,244 @@
+{
+  "id": "lowest-common-ancestor-of-a-binary-search-tree",
+  "title": "Lowest Common Ancestor of a Binary Search Tree",
+  "difficulty": "Medium",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+lowest+common+ancestor+of+a+binary+search+tree",
+  "description": {
+    "statement": "You're given the `root` of a **binary search tree** and two of its nodes, `p` and `q`. Return their **lowest common ancestor**: the deepest node that has both `p` and `q` in its subtree. A node counts as being in its own subtree, so a node can be its own ancestor.\n\nIn the examples, `p` and `q` are written as their values, and the answer is shown as the value of the returned node.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            6,
+            2,
+            8,
+            0,
+            4,
+            7,
+            9,
+            null,
+            null,
+            3,
+            5
+          ],
+          2,
+          8
+        ],
+        "expected": 6,
+        "explanation": "2 is in the left subtree of 6 and 8 in the right, so 6 is where their paths split."
+      },
+      {
+        "args": [
+          [
+            6,
+            2,
+            8,
+            0,
+            4,
+            7,
+            9,
+            null,
+            null,
+            3,
+            5
+          ],
+          2,
+          4
+        ],
+        "expected": 2,
+        "explanation": "4 is below 2, and 2 is its own ancestor."
+      },
+      {
+        "args": [
+          [
+            2,
+            1
+          ],
+          2,
+          1
+        ],
+        "expected": 2
+      }
+    ],
+    "constraints": [
+      "2 ≤ number of nodes ≤ 10⁵",
+      "−10⁹ ≤ Node.val ≤ 10⁹",
+      "All values are distinct",
+      "p ≠ q, and both are in the tree"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        pass\n",
+  "fn": "lowestCommonAncestor",
+  "prelude": "\ndef __invoke__(method, args):\n    vals, p, q = args\n    root = __decode__('tree', vals)\n    nodes, stack = {}, [root]\n    while stack:\n        node = stack.pop()\n        if node:\n            nodes[node.val] = node\n            stack += [node.left, node.right]\n    ans = method(root, nodes[p], nodes[q])\n    return None if ans is None else ans.val\n",
+  "tests": [
+    {
+      "args": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        2,
+        8
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        2,
+        4
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          1
+        ],
+        2,
+        1
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          1,
+          3
+        ],
+        1,
+        3
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        3,
+        5
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        0,
+        5
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          null,
+          1
+        ],
+        1,
+        4
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          0,
+          -5,
+          5,
+          -8,
+          -3
+        ],
+        -8,
+        -3
+      ],
+      "expected": -5
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2,
+          null,
+          3
+        ],
+        3,
+        2
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "Use the BST ordering: comparing a value with the current node tells you which side it's on.",
+    "If p and q are both smaller than the node, the answer is on the left; both larger, on the right. Otherwise they split here.",
+    "Pattern: walk down a BST (binary-search style); no need to visit the whole tree.",
+    "node = root; loop: if both < node.val go left; elif both > node.val go right; else return node."
+  ],
+  "brute": "class Solution:\n    def lowestCommonAncestor(self, root, p, q):\n        # General binary-tree LCA (ignores the BST ordering): visits every node, O(n)\n        def lca(node):\n            if not node or node is p or node is q:\n                return node\n            left, right = lca(node.left), lca(node.right)\n            return node if left and right else left or right\n\n        return lca(root)",
+  "solution": "class Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        node = root\n        while node:\n            if p.val < node.val and q.val < node.val:\n                node = node.left\n            elif p.val > node.val and q.val > node.val:\n                node = node.right\n            else:\n                return node",
+  "lineNotes": {
+    "3": "Start at the top; every node is an ancestor candidate until the paths split.",
+    "5": "Both targets are smaller, so both live in the left subtree.",
+    "7": "Both larger, so both live in the right subtree.",
+    "10": "They split here (or one of them IS this node), so this is the lowest common ancestor."
+  },
+  "complexity": {
+    "time": "O(h)",
+    "space": "O(1)"
+  },
+  "generator": "def gen(rng, big):\n    n = 20000 if big else rng.randint(2, 10)\n    m = 10**9 if big else 20\n    vals = rand_bst(rng, n, -m, m)\n    p, q = rng.sample([v for v in vals if v is not None], 2)\n    return [vals, p, q]\n"
+}

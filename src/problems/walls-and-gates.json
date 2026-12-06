@@ -1,0 +1,306 @@
+{
+  "id": "walls-and-gates",
+  "title": "Walls and Gates",
+  "difficulty": "Medium",
+  "pattern": "graphs",
+  "leetcodeUrl": "https://leetcode.com/problems/walls-and-gates/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+walls+and+gates",
+  "description": {
+    "statement": "You're given an `m × n` grid `rooms` where each cell holds one of three values:\n\n- `-1`: a wall or obstacle.\n- `0`: a gate.\n- `2147483647` (call it `INF`): an empty room.\n\nFill every empty room with the number of steps to its **nearest** gate, moving up, down, left or right and never through walls. If a room can't reach any gate, leave it as `INF`.\n\nModify `rooms` **in place**; don't return anything.",
+    "examples": [
+      {
+        "args": [
+          [
+            [
+              2147483647,
+              -1,
+              0,
+              2147483647
+            ],
+            [
+              2147483647,
+              2147483647,
+              2147483647,
+              -1
+            ],
+            [
+              2147483647,
+              -1,
+              2147483647,
+              -1
+            ],
+            [
+              0,
+              -1,
+              2147483647,
+              2147483647
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            -1,
+            0,
+            1
+          ],
+          [
+            2,
+            2,
+            1,
+            -1
+          ],
+          [
+            1,
+            -1,
+            2,
+            -1
+          ],
+          [
+            0,
+            -1,
+            3,
+            4
+          ]
+        ],
+        "explanation": "Each room now holds its distance to the closest of the two gates."
+      },
+      {
+        "args": [
+          [
+            [
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            -1
+          ]
+        ],
+        "explanation": "A single wall: nothing to fill."
+      }
+    ],
+    "constraints": [
+      "m == rooms.length",
+      "n == rooms[i].length",
+      "1 ≤ m, n ≤ 250",
+      "rooms[i][j] is −1, 0 or 2³¹ − 1"
+    ]
+  },
+  "starter": "class Solution:\n    def wallsAndGates(self, rooms: List[List[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify rooms in-place instead.\n        \"\"\"\n        pass\n",
+  "fn": "wallsAndGates",
+  "tests": [
+    {
+      "args": [
+        [
+          [
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2147483647
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            2147483647,
+            2147483647,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2147483647,
+            2147483647
+          ],
+          [
+            2147483647,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2147483647,
+          2147483647
+        ],
+        [
+          2147483647,
+          2147483647
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            -1,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          -1,
+          2147483647
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2147483647,
+            2147483647,
+            0
+          ],
+          [
+            2147483647,
+            -1,
+            2147483647
+          ],
+          [
+            0,
+            2147483647,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          1,
+          -1,
+          1
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            0,
+            2147483647,
+            2147483647,
+            2147483647,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1,
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            2147483647,
+            -1,
+            2147483647
+          ],
+          [
+            -1,
+            0,
+            -1
+          ],
+          [
+            2147483647,
+            -1,
+            2147483647
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2147483647,
+          -1,
+          2147483647
+        ],
+        [
+          -1,
+          0,
+          -1
+        ],
+        [
+          2147483647,
+          -1,
+          2147483647
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Searching outward from every room separately repeats a lot of work. What if you searched from the other end?",
+    "Start from all the gates at once. The first time the search reaches a room is via its closest gate.",
+    "Pattern: multi-source BFS. Put every gate in the queue at distance 0.",
+    "q = all gates. while q: pop (r, c); for each neighbour that is an empty room (still INF): set it to rooms[r][c] + 1 and append it."
+  ],
+  "brute": "class Solution:\n    def wallsAndGates(self, rooms):\n        INF = 2147483647\n        rows, cols = len(rooms), len(rooms[0])\n        gates = [(r, c) for r in range(rows) for c in range(cols) if rooms[r][c] == 0]\n        # one separate BFS per gate, keeping the smaller distance\n        for gr, gc in gates:\n            dist = {(gr, gc): 0}\n            q = deque([(gr, gc)])\n            while q:\n                r, c = q.popleft()\n                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                    if 0 <= nr < rows and 0 <= nc < cols and rooms[nr][nc] > 0 and (nr, nc) not in dist:\n                        dist[(nr, nc)] = dist[(r, c)] + 1\n                        rooms[nr][nc] = min(rooms[nr][nc], dist[(nr, nc)])\n                        q.append((nr, nc))",
+  "solution": "class Solution:\n    def wallsAndGates(self, rooms: List[List[int]]) -> None:\n        INF = 2147483647\n        rows, cols = len(rooms), len(rooms[0])\n        q = deque()\n        for r in range(rows):\n            for c in range(cols):\n                if rooms[r][c] == 0:\n                    q.append((r, c))\n\n        while q:\n            r, c = q.popleft()\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < cols and rooms[nr][nc] == INF:\n                    rooms[nr][nc] = rooms[r][c] + 1\n                    q.append((nr, nc))",
+  "lineNotes": {
+    "8": "Every gate starts in the queue: one BFS from all gates at once.",
+    "12": "FIFO order means cells come out in order of distance from the nearest gate.",
+    "14": "Only untouched rooms. Walls (-1), gates (0) and already-filled rooms are skipped.",
+    "15": "The first gate to reach a room is the closest one, so this value is final.",
+    "16": "The filled room becomes a frontier cell for the next layer."
+  },
+  "complexity": {
+    "time": "O(m·n)",
+    "space": "O(m·n)"
+  },
+  "generator": "def gen(rng, big):\n    INF = 2147483647\n    if big:\n        m = n = 250\n        pg, pw = 0.0008, 0.25\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        pg, pw = rng.choice([0.0, 0.1, 0.25]), rng.random() * 0.5\n    def cell():\n        x = rng.random()\n        return 0 if x < pg else -1 if x < pg + pw else INF\n    return [[[cell() for _ in range(n)] for _ in range(m)]]\n",
+  "adapt": {
+    "inplace": 0
+  }
+}

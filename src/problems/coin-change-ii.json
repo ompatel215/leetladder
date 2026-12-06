@@ -1,0 +1,175 @@
+{
+  "id": "coin-change-ii",
+  "title": "Coin Change II",
+  "difficulty": "Medium",
+  "pattern": "2-d-dynamic-programming",
+  "leetcodeUrl": "https://leetcode.com/problems/coin-change-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+coin+change+ii",
+  "description": {
+    "statement": "You have an unlimited supply of coins of each value in `coins`, and a target `amount`.\n\nReturn how many different **combinations** of coins add up to exactly `amount`. Order doesn't matter: `1 + 2` and `2 + 1` count as the same combination. If no combination works, return `0`.\n\nThe answer always fits in a signed 32-bit integer.",
+    "examples": [
+      {
+        "args": [
+          5,
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        "expected": 4,
+        "explanation": "5 = 5, 5 = 2+2+1, 5 = 2+1+1+1, 5 = 1+1+1+1+1."
+      },
+      {
+        "args": [
+          3,
+          [
+            2
+          ]
+        ],
+        "expected": 0,
+        "explanation": "Coins of 2 can never make an odd amount."
+      },
+      {
+        "args": [
+          10,
+          [
+            10
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "1 ≤ coins.length ≤ 300",
+      "1 ≤ coins[i] ≤ 5000",
+      "All values in `coins` are distinct",
+      "0 ≤ amount ≤ 5000"
+    ]
+  },
+  "starter": "class Solution:\n    def change(self, amount: int, coins: List[int]) -> int:\n        pass\n",
+  "fn": "change",
+  "tests": [
+    {
+      "args": [
+        5,
+        [
+          1,
+          2,
+          5
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        3,
+        [
+          2
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        10,
+        [
+          10
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        0,
+        [
+          7
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        0,
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        4,
+        [
+          5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        4,
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        12,
+        [
+          2,
+          3,
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        100,
+        [
+          99,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        7,
+        [
+          3,
+          5,
+          2
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "hints": [
+    "Counting ordered sequences would count 1+2 and 2+1 separately. How can you force one fixed order?",
+    "Decide coin by coin: first how many of coin 0 to use, then coin 1, and so on. Every combination is built exactly once.",
+    "Pattern: unbounded knapsack counting. dp[a] = number of ways to make a with the coins processed so far.",
+    "dp = [1] + [0] * amount; for c in coins: for a in range(c, amount + 1): dp[a] += dp[a - c]. Return dp[amount]."
+  ],
+  "brute": "class Solution:\n    def change(self, amount, coins):\n        def go(i, rem):\n            if rem == 0:\n                return 1\n            if i == len(coins) or rem < 0:\n                return 0\n            return go(i, rem - coins[i]) + go(i + 1, rem)\n        return go(0, amount)",
+  "solution": "class Solution:\n    def change(self, amount: int, coins: List[int]) -> int:\n        dp = [1] + [0] * amount\n        for c in coins:\n            for a in range(c, amount + 1):\n                dp[a] += dp[a - c]\n        return dp[amount]",
+  "lineNotes": {
+    "3": "One way to make 0: use no coins at all.",
+    "4": "Coins in the outer loop, so each combination is counted in one fixed coin order.",
+    "5": "Going upward lets coin c be reused any number of times.",
+    "6": "Ways for a = ways without c (already there) + ways to make a - c then add one c.",
+    "7": "Every coin has been considered."
+  },
+  "complexity": {
+    "time": "O(n·amount)",
+    "space": "O(amount)"
+  },
+  "generator": "def _count(amount, coins):\n    dp = [1] + [0] * amount\n    for c in coins:\n        for a in range(c, amount + 1):\n            dp[a] += dp[a - c]\n    return dp[amount]\n\ndef gen(rng, big):\n    if big:\n        while True:  # keep LeetCode's guarantee: the answer fits in 32 bits\n            coins = rng.sample(range(20, 5001), 100)\n            if _count(5000, coins) < 2**31:\n                return [5000, coins]\n    return [rng.randint(0, 15), rng.sample(range(1, 11), rng.randint(1, 4))]\n"
+}

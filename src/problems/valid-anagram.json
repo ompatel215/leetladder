@@ -66,6 +66,27 @@
         "silent"
       ],
       "expected": true
+    },
+    {
+      "args": [
+        "a",
+        "a"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "ab",
+        "a"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "abc",
+        "abd"
+      ],
+      "expected": false
     }
   ],
   "hints": [
@@ -74,7 +95,7 @@
     "Pattern: hash map of counts. Add 1 for each letter in s and subtract 1 for each letter in t.",
     "If the lengths differ, return False right away. Otherwise, every count must end at 0."
   ],
-  "brute": "class Solution:\n    def isAnagram(self, s, t):\n        return sorted(s) == sorted(t)",
+  "brute": "class Solution:\n    def isAnagram(self, s, t):\n        if len(s) != len(t):\n            return False\n        for c in s:\n            if s.count(c) != t.count(c):\n                return False\n        return True",
   "solution": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n        count = {}\n        for a, b in zip(s, t):\n            count[a] = count.get(a, 0) + 1\n            count[b] = count.get(b, 0) - 1\n        return all(v == 0 for v in count.values())",
   "lineNotes": {
     "3": "Different lengths can never be anagrams.",
@@ -87,5 +108,6 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)"
-  }
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        s = rand_str(rng, 50000, 'abcdefghijklmnopqrstuvwxyz')\n        t = list(s)\n        rng.shuffle(t)\n        return [s, ''.join(t)]\n    s = rand_str(rng, rng.randint(1, 8), 'abc')\n    r = rng.random()\n    if r < 0.4:\n        t = list(s)\n        rng.shuffle(t)\n        t = ''.join(t)\n    elif r < 0.6:\n        t = s[:-1] + rng.choice('abc')\n    else:\n        t = rand_str(rng, rng.randint(1, 8), 'abc')\n    return [s, t]\n"
 }

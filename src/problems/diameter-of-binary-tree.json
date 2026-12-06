@@ -1,0 +1,155 @@
+{
+  "id": "diameter-of-binary-tree",
+  "title": "Diameter of Binary Tree",
+  "difficulty": "Easy",
+  "pattern": "trees",
+  "leetcodeUrl": "https://leetcode.com/problems/diameter-of-binary-tree/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+diameter+of+binary+tree",
+  "description": {
+    "statement": "Given the `root` of a binary tree, return the length of its **diameter**: the longest path between any two nodes in the tree.\n\nA path's length is the number of **edges** on it. The longest path doesn't have to go through the root.\n\nTrees are written in level order, with `null` marking a missing child.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 3,
+        "explanation": "The path 4 → 2 → 1 → 3 (or 5 → 2 → 1 → 3) has 3 edges."
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "1 ≤ number of nodes ≤ 10⁴",
+      "−100 ≤ Node.val ≤ 100"
+    ]
+  },
+  "starter": "# Definition for a binary tree node (already provided):\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:\n        pass\n",
+  "fn": "diameterOfBinaryTree",
+  "adapt": {
+    "args": [
+      "tree"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          null,
+          3,
+          4,
+          5,
+          null,
+          null,
+          6,
+          7,
+          null,
+          null,
+          8
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          -1,
+          -2,
+          -3,
+          -4,
+          null,
+          null,
+          -5
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "hints": [
+    "Every path has one highest node where it 'bends'. What's the longest path bending at a given node?",
+    "The longest path bending at a node is height(left) + height(right), counted in edges.",
+    "Pattern: DFS that returns a height while updating a global best (post-order).",
+    "height(node): 0 for None; l, r = height(left), height(right); best = max(best, l + r); return 1 + max(l, r)."
+  ],
+  "brute": "class Solution:\n    def diameterOfBinaryTree(self, root):\n        # Recompute heights from scratch at every node: O(n·h)\n        def height(node):\n            return 0 if not node else 1 + max(height(node.left), height(node.right))\n\n        def best(node):\n            if not node:\n                return 0\n            return max(height(node.left) + height(node.right), best(node.left), best(node.right))\n\n        return best(root)",
+  "solution": "class Solution:\n    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:\n        best = 0\n\n        def height(node):\n            nonlocal best\n            if not node:\n                return 0\n            left, right = height(node.left), height(node.right)\n            best = max(best, left + right)\n            return 1 + max(left, right)\n\n        height(root)\n        return best",
+  "lineNotes": {
+    "3": "Longest path seen anywhere so far, in edges.",
+    "6": "Lets the helper update the outer variable.",
+    "9": "Post-order: get both subtree heights first.",
+    "10": "Longest path that bends at this node: down-left plus down-right.",
+    "11": "The parent can only extend one side, so pass up the taller one."
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 10000 if big else rng.randint(1, 12))]\n"
+}

@@ -1,0 +1,249 @@
+{
+  "id": "combination-sum-ii",
+  "title": "Combination Sum II",
+  "difficulty": "Medium",
+  "pattern": "backtracking",
+  "leetcodeUrl": "https://leetcode.com/problems/combination-sum-ii/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+combination+sum+ii",
+  "description": {
+    "statement": "You're given an array `candidates` (which **may contain duplicates**) and a `target`. Return every unique combination of candidates whose sum is exactly `target`.\n\nEach element of `candidates` may be used **at most once** in a combination. The answer must not contain the same combination twice, even if equal values could be picked from different positions. Return the combinations in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            10,
+            1,
+            2,
+            7,
+            6,
+            1,
+            5
+          ],
+          8
+        ],
+        "expected": [
+          [
+            1,
+            1,
+            6
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "explanation": "There are two 1s, so [1,1,6] is allowed. [1,7] could be built with either 1, but it's listed only once."
+      },
+      {
+        "args": [
+          [
+            2,
+            5,
+            2,
+            1,
+            2
+          ],
+          5
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            5
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ candidates.length ≤ 100",
+      "1 ≤ candidates[i] ≤ 50",
+      "1 ≤ target ≤ 30"
+    ]
+  },
+  "starter": "class Solution:\n    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n",
+  "fn": "combinationSum2",
+  "tests": [
+    {
+      "args": [
+        [
+          10,
+          1,
+          2,
+          7,
+          6,
+          1,
+          5
+        ],
+        8
+      ],
+      "expected": [
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          5,
+          2,
+          1,
+          2
+        ],
+        5
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        1
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        3
+      ],
+      "expected": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          3,
+          1,
+          3,
+          5,
+          1,
+          1
+        ],
+        8
+      ],
+      "expected": [
+        [
+          1,
+          1,
+          1,
+          5
+        ],
+        [
+          1,
+          1,
+          3,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          50,
+          30,
+          29,
+          1
+        ],
+        30
+      ],
+      "expected": [
+        [
+          30
+        ],
+        [
+          1,
+          29
+        ]
+      ]
+    }
+  ],
+  "hints": [
+    "Try the Combination Sum approach where each index is used at most once. Where do repeated combinations come from?",
+    "Sort the candidates. At any one level of the recursion, starting the next pick with the same value twice produces the same combinations twice.",
+    "Pattern: backtracking over a sorted array, skipping equal values at the same depth.",
+    "Sort. backtrack(cur, pos, remaining): if remaining == 0 record a copy. For i from pos: skip if candidates[i] equals the previous value tried at this level; stop if it exceeds remaining; otherwise append, recurse with i + 1, pop."
+  ],
+  "brute": "class Solution:\n    def combinationSum2(self, candidates, target):\n        combos = {()}  # sorted tuples of picks, each sum <= target\n        for c in sorted(candidates):\n            combos |= {combo + (c,) for combo in combos if sum(combo) + c <= target}\n        return [list(combo) for combo in combos if sum(combo) == target]",
+  "solution": "class Solution:\n    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:\n        candidates.sort()\n        res = []\n\n        def backtrack(cur, pos, remaining):\n            if remaining == 0:\n                res.append(cur.copy())\n                return\n            prev = -1\n            for i in range(pos, len(candidates)):\n                if candidates[i] == prev:\n                    continue\n                if candidates[i] > remaining:\n                    break\n                cur.append(candidates[i])\n                backtrack(cur, i + 1, remaining - candidates[i])\n                cur.pop()\n                prev = candidates[i]\n\n        backtrack([], 0, target)\n        return res",
+  "lineNotes": {
+    "3": "Sorting groups duplicates together and lets us stop early.",
+    "7": "Remaining hit zero exactly: record this combination.",
+    "10": "The value we last started a branch with at this depth.",
+    "12": "Same value as the previous branch at this depth: it would produce identical combinations.",
+    "14": "Sorted, so every later candidate is too big as well.",
+    "16": "i + 1: each element can be used at most once."
+  },
+  "complexity": {
+    "time": "O(n·2ⁿ)",
+    "space": "O(n)"
+  },
+  "compare": "nested-sorted",
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 100, 1, 50), 30]\n    return [rand_ints(rng, rng.randint(1, 10), 1, 6), rng.randint(1, 12)]\n"
+}

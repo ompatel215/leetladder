@@ -1,0 +1,146 @@
+{
+  "id": "last-stone-weight",
+  "title": "Last Stone Weight",
+  "difficulty": "Easy",
+  "pattern": "heap-priority-queue",
+  "leetcodeUrl": "https://leetcode.com/problems/last-stone-weight/",
+  "videoUrl": "https://www.youtube.com/results?search_query=neetcode+last+stone+weight",
+  "description": {
+    "statement": "You have a pile of stones, where `stones[i]` is the weight of the i-th stone.\n\nRepeatedly take the **two heaviest** stones and smash them together. Say their weights are `x ≤ y`:\n\n- If `x == y`, both stones are destroyed.\n- Otherwise the lighter one is destroyed and the heavier one now weighs `y − x`.\n\nKeep going until at most one stone is left. Return its weight, or `0` if no stones remain.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            4,
+            1,
+            8,
+            1
+          ]
+        ],
+        "expected": 1,
+        "explanation": "Smash 7 and 8 → 1 is left: [2,4,1,1,1]. Smash 2 and 4 → [2,1,1,1]. Smash 2 and 1 → [1,1,1]. Smash 1 and 1 → [1]. One stone of weight 1 remains."
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "constraints": [
+      "1 ≤ stones.length ≤ 30",
+      "1 ≤ stones[i] ≤ 1000"
+    ]
+  },
+  "starter": "class Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:\n        pass\n",
+  "fn": "lastStoneWeight",
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          7,
+          4,
+          1,
+          8,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          3,
+          7
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          4,
+          4,
+          4,
+          4
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          1000,
+          1,
+          1
+        ]
+      ],
+      "expected": 998
+    },
+    {
+      "args": [
+        [
+          10,
+          4,
+          2,
+          10
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          9,
+          3,
+          2,
+          10
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "hints": [
+    "Every round you need the two heaviest stones. Re-sorting the pile each round works, but what structure hands you the maximum cheaply?",
+    "After a smash, at most one stone goes back into the pile, and it can land anywhere in the order.",
+    "Pattern: max-heap. Python's heapq is a min-heap, so store negated weights.",
+    "heap = [-s for s in stones]; heapify. While len(heap) > 1: pop y and x; if y > x push -(y - x). Return -heap[0] if heap else 0."
+  ],
+  "brute": "class Solution:\n    def lastStoneWeight(self, stones):\n        stones = list(stones)\n        while len(stones) > 1:\n            stones.sort()\n            y = stones.pop()\n            x = stones.pop()\n            if y != x:\n                stones.append(y - x)\n        return stones[0] if stones else 0",
+  "solution": "class Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:\n        heap = [-s for s in stones]\n        heapq.heapify(heap)\n        while len(heap) > 1:\n            first = -heapq.heappop(heap)\n            second = -heapq.heappop(heap)\n            if first > second:\n                heapq.heappush(heap, -(first - second))\n        return -heap[0] if heap else 0",
+  "lineNotes": {
+    "3": "Negate the weights so Python's min-heap behaves like a max-heap.",
+    "4": "Build the heap in O(n).",
+    "6": "The heaviest stone; negate back to get its real weight.",
+    "8": "Equal stones destroy each other, so only push when there's a leftover.",
+    "9": "The leftover piece goes back in, negated again.",
+    "10": "The pile might be completely empty, in which case the answer is 0."
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "generator": "def gen(rng, big):\n    if big:\n        return [rand_ints(rng, 30, 1, 1000)]\n    return [rand_ints(rng, rng.randint(1, 8), 1, 10)]\n"
+}
