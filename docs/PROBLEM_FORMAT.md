@@ -69,3 +69,9 @@ Custom adapters go in `prelude` as `__adapters__ = {"name": (decode, encode)}` (
 - Lowest Common Ancestor: `__invoke__` builds the tree, finds the `p`/`q` nodes by value, calls the method and returns the answer's `val`.
 - Encode and Decode Strings: `__invoke__` returns `decode(encode(strs))`.
 - Clone Graph / Copy List with Random Pointer: define `Node` in `prelude` and adapters to and from adjacency lists or `[val, random_index]` pairs. The checker can also confirm the copy shares no nodes with the input.
+
+## Browser (Pyodide) pitfalls
+`verify.py` runs CPython; the app runs 32-bit Pyodide with a small stack. Three things pass the checker but break in the browser:
+- A node class defined in `prelude` must end its `__init__` with `__nodes__.append(self)` (as `ListNode`/`TreeNode` do), or freeing a long chain crashes Pyodide.
+- No `rng.sample(range(a, b))` with `b - a ≥ 2³⁰`: `len()` overflows on 32-bit. Draw with `randint` into a set instead.
+- Float arguments must be annotated `float` in the starter: JSON passing through JavaScript turns `2.0` into `2`.
