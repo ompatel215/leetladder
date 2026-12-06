@@ -4,11 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run pyodide",
     "dev": "vite",
+    "prebuild": "npm run pyodide",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pyodide": "mkdir -p public/pyodide && cd node_modules/pyodide && cp pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json ../../public/pyodide/"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -21,6 +24,7 @@
     "canvas-confetti": "^1.9.4",
     "codemirror": "^6.0.2",
     "posthog-js": "^1.457.11",
+    "pyodide": "0.29.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

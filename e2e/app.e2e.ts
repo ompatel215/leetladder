@@ -58,3 +58,25 @@ test('a new user can finish setup and open a problem', async ({ page }) => {
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Contains Duplicate' })).toBeVisible()
 })
+
+// The built app under the production Content Security Policy: Pyodide (self-hosted) must boot and judge code,
+// and nothing may trip the policy.
+test('production build runs code under the security headers', async ({ page }) => {
+  const violations: string[] = []
+  page.on('console', m => /Content Security Policy|Refused to/.test(m.text()) && violations.push(m.text()))
+  const res = await page.goto('http://localhost:4173/')
+  expect(res?.headers()['content-security-policy']).toContain("default-src 'self'")
+  const click = (name: string | RegExp) => page.getByRole('button', { name }).first().click()
+  await click('Get started')
+  await click(/^Some practice/)
+  await click('Continue')
+  await click(/^Blind 75/)
+  await click('Continue')
+  await click("I'm new to these")
+  await click('Start learning')
+  await click('Learn')
+  await click(/^Reverse Linked List/)
+  await click('Run tests')
+  await expect(page.getByText(/\d+ of \d+ tests passing/)).toBeVisible({ timeout: 60_000 })
+  expect(violations).toEqual([])
+})

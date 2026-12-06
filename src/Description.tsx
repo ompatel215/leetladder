@@ -13,9 +13,16 @@ function Rich({ text }: { text: string }) {
   )
 }
 
-// Parameter names from the starter signature: "def twoSum(self, nums: List[int], target: int)" -> [nums, target]
-const params = (starter: string) =>
-  (/def \w+\(self,?\s*([^)]*)\)/.exec(starter)?.[1] ?? '')
+// Parameter names from the method's signature: "def twoSum(self, nums: List[int], target: int)" -> [nums, target].
+// Matched by name, since starters can open with LeetCode's ListNode/TreeNode/Node class (commented or in a docstring).
+// Codec-style problems name a class, so they fall back to the first uncommented method.
+const params = (starter: string, fn: string): string[] =>
+  (
+    (
+      new RegExp(`def ${fn}\\(self,?\\s*([^)]*)\\)`).exec(starter) ??
+      /def \w+\(self,?\s*([^)]*)\)/.exec(starter.replace(/^\s*#.*$/gm, ''))
+    )?.[1] ?? ''
+  )
     .split(',')
     .map(a => a.split(':')[0].trim())
     .filter(Boolean)
@@ -23,7 +30,7 @@ const params = (starter: string) =>
 const show = (x: unknown) => JSON.stringify(x)
 
 export default function Description({ p, hints }: { p: Problem; hints: number }) {
-  const names = params(p.starter)
+  const names = params(p.starter, p.fn)
   const blocks: ReactNode[] = p.description.statement.split('\n\n').map((block, i) =>
     block.startsWith('- ') ? (
       <ul key={i}>

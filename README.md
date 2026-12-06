@@ -31,6 +31,12 @@ python3 -I scripts/verify.py          # content checks (~10 min for all; pass fi
 ## CI/CD
 Every pull request runs lint, typecheck, unit tests and the build; verifies the problem files it touches (all of them if the judge changed); and runs the Playwright browser judge. `main` only changes through PRs that pass. Vercel builds a preview URL for every PR; production deploys are off until launch (`vercel.json`).
 
+## Security
+- Strict Content Security Policy and security headers (`vercel.json`). E2E tests run the production build under the same headers, so a change that breaks the policy fails CI.
+- Pyodide is self-hosted from the pinned npm package (lockfile integrity hash), not loaded from a CDN.
+- User code runs only in the browser, inside a Web Worker. Nothing is executed on a server.
+- Dependabot (weekly updates, security fixes), CodeQL code scanning, secret scanning with push protection.
+
 ## Roadmap
 - v0: scaffold
 - v1: the ladder for 3 problems, with an in-browser Python runner
