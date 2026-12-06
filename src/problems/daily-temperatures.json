@@ -5,7 +5,70 @@
   "pattern": "stack",
   "leetcodeUrl": "https://leetcode.com/problems/daily-temperatures/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+daily+temperatures",
-  "summary": "Given daily temperatures, return for each day how many days you'd wait for a warmer one. Use 0 if no warmer day comes.",
+  "description": {
+    "statement": "Given an array `temperatures` of daily temperatures, return an array `answer` where `answer[i]` is how many days after day `i` you'd wait for a **warmer** temperature. If no warmer day ever comes, `answer[i]` is `0`.",
+    "examples": [
+      {
+        "args": [
+          [
+            73,
+            74,
+            75,
+            71,
+            69,
+            72,
+            76,
+            73
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          4,
+          2,
+          1,
+          1,
+          0,
+          0
+        ],
+        "explanation": "Day 2 (75) waits until day 6 (76), which is 4 days. The last two days never see anything warmer."
+      },
+      {
+        "args": [
+          [
+            30,
+            40,
+            50,
+            60
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            30,
+            60,
+            90
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ temperatures.length ≤ 10⁵",
+      "30 ≤ temperatures[i] ≤ 100"
+    ]
+  },
   "starter": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        pass\n",
   "fn": "dailyTemperatures",
   "tests": [
@@ -93,7 +156,7 @@
     }
   ],
   "hints": [
-    "For each day, scanning forward for a warmer one is O(n\u00b2). Which days are still waiting for an answer?",
+    "For each day, scanning forward for a warmer one is O(n²). Which days are still waiting for an answer?",
     "Days that are waiting form a pile, and a warm day can resolve several of them at once, most recent first.",
     "Pattern: stack of indices, whose temperatures decrease from bottom to top.",
     "For each day i, while today is warmer than the day on top, pop it: its answer is i minus its index. Then push i."

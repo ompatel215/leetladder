@@ -5,7 +5,61 @@
   "pattern": "arrays-hashing",
   "leetcodeUrl": "https://leetcode.com/problems/two-sum/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+two+sum",
-  "summary": "Given a list of integers and a target, return the indices of the two different elements that add up to the target. Exactly one valid pair exists. Any order of the two indices is fine.",
+  "description": {
+    "statement": "Given an integer array `nums` and an integer `target`, return the **indices** of the two numbers that add up to `target`.\n\nEvery input has exactly one solution, and you can't use the same element twice. Return the two indices in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "explanation": "nums[0] + nums[1] = 2 + 7 = 9."
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "explanation": "Two different elements can share a value."
+      }
+    ],
+    "constraints": [
+      "2 ≤ nums.length ≤ 10⁴",
+      "-10⁹ ≤ nums[i] ≤ 10⁹",
+      "-10⁹ ≤ target ≤ 10⁹",
+      "Exactly one valid answer exists"
+    ]
+  },
   "starter": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n",
   "fn": "twoSum",
   "compare": "sorted",
@@ -85,7 +139,7 @@
     }
   ],
   "hints": [
-    "Brute force checks every pair, which is O(n\u00b2). What question could you ask while walking the list just once?",
+    "Brute force checks every pair, which is O(n²). What question could you ask while walking the list just once?",
     "For each number n, the partner you need is target - n.",
     "Pattern: hash map. Remember every value you've seen and its index.",
     "for i, n in enumerate(nums): if target - n is in the map, return both indices; otherwise store map[n] = i."

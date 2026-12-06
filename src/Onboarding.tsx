@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { LISTS, NC250_PENDING, inList, type ListId } from './catalog'
 import type { Prior } from './srs'
 import type { Experience } from './storage'
-import { Icon } from './ui'
+import { Icon, Logo } from './ui'
 
 export type Setup = { experience: Experience; path: ListId; newPerDay: number; prior: Record<string, Prior> }
 
@@ -54,7 +54,9 @@ export default function Onboarding({ onFinish }: { onFinish: (s: Setup) => void 
   if (step === 0)
     body = (
       <>
-        <div className="level-badge">L</div>
+        <div className="onboarding-logo">
+          <Logo size={72} />
+        </div>
         <h1>LeetLadder</h1>
         <p className="muted big">Learn each pattern step by step, then keep it with short daily reviews.</p>
         <ul className="list">

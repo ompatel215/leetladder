@@ -5,7 +5,30 @@
   "pattern": "arrays-hashing",
   "leetcodeUrl": "https://leetcode.com/problems/valid-anagram/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+anagram",
-  "summary": "Given two strings, return True if one is a rearrangement of the other: same letters, same counts.",
+  "description": {
+    "statement": "Given two strings `s` and `t`, return `true` if `t` is an **anagram** of `s`: it uses exactly the same letters, each the same number of times, possibly in a different order. Otherwise return `false`.",
+    "examples": [
+      {
+        "args": [
+          "anagram",
+          "nagaram"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "rat",
+          "car"
+        ],
+        "expected": false,
+        "explanation": "\"car\" has a c that \"rat\" lacks, and \"rat\" has a t that \"car\" lacks."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length, t.length ≤ 5 × 10⁴",
+      "`s` and `t` contain only lowercase English letters"
+    ]
+  },
   "starter": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass\n",
   "fn": "isAnagram",
   "tests": [

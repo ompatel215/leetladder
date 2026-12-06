@@ -8,6 +8,7 @@ import { EditorState } from '@codemirror/state'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { patternById, type Problem } from './data'
+import Description from './Description'
 import Lesson from './Lesson'
 import { runTests, warmUp, type RunResult } from './runner'
 import { sfx } from './sound'
@@ -53,6 +54,7 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
   const [passed, setPassed] = useState<(PassSummary & { secs: number }) | null>(null)
   const [sheet, setSheet] = useState(false)
   const [start] = useState(() => Date.now())
+  const [pane, setPane] = useState<'problem' | 'work'>('problem') // phones show one pane at a time
   useEffect(warmUp, [])
 
   const rung = passed ? 5 : step === 'lesson' ? 0 : step === 'walkthrough' ? 2 : step === 'parsons' ? 3 : viewedSolution ? 4 : 1
@@ -75,18 +77,112 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
     }
   }
 
+  // Moving to the walkthrough/puzzle also flips phones to the work pane.
+  function show(st: Step) {
+    setStep(st)
+    setPane('work')
+  }
+
   function fromBlank() {
     setCode(p.starter)
     setRun(null)
     setStep('code')
+    setPane('work')
   }
 
+  const work =
+    step === 'code' ? (
+      <>
+        <Editor value={code} onChange={setCode} />
+        <div className="actions">
+          <button className="btn filled" onClick={runIt} disabled={running}>
+            <Icon name="play" size={16} /> {running ? 'Running…' : 'Run tests'}
+          </button>
+          {hints < p.hints.length && !viewedSolution && (
+            <button
+              className="btn tinted"
+              onClick={() => {
+                setHints(h => h + 1)
+                setPane('problem') // on phones the hint shows in the Problem pane
+              }}
+            >
+              <Icon name="bulb" size={16} /> Hint {hints + 1} of {p.hints.length}
+            </button>
+          )}
+          {viewedSolution ? (
+            <button className="btn plain" onClick={() => show('walkthrough')}>Walkthrough</button>
+          ) : (
+            <button
+              className="btn plain"
+              onClick={() => {
+                setViewedSolution(true)
+                show('walkthrough')
+              }}
+            >
+              I'm stuck, show me
+            </button>
+          )}
+          {passed && !sheet && (
+            <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
+          )}
+        </div>
+        {run && <Results p={p} run={run} />}
+      </>
+    ) : step === 'walkthrough' ? (
+      <>
+        <details className="card">
+          <summary>Start from brute force</summary>
+          <pre>{p.brute}</pre>
+        </details>
+        <h3 className="section-title">
+          Optimal · {p.complexity.time} time · {p.complexity.space} space
+        </h3>
+        <ol className="walk card">
+          {p.solution.split('\n').map((line, i) => (
+            <li key={i}>
+              <pre>{line}</pre>
+              {p.lineNotes[i + 1] && <span className="note">{p.lineNotes[i + 1]}</span>}
+            </li>
+          ))}
+        </ol>
+        <a className="inline-link" href={p.videoUrl} target="_blank" rel="noreferrer">
+          Watch the NeetCode explanation <Icon name="external" size={14} />
+        </a>
+        <div className="actions">
+          <button
+            className="btn filled"
+            onClick={() => {
+              setUsedParsons(true)
+              show('parsons')
+            }}
+          >
+            Rebuild it
+          </button>
+          <button className="btn plain" onClick={fromBlank}>Code it from blank</button>
+        </div>
+      </>
+    ) : (
+      <>
+        <p className="hint-text">Tap the lines in order. Tap a placed line to send it back.</p>
+        <Parsons
+          solution={p.solution}
+          onSolved={() => {
+            onXp(10)
+            onItem()
+          }}
+        />
+        <div className="actions">
+          <button className="btn filled" onClick={fromBlank}>Now code it from blank</button>
+        </div>
+      </>
+    )
+
   return (
-    <div className="page">
-      <button className="back" onClick={onBack}>
-        <Icon name="chevronLeft" /> Today
-      </button>
-      <header className="page-head">
+    <div className={`page ${step === 'lesson' ? '' : 'wide'}`}>
+      <div className="problem-bar">
+        <button className="back" onClick={onBack}>
+          <Icon name="chevronLeft" /> Today
+        </button>
         <h1>{p.title}</h1>
         <div className="meta">
           <span className={`pill ${p.difficulty}`}>{p.difficulty}</span>
@@ -95,7 +191,7 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
             LeetCode <Icon name="external" size={14} />
           </a>
         </div>
-      </header>
+      </div>
 
       <ol className="stepper">
         {RUNGS.map((r, i) => (
@@ -106,7 +202,7 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
         ))}
       </ol>
 
-      {step === 'lesson' && (
+      {step === 'lesson' ? (
         <Lesson
           pattern={pattern}
           onXp={onXp}
@@ -115,100 +211,19 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
             setStep('code')
           }}
         />
-      )}
-
-      {step === 'code' && (
+      ) : (
         <>
-          <p className="card prose">{p.summary}</p>
-          <Editor value={code} onChange={setCode} />
-          <div className="actions">
-            <button className="btn filled" onClick={runIt} disabled={running}>
-              <Icon name="play" size={16} /> {running ? 'Running…' : 'Run tests'}
+          <div className="segmented pane-switch" role="tablist">
+            <button className={pane === 'problem' ? 'on' : ''} onClick={() => setPane('problem')}>Problem</button>
+            <button className={pane === 'work' ? 'on' : ''} onClick={() => setPane('work')}>
+              {step === 'code' ? 'Code' : step === 'walkthrough' ? 'Solution' : 'Rebuild'}
             </button>
-            {hints < p.hints.length && !viewedSolution && (
-              <button className="btn tinted" onClick={() => setHints(h => h + 1)}>
-                <Icon name="bulb" size={16} /> Hint {hints + 1} of {p.hints.length}
-              </button>
-            )}
-            {viewedSolution ? (
-              <button className="btn plain" onClick={() => setStep('walkthrough')}>Walkthrough</button>
-            ) : (
-              <button
-                className="btn plain"
-                onClick={() => {
-                  setViewedSolution(true)
-                  setStep('walkthrough')
-                }}
-              >
-                I'm stuck, show me
-              </button>
-            )}
-            {passed && !sheet && (
-              <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
-            )}
           </div>
-          {hints > 0 && (
-            <ul className="list">
-              {p.hints.slice(0, hints).map((h, i) => (
-                <li key={h} className="row hint">
-                  <span className="row-icon">{i + 1}</span>
-                  {h}
-                </li>
-              ))}
-            </ul>
-          )}
-          {run && <Results p={p} run={run} />}
-        </>
-      )}
-
-      {step === 'walkthrough' && (
-        <>
-          <p className="card prose">{p.summary}</p>
-          <details className="card">
-            <summary>Start from brute force</summary>
-            <pre>{p.brute}</pre>
-          </details>
-          <h3 className="section-title">
-            Optimal · {p.complexity.time} time · {p.complexity.space} space
-          </h3>
-          <ol className="walk card">
-            {p.solution.split('\n').map((line, i) => (
-              <li key={i}>
-                <pre>{line}</pre>
-                {p.lineNotes[i + 1] && <span className="note">{p.lineNotes[i + 1]}</span>}
-              </li>
-            ))}
-          </ol>
-          <a className="inline-link" href={p.videoUrl} target="_blank" rel="noreferrer">
-            Watch the NeetCode explanation <Icon name="external" size={14} />
-          </a>
-          <div className="actions">
-            <button
-              className="btn filled"
-              onClick={() => {
-                setUsedParsons(true)
-                setStep('parsons')
-              }}
-            >
-              Rebuild it
-            </button>
-            <button className="btn plain" onClick={fromBlank}>Code it from blank</button>
-          </div>
-        </>
-      )}
-
-      {step === 'parsons' && (
-        <>
-          <p className="hint-text">Tap the lines in order. Tap a placed line to send it back.</p>
-          <Parsons
-            solution={p.solution}
-            onSolved={() => {
-              onXp(10)
-              onItem()
-            }}
-          />
-          <div className="actions">
-            <button className="btn filled" onClick={fromBlank}>Now code it from blank</button>
+          <div className={`workspace show-${pane}`}>
+            <aside className="card panel-left">
+              <Description p={p} hints={hints} />
+            </aside>
+            <section className="panel-right">{work}</section>
           </div>
         </>
       )}

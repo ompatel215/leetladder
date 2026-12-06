@@ -23,6 +23,7 @@ export type State = {
   theme: Theme
   palette: Palette
   newPerDay: number
+  navCollapsed: boolean
   muted: boolean
   badges: string[] // achievements already unlocked
   levelSeen: number // highest level already celebrated
@@ -46,6 +47,7 @@ const EMPTY: State = {
   theme: 'system',
   palette: 'indigo',
   newPerDay: 2,
+  navCollapsed: false,
   muted: false,
   badges: [],
   levelSeen: 1,

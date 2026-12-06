@@ -29,6 +29,17 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   )
 }
 
+// Two interlocking L's (one upright in the accent color, one upside down) read as a ladder's rails and rungs.
+export function Logo({ size = 28 }: { size?: number }) {
+  const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="LeetLadder" className="logo">
+      <path d="M9 4v20h10" stroke="var(--accent)" strokeWidth={4.5} {...line} />
+      <path d="M23 28V8H13" stroke="currentColor" strokeWidth={3} {...line} />
+    </svg>
+  )
+}
+
 const heat = (n: number) => (n <= 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4)
 const fmt = (d: string) => new Date(d + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 

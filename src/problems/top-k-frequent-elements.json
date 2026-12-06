@@ -5,7 +5,46 @@
   "pattern": "arrays-hashing",
   "leetcodeUrl": "https://leetcode.com/problems/top-k-frequent-elements/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+top+k+frequent+elements",
-  "summary": "Given a list of integers and k, return the k values that appear most often. The answer is unique, and any order is fine.",
+  "description": {
+    "statement": "Given an integer array `nums` and an integer `k`, return the `k` values that appear **most often**. The answer is guaranteed to be unique, and you may return it in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "explanation": "1 appears three times and 2 twice. 3 appears only once."
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      }
+    ],
+    "constraints": [
+      "1 ≤ nums.length ≤ 10⁵",
+      "-10⁴ ≤ nums[i] ≤ 10⁴",
+      "`k` is between 1 and the number of distinct values",
+      "The set of the top `k` values is unique"
+    ]
+  },
   "starter": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        pass\n",
   "fn": "topKFrequent",
   "compare": "sorted",

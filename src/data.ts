@@ -12,7 +12,8 @@ export type Problem = {
   pattern: string
   leetcodeUrl: string
   videoUrl: string
-  summary: string // our own words, never LeetCode's text
+  // Written in our own words (LeetCode's text is copyrighted). `code` and **bold** render; "- " lines are bullets.
+  description: { statement: string; examples: (Test & { explanation?: string })[]; constraints: string[] }
   starter: string
   fn: string // Solution method under test, or the class name for design problems
   design?: boolean

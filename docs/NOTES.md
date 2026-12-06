@@ -60,3 +60,19 @@ Running log of feedback and decisions, so each version can be checked against it
 - Beginners get a **Starter** path. Its 12-problem contents are a placeholder, to be decided.
 - Appearance setting: theme (System/Light/Dark) + 5 palettes (Indigo, Ocean, Sunset, Forest, Candy). Pick a favorite to make the default.
 - Accounts: not yet. Local storage + export/import until real users show up.
+
+## Feedback on v2.1 (2026-12-06)
+- Problems need the full LeetCode-level info: parameters, examples, constraints, target complexity. Done in v2.2: own-words descriptions (LeetCode's text is copyrighted), and every example verified against the reference solution.
+- Layout: description left, editor right (LeetCode muscle memory). Phones use a Problem / Code switch.
+- Collapsible sidebar (icons stay) + ladder logo: two interlocking L's, one bold in the accent color, one upside down.
+
+## Roadblocks to "everyone uses it" (ranked)
+1. Content coverage: 12 of 150. Fix: a content pipeline where every file is verified by script.
+2. Test strength: ~5 tests vs LeetCode's hundreds. Fix: random and large inputs compared against the reference solution, in the browser (also catches too-slow solutions).
+3. Not live: no URL, no install, no reminders.
+4. Python only: JavaScript is cheap (runs natively); Java/C++ need a server.
+5. Single-device progress (accounts later, by decision).
+6. Social accountability (friends, leagues).
+7. An end goal: a timed mock-interview mode.
+
+**Chosen next (in order):** stronger tests → JavaScript support → more problems.

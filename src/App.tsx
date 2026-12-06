@@ -23,7 +23,7 @@ import {
   type Attempt,
 } from './srs'
 import { PALETTES, exportState, importState, load, save, type Palette, type State, type Theme } from './storage'
-import { Heatmap, HeatLegend, Icon, WeekStrip, type IconName } from './ui'
+import { Heatmap, HeatLegend, Icon, Logo, WeekStrip, type IconName } from './ui'
 
 type Tab = 'today' | 'learn' | 'progress'
 type View = { screen: Tab } | { screen: 'problem'; id: string } | { screen: 'lesson'; pattern: string }
@@ -181,10 +181,21 @@ export default function App() {
 
   return (
     <div className="shell">
-      <nav className="tabs">
-        <div className="brand">LeetLadder</div>
+      <nav className={`tabs ${s.navCollapsed ? 'collapsed' : ''}`}>
+        <div className="brand">
+          <Logo size={30} />
+          <span>LeetLadder</span>
+          <button
+            className="collapse"
+            aria-label={s.navCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={s.navCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setS(s => ({ ...s, navCollapsed: !s.navCollapsed }))}
+          >
+            <Icon name={s.navCollapsed ? 'chevronRight' : 'chevronLeft'} size={18} />
+          </button>
+        </div>
         {TABS.map(t => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setView({ screen: t.id })}>
+          <button key={t.id} title={t.label} className={tab === t.id ? 'on' : ''} onClick={() => setView({ screen: t.id })}>
             <Icon name={t.icon} size={22} />
             <span>{t.label}</span>
           </button>

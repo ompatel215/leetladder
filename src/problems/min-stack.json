@@ -5,7 +5,55 @@
   "pattern": "stack",
   "leetcodeUrl": "https://leetcode.com/problems/min-stack/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+min+stack",
-  "summary": "Design a stack class with push(val), pop(), top() and getMin(), where every operation, including getMin, runs in O(1).",
+  "description": {
+    "statement": "Design a stack that, on top of the usual operations, can report its smallest element in constant time. Implement the `MinStack` class:\n\n- `MinStack()` creates an empty stack.\n- `push(val)` puts `val` on top.\n- `pop()` removes the top element.\n- `top()` returns the top element.\n- `getMin()` returns the smallest element currently in the stack.\n\nEvery method must run in **O(1)** time.",
+    "examples": [
+      {
+        "ops": [
+          "MinStack",
+          "push",
+          "push",
+          "push",
+          "getMin",
+          "pop",
+          "top",
+          "getMin"
+        ],
+        "args": [
+          [],
+          [
+            -2
+          ],
+          [
+            0
+          ],
+          [
+            -3
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          null,
+          -3,
+          null,
+          0,
+          -2
+        ],
+        "explanation": "After pushing -2, 0 and -3, the minimum is -3. Popping removes -3, which leaves 0 on top and makes -2 the minimum again."
+      }
+    ],
+    "constraints": [
+      "-2³¹ ≤ val ≤ 2³¹ − 1",
+      "`pop`, `top` and `getMin` are only called on a non-empty stack",
+      "At most 3 × 10⁴ calls in total"
+    ]
+  },
   "starter": "class MinStack:\n    def __init__(self):\n        pass\n\n    def push(self, val: int) -> None:\n        pass\n\n    def pop(self) -> None:\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def getMin(self) -> int:\n        pass\n",
   "fn": "MinStack",
   "design": true,

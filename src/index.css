@@ -381,8 +381,8 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .onboarding-top .bar { flex: 1; height: 8px; }
 .onboarding-body { display: flex; flex-direction: column; gap: 14px; animation: rise 0.35s var(--spring); }
 .onboarding-body h1 { font-size: 30px; font-weight: 700; line-height: 1.2; }
-.onboarding-body > .level-badge { align-self: center; margin: 24px 0 8px; }
-.onboarding-body > .level-badge + h1 { text-align: center; font-size: 34px; }
+.onboarding-logo { align-self: center; margin: 24px 0 4px; width: 104px; height: 104px; border-radius: 28px; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow), 0 4px 0 var(--edge); color: var(--label); }
+.onboarding-logo + h1 { text-align: center; font-size: 34px; }
 .muted.big { font-size: 19px; text-align: center; }
 .choice.option { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
 .choice.option small { color: var(--secondary); font-weight: 500; }
@@ -404,3 +404,49 @@ details.group:not([open]) > summary { opacity: 0.6; }
 }
 .segmented button { white-space: nowrap; }
 .row small { display: block; line-height: 1.35; margin-top: 1px; }
+
+/* ---------- v2.2: problem split view, collapsible sidebar, logo ---------- */
+.logo { flex-shrink: 0; color: var(--label); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand span { flex: 1; }
+.tabs .brand .collapse { width: 28px; height: 28px; padding: 0; border-radius: 8px; display: grid; place-items: center; color: var(--secondary); }
+.brand .collapse:hover { background: var(--fill); }
+.tabs { transition: width 0.25s var(--spring); }
+.tabs.collapsed { width: 76px; align-items: center; }
+.tabs.collapsed .brand { flex-direction: column; padding: 4px 0 18px; gap: 12px; }
+.tabs.collapsed .brand span, .tabs.collapsed button > span { display: none; }
+.tabs.collapsed > button { width: 48px; height: 44px; justify-content: center; padding: 0; }
+
+.page.wide { max-width: 1400px; }
+.problem-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.problem-bar h1 { font-size: 26px; font-weight: 700; }
+.problem-bar .back { margin-right: 4px; }
+.pane-switch { display: none; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.panel-left { position: sticky; top: 16px; max-height: calc(100svh - 32px); overflow-y: auto; padding: 20px; }
+.panel-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel-right .editor .cm-editor { min-height: 360px; }
+
+.description { display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.55; }
+.description code { background: var(--fill); padding: 1px 5px; border-radius: 5px; font-size: 0.88em; }
+.description ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.description h4 { margin: 8px 0 0; font-size: 15px; font-weight: 700; }
+.example pre { background: var(--code-bg); border-left: 3px solid var(--edge); padding: 10px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.6; margin-top: 6px; }
+.example pre b { font-family: var(--mono); color: var(--label); }
+.constraints code { background: none; padding: 0; }
+.constraints li { font-family: var(--mono); font-size: 13.5px; }
+.goal { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--accent-tint); color: var(--accent); font-size: 15px; }
+.goal span { color: var(--label); }
+.description .list { box-shadow: none; background: var(--code-bg); }
+
+@media (max-width: 1000px) {
+  .pane-switch { display: grid; position: sticky; top: 8px; z-index: 4; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace.show-problem .panel-right, .workspace.show-work .panel-left { display: none; }
+  .panel-left { position: static; max-height: none; }
+}
+.example pre .why { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 14.5px; }
+.example pre { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .tabs .brand { display: none; }
+}

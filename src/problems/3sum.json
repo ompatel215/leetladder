@@ -5,7 +5,67 @@
   "pattern": "two-pointers",
   "leetcodeUrl": "https://leetcode.com/problems/3sum/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+3sum",
-  "summary": "Return every unique triplet of values from the list that sums to zero. Each triplet uses three different positions, and no triplet may repeat.",
+  "description": {
+    "statement": "Given an integer array `nums`, return every distinct triplet `[nums[i], nums[j], nums[k]]` where `i`, `j` and `k` are different positions and the three values sum to `0`.\n\nThe answer must not contain the same triplet twice. The triplets, and the values inside each one, can be in any order.",
+    "examples": [
+      {
+        "args": [
+          [
+            -1,
+            0,
+            1,
+            2,
+            -1,
+            -4
+          ]
+        ],
+        "expected": [
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ],
+        "explanation": "Two value combinations sum to zero. Using the other -1 would only repeat them."
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": [],
+        "explanation": "The only possible triplet sums to 2."
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "constraints": [
+      "3 ≤ nums.length ≤ 3000",
+      "-10⁵ ≤ nums[i] ≤ 10⁵"
+    ]
+  },
   "starter": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
   "fn": "threeSum",
   "compare": "nested-sorted",
@@ -117,7 +177,7 @@
     "18": "Skip repeats so the pair isn't recorded twice."
   },
   "complexity": {
-    "time": "O(n\u00b2)",
+    "time": "O(n²)",
     "space": "O(1)"
   }
 }

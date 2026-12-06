@@ -5,7 +5,36 @@
   "pattern": "two-pointers",
   "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+palindrome",
-  "summary": "Ignore case and every character that isn't a letter or digit. Does the remaining text read the same forwards and backwards? An empty result counts as a palindrome.",
+  "description": {
+    "statement": "A phrase is a **palindrome** if, after lowercasing every letter and removing every character that isn't a letter or digit, it reads the same forwards and backwards.\n\nGiven a string `s`, return `true` if it's a palindrome and `false` otherwise.",
+    "examples": [
+      {
+        "args": [
+          "A man, a plan, a canal: Panama"
+        ],
+        "expected": true,
+        "explanation": "Cleaned up it's \"amanaplanacanalpanama\", which mirrors."
+      },
+      {
+        "args": [
+          "race a car"
+        ],
+        "expected": false,
+        "explanation": "\"raceacar\" reversed is \"racaecar\"."
+      },
+      {
+        "args": [
+          " "
+        ],
+        "expected": true,
+        "explanation": "Nothing is left after cleaning, and an empty string reads the same both ways."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 2 × 10⁵",
+      "`s` contains only printable ASCII characters"
+    ]
+  },
   "starter": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass\n",
   "fn": "isPalindrome",
   "tests": [

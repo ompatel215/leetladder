@@ -5,7 +5,41 @@
   "pattern": "stack",
   "leetcodeUrl": "https://leetcode.com/problems/valid-parentheses/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+valid+parentheses",
-  "summary": "A string contains only the characters ()[]{}. Return True if every bracket is closed by the same type, in the correct nesting order.",
+  "description": {
+    "statement": "Given a string `s` made only of the characters `(`, `)`, `{`, `}`, `[` and `]`, decide whether it's valid. It's valid when:\n\n- every opening bracket is closed by a bracket of the same type,\n- brackets close in the right order (the most recently opened one closes first), and\n- every closing bracket has a matching opener.",
+    "examples": [
+      {
+        "args": [
+          "()"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "()[]{}"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "(]"
+        ],
+        "expected": false,
+        "explanation": "( is closed by ], which is a different type."
+      },
+      {
+        "args": [
+          "([])"
+        ],
+        "expected": true,
+        "explanation": "The inner [ ] closes before the outer ( )."
+      }
+    ],
+    "constraints": [
+      "1 ≤ s.length ≤ 10⁴",
+      "`s` contains only the characters ()[]{}"
+    ]
+  },
   "starter": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n",
   "fn": "isValid",
   "tests": [
