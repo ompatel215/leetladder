@@ -40,8 +40,15 @@ type Props = {
   onBack: () => void
 }
 
-type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons'
-const RUNGS = ['Concept', 'Attempt', 'Understand', 'Rebuild', 'Code it']
+// The rungs, in order. Each is a tab you can open anytime; 'code' is your attempt, 'blank' is coding it from scratch.
+type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons' | 'blank'
+const RUNGS: { name: string; step: Step }[] = [
+  { name: 'Concept', step: 'lesson' },
+  { name: 'Attempt', step: 'code' },
+  { name: 'Understand', step: 'walkthrough' },
+  { name: 'Rebuild', step: 'parsons' },
+  { name: 'Code it', step: 'blank' },
+]
 // The learner's grade decides when the problem comes back. One plain rule each.
 const GRADES: { name: string; rule: string }[] = [
   { name: 'Again', rule: 'I couldn’t solve it on my own' },
@@ -55,6 +62,8 @@ const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
   const [step, setStep] = useState<Step>('code') // the lesson is optional, opened from the pattern pill
   const [code, setCode] = useState(p.starter)
+  const [blank, setBlank] = useState(p.starter) // separate editor, so switching tabs never loses the attempt
+  const [visited, setVisited] = useState<Step[]>(['code'])
   const [hints, setHints] = useState(0)
   const [viewedSolution, setViewedSolution] = useState(false)
   const [usedParsons, setUsedParsons] = useState(false)
@@ -66,12 +75,12 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   const [pane, setPane] = useState<'problem' | 'work'>('problem') // phones show one pane at a time
   useEffect(warmUp, [])
 
-  const rung = passed ? 5 : step === 'lesson' ? 0 : step === 'walkthrough' ? 2 : step === 'parsons' ? 3 : viewedSolution ? 4 : 1
+  const editing = step === 'blank' ? blank : code
   const pattern = patternById(p.pattern)
 
   async function runIt() {
     setRunning(true)
-    const r = await runTests(p, code)
+    const r = await runTests(p, editing)
     setRun(r)
     setRunning(false)
     const allPass = allPassed(r)
@@ -86,23 +95,22 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
     }
   }
 
-  // Moving to the walkthrough/puzzle also flips phones to the work pane.
+  // Switching tabs also flips phones to the work pane. Opening the solution or the puzzle is remembered for
+  // the suggested grade, whichever way it's opened.
   function show(st: Step) {
+    if (st === 'walkthrough') setViewedSolution(true)
+    if (st === 'parsons') setUsedParsons(true)
+    if ((st === 'code' || st === 'blank') && st !== step) setRun(null)
+    setVisited(v => (v.includes(st) ? v : [...v, st]))
     setStep(st)
     setPane('work')
   }
-
-  function fromBlank() {
-    setCode(p.starter)
-    setRun(null)
-    setStep('code')
-    setPane('work')
-  }
+  const fromBlank = () => show('blank')
 
   const work =
-    step === 'code' ? (
+    step === 'code' || step === 'blank' ? (
       <>
-        <Editor value={code} onChange={setCode} />
+        <Editor key={step} value={editing} onChange={step === 'blank' ? setBlank : setCode} />
         <div className="actions">
           <button className="btn filled" onClick={runIt} disabled={running}>
             <Icon name="play" size={16} /> {running ? 'Running…' : 'Run tests'}
@@ -121,13 +129,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           {viewedSolution ? (
             <button className="btn plain" onClick={() => show('walkthrough')}>Walkthrough</button>
           ) : (
-            <button
-              className="btn plain"
-              onClick={() => {
-                setViewedSolution(true)
-                show('walkthrough')
-              }}
-            >
+            <button className="btn plain" onClick={() => show('walkthrough')}>
               I'm stuck, show me
             </button>
           )}
@@ -158,13 +160,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           Watch the NeetCode explanation <Icon name="external" size={14} />
         </a>
         <div className="actions">
-          <button
-            className="btn filled"
-            onClick={() => {
-              setUsedParsons(true)
-              show('parsons')
-            }}
-          >
+          <button className="btn filled" onClick={() => show('parsons')}>
             Rebuild it
           </button>
           <button className="btn plain" onClick={fromBlank}>Code it from blank</button>
@@ -206,14 +202,21 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
         </div>
       </div>
 
-      <ol className="stepper">
-        {RUNGS.map((r, i) => (
-          <li key={r} className={i < rung ? 'done' : i === rung ? 'now' : ''}>
+      <div className="stepper" role="tablist" aria-label="Steps">
+        {RUNGS.map(r => (
+          <button
+            key={r.name}
+            role="tab"
+            aria-selected={step === r.step}
+            disabled={r.step === 'lesson' && !hasLesson(p.pattern)}
+            className={step === r.step ? 'now' : visited.includes(r.step) ? 'done' : ''}
+            onClick={() => (r.step === 'lesson' ? setStep('lesson') : show(r.step))}
+          >
             <i />
-            <span>{r}</span>
-          </li>
+            <span>{r.name}</span>
+          </button>
         ))}
-      </ol>
+      </div>
 
       {step === 'lesson' ? (
         <Lesson
@@ -221,6 +224,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           onXp={onXp}
           onDone={() => {
             onLessonDone()
+            setVisited(v => (v.includes('lesson') ? v : [...v, 'lesson']))
             setStep('code')
           }}
         />
@@ -229,7 +233,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           <div className="segmented pane-switch" role="tablist">
             <button className={pane === 'problem' ? 'on' : ''} onClick={() => setPane('problem')}>Problem</button>
             <button className={pane === 'work' ? 'on' : ''} onClick={() => setPane('work')}>
-              {step === 'code' ? 'Code' : step === 'walkthrough' ? 'Solution' : 'Rebuild'}
+              {step === 'walkthrough' ? 'Solution' : step === 'parsons' ? 'Rebuild' : 'Code'}
             </button>
           </div>
           <div className={`workspace show-${pane}`}>
