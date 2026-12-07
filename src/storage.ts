@@ -30,6 +30,7 @@ export type State = {
   levelSeen: number // highest level already celebrated
   syncNudgeDismissed: boolean // "save your progress across devices" banner
   mySolutions: Record<string, string> // problem id -> the learner's latest passing code
+  drafts: Record<string, { code: string; blank: string }> // unsaved work per problem (Attempt / Code it editors)
 }
 
 const KEY = 'leetladder'
@@ -57,6 +58,7 @@ export const EMPTY: State = {
   levelSeen: 1,
   syncNudgeDismissed: false,
   mySolutions: {},
+  drafts: {},
 }
 
 export function load(): State {

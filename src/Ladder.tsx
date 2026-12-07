@@ -38,6 +38,8 @@ type Props = {
   onItem: () => void
   onPass: (a: Attempt, code: string) => PassSummary
   mySolution?: string // the learner's last passing code for this problem
+  draft?: { code: string; blank: string } // code left from an earlier visit
+  onDraft: (d: { code: string; blank: string }) => void
   onBack: () => void
 }
 
@@ -60,10 +62,10 @@ const GRADES: { name: string; rule: string }[] = [
 const when = (days: number) => (days === 1 ? 'Tomorrow' : `${days} days`)
 const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
-export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, mySolution, onBack }: Props) {
+export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, mySolution, draft, onDraft, onBack }: Props) {
   const [step, setStep] = useState<Step>('code') // the lesson is optional, opened from the pattern pill
-  const [code, setCode] = useState(p.starter)
-  const [blank, setBlank] = useState(p.starter) // separate editor, so switching tabs never loses the attempt
+  const [code, setCode] = useState(draft?.code ?? p.starter)
+  const [blank, setBlank] = useState(draft?.blank ?? p.starter) // separate editor, so switching tabs never loses the attempt
   const [visited, setVisited] = useState<Step[]>(['code'])
   const [hints, setHints] = useState(0)
   const [viewedSolution, setViewedSolution] = useState(false)
@@ -75,6 +77,18 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   const [start] = useState(() => Date.now())
   const [pane, setPane] = useState<'problem' | 'work'>('problem') // phones show one pane at a time
   useEffect(warmUp, [])
+
+  // Save work as you type (debounced), so leaving, viewing the solution or reloading never loses it.
+  const save = useRef(onDraft)
+  useEffect(() => {
+    save.current = onDraft
+  })
+  const changed = code !== (draft?.code ?? p.starter) || blank !== (draft?.blank ?? p.starter)
+  useEffect(() => {
+    if (!changed || passed) return
+    const id = setTimeout(() => save.current({ code, blank }), 500)
+    return () => clearTimeout(id)
+  }, [code, blank, changed, passed])
 
   const editing = step === 'blank' ? blank : code
   const pattern = patternById(p.pattern)
@@ -136,6 +150,14 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           )}
           {passed && !sheet && (
             <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
+          )}
+          {editing !== p.starter && (
+            <button
+              className="btn plain"
+              onClick={() => confirm('Reset this editor to the starter code?') && (step === 'blank' ? setBlank : setCode)(p.starter)}
+            >
+              Reset
+            </button>
           )}
         </div>
         {run && <Results p={p} run={run} />}
