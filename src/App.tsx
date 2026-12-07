@@ -9,6 +9,8 @@ import { hasLesson, loadProblem, patternById, patterns, problemById, problems, t
 import { ACHIEVEMENTS, medal, type Medal } from './rewards'
 import { setMuted, sfx } from './sound'
 import { track } from './analytics'
+import { AccountSection, SignInButtons, SyncNudge } from './Account'
+import { syncAvailable, useSync } from './sync'
 import {
   REIGNITE_ITEMS,
   addDays,
@@ -64,6 +66,7 @@ export default function App() {
   const [levelUp, setLevelUp] = useState<number | null>(null)
   const day = today()
   useEffect(() => save(s), [s])
+  const sync = useSync(s, setS)
   useEffect(() => setMuted(s.muted), [s.muted])
   useEffect(() => {
     const root = document.documentElement
@@ -143,7 +146,7 @@ export default function App() {
     track('onboarding_completed', { experience: setup.experience, path: setup.path, new_per_day: setup.newPerDay, prior_count: Object.keys(setup.prior).length })
     setS(s => applyPrior({ ...s, ...setup, list: setup.path, onboarded: true }, day))
   }
-  if (!s.onboarded) return <Onboarding onFinish={finishSetup} />
+  if (!s.onboarded) return <Onboarding onFinish={finishSetup} signIn={syncAvailable && sync.status === 'signed-out' && <SignInButtons />} />
 
   const open = (id: string) => {
     setS(s => ({ ...s, resume: id }))
@@ -191,11 +194,23 @@ export default function App() {
         />
       </div>
     )
-  } else if (view.screen === 'today') content = <Today s={s} day={day} open={open} />
+  } else if (view.screen === 'today') content = (
+      <Today
+        s={s}
+        day={day}
+        open={open}
+        // Ask once there's progress worth saving; never before.
+        nudge={
+          sync.status === 'signed-out' && !s.syncNudgeDismissed && Object.values(s.cards).some(c => !c.prior) ? (
+            <SyncNudge onDismiss={() => setS(s => ({ ...s, syncNudgeDismissed: true }))} />
+          ) : null
+        }
+      />
+    )
   else if (view.screen === 'learn')
     content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
   else if (view.screen === 'mock') content = <Mock />
-  else content = <Progress s={s} setS={setS} day={day} />
+  else content = <Progress s={s} setS={setS} day={day} account={<AccountSection sync={sync} />} />
 
   return (
     <div className="shell">
@@ -241,7 +256,7 @@ export default function App() {
 
 const longDate = (d: string) => new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
-function Today({ s, day, open }: { s: State; day: string; open: (id: string) => void }) {
+function Today({ s, day, open, nudge }: { s: State; day: string; open: (id: string) => void; nudge: ReactNode }) {
   const t = todayOf(s, day)
   const ordered = pathProblems(s)
   const queue = dailyQueue(problems, s.cards, day, s.newPerDay - t.newCount, 4, ordered)
@@ -291,6 +306,8 @@ function Today({ s, day, open }: { s: State; day: string; open: (id: string) => 
           </button>
         </div>
       )}
+
+      {nudge}
 
       <div className="card plan">
         <div className="group-head">
@@ -498,7 +515,17 @@ function Learn({
   )
 }
 
-function Progress({ s, setS, day }: { s: State; setS: (f: State | ((s: State) => State)) => void; day: string }) {
+function Progress({
+  s,
+  setS,
+  day,
+  account,
+}: {
+  s: State
+  setS: (f: State | ((s: State) => State)) => void
+  day: string
+  account: ReactNode
+}) {
   const lvl = level(s.xp)
   const [lo, hi] = [50 * (lvl - 1) ** 2, 50 * lvl ** 2]
   const since = addDays(day, -365)
@@ -612,6 +639,8 @@ function Progress({ s, setS, day }: { s: State; setS: (f: State | ((s: State) =>
           </div>
         </li>
       </ul>
+
+      {account}
 
       <h3 className="section-title">Settings</h3>
       <ul className="list">

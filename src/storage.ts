@@ -27,10 +27,11 @@ export type State = {
   muted: boolean
   badges: string[] // achievements already unlocked
   levelSeen: number // highest level already celebrated
+  syncNudgeDismissed: boolean // "save your progress across devices" banner
 }
 
 const KEY = 'leetladder'
-const EMPTY: State = {
+export const EMPTY: State = {
   xp: 0,
   cards: {},
   seenPatterns: [],
@@ -51,6 +52,7 @@ const EMPTY: State = {
   muted: false,
   badges: [],
   levelSeen: 1,
+  syncNudgeDismissed: false,
 }
 
 export function load(): State {
