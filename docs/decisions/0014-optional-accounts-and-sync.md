@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-06
 - **Amends:** ADR-0003
+- **Update 2026-12-06:** GitHub sign-in is turned off for now (Google only, using Google's standard sign-in button). It can be re-enabled in Supabase and `src/sync.ts`.
 
 ## Context
 Progress lives on one device (ADR-0003). Learners study on a laptop and review on a phone, so they need the same progress on both. Forcing an account would add friction before the first problem and break the "open it and start" experience, so sign-in has to be optional and the app has to keep working fully without it.
