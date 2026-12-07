@@ -146,7 +146,7 @@ a.pill, button.pill { color: var(--accent); background: var(--accent-tint); }
 
 /* ---------- buttons ---------- */
 /* Pressable buttons: a solid bottom edge that collapses on press, Duolingo-style. */
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 15px; transition: transform 0.08s, box-shadow 0.08s, opacity 0.15s; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 15px; transition: transform 0.08s, box-shadow 0.08s, opacity 0.15s, filter 0.15s, background 0.15s; }
 .row.link:active { transform: scale(0.98); }
 .btn.filled { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.filled:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--accent-deep); }
@@ -469,3 +469,23 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .key-input { margin-top: 12px; align-items: center; }
 .chat-input textarea, .key-input input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--label); background: var(--fill); border: none; border-radius: 12px; padding: 10px 12px; resize: none; }
 .chat-input textarea:focus, .key-input input:focus { outline: 2px solid var(--accent); }
+
+/* Sign in with Google, per Google's branding guidelines (light and dark themes) */
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 500; background: light-dark(#ffffff, #131314); color: light-dark(#1f1f1f, #e3e3e3); border: 1px solid light-dark(#747775, #8e918f); transition: transform 0.12s, box-shadow 0.12s, background 0.15s; }
+.google-btn:active { transform: scale(0.98); }
+
+/* Hover feedback, only where there's a mouse (touch screens keep their press states). */
+@media (hover: hover) {
+  .btn.filled:hover:not(:disabled):not(:active), .cta:hover:not(:disabled):not(:active) { filter: brightness(1.08); }
+  .btn.tinted:hover:not(:active) { filter: brightness(1.12); }
+  .btn.plain:hover:not(:disabled) { background: var(--accent-tint); }
+  button.pill:hover, a.pill:hover { background: var(--accent-tint); color: var(--accent); }
+  .back:hover { opacity: 0.7; }
+  .google-btn:hover { background: light-dark(#f7f8f8, #1e1f20); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn.filled:hover:not(:disabled):not(:active), .cta:hover:not(:disabled):not(:active) { transform: translateY(-2px); box-shadow: 0 5px 0 var(--accent-deep); }
+  .btn.tinted:hover:not(:active) { transform: translateY(-2px); box-shadow: 0 5px 0 var(--edge); }
+  .choice:hover:not(:disabled):not(:active) { transform: translateY(-2px); }
+  .google-btn:hover:not(:active) { transform: translateY(-1px); }
+}

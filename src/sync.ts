@@ -17,7 +17,7 @@ const sb = () =>
     }),
   ))
 
-export type Provider = 'google' | 'github'
+export type Provider = 'google' // GitHub is off for now (ADR-0014); add it back here and in Supabase
 export const signIn = async (provider: Provider) =>
   (await sb()).auth.signInWithOAuth({
     provider,
@@ -112,7 +112,7 @@ export function useSync(s: State, setS: (f: (s: State) => State) => void) {
           return setStatus('signed-out')
         }
         if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
-          // Back from Google/GitHub: drop the one-time ?code= from the address bar.
+          // Back from Google: drop the one-time ?code= from the address bar.
           if (location.search.includes('code=')) history.replaceState(null, '', location.pathname)
           setTimeout(() => pullAndMerge(session.user.id)) // outside the auth callback, as Supabase advises
         }
