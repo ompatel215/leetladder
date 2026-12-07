@@ -129,7 +129,7 @@ export default function App() {
     return { ...st, activity }
   }
 
-  // Solving counts right away (XP, streak, today's plan); the learner's grade then sets the next review.
+  // Solving counts right away (streak, today's plan); the learner's grade then sets the next review and awards XP.
   function pass(p: Problem, a: Attempt): PassSummary {
     const suggested = gradeAttempt(a, p.difficulty)
     const reason = gradeReason(a, p.difficulty)
@@ -143,7 +143,7 @@ export default function App() {
     setS(st => {
       const t = todayOf(st, day)
       const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
-      return logItem({ ...st, xp: st.xp + xp, today: plan, resume: null })
+      return logItem({ ...st, today: plan, resume: null })
     })
     return {
       suggested,
@@ -155,7 +155,8 @@ export default function App() {
         setS(st => {
           let cards = { ...st.cards, [p.id]: schedule(prev, g, day, st.maxGap) }
           if (g === 0 && prev) cards = pullSibling(cards, problems, p, day)
-          return { ...st, cards }
+          // XP lands with the grade, so a level-up popup can't cover the grade buttons.
+          return { ...st, cards, xp: st.xp + xp }
         })
         track('problem_solved', { id: p.id, pattern: p.pattern, difficulty: p.difficulty, grade: g, hints: a.hints, review: !!prev })
       },
