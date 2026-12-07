@@ -63,7 +63,6 @@ export default function App() {
   const [s, setS] = useState<State>(() => applyPrior(load(), today()))
   const [view, setView] = useState<View>({ screen: 'today' })
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
-  const [levelUp, setLevelUp] = useState<number | null>(null)
   const day = today()
   useEffect(() => save(s), [s])
   const sync = useSync(s, setS)
@@ -85,15 +84,18 @@ export default function App() {
     return () => document.removeEventListener('pointerdown', onTap)
   }, [])
 
-  // Celebrate new levels and newly unlocked achievements once each.
+  // A new level shows until dismissed; dismissing marks it celebrated.
+  const levelUp = level(s.xp) > s.levelSeen ? level(s.xp) : null
+  const closeLevelUp = () => setS(s => ({ ...s, levelSeen: Math.max(s.levelSeen, level(s.xp)) }))
+  useEffect(() => {
+    if (!levelUp) return
+    sfx.level()
+    confetti({ particleCount: 200, spread: 110, origin: { y: 0.5 } })
+  }, [levelUp])
+
+  // Unlock achievements once each.
   useEffect(() => {
     const lvl = level(s.xp)
-    if (lvl > s.levelSeen) {
-      setLevelUp(lvl)
-      sfx.level()
-      confetti({ particleCount: 200, spread: 110, origin: { y: 0.5 } })
-      setS(s => (s.levelSeen >= lvl ? s : { ...s, levelSeen: lvl }))
-    }
     const stats = {
       solved: Object.values(s.cards).filter(c => !c.prior).length,
       clean: Object.values(s.cards).some(c => c.streak > 0 && !c.prior),
@@ -104,10 +106,12 @@ export default function App() {
     }
     const fresh = ACHIEVEMENTS.filter(a => !s.badges.includes(a.id) && a.done(stats))
     if (fresh.length) {
+      // Unlocks follow from any state change (a solve, a streak, a sync merge), so this reacts here, not in one event handler.
+      // oxlint-disable-next-line react/set-state-in-effect
       setToast({ id: Date.now(), text: `Achievement: ${fresh[0].name}` })
       setS(s => ({ ...s, badges: [...new Set([...s.badges, ...fresh.map(a => a.id)])] }))
     }
-  }, [s.xp, s.cards, s.seenPatterns, s.activity])
+  }, [s.xp, s.cards, s.seenPatterns, s.activity, s.repaired, s.badges])
 
   const addXp = (n: number) => {
     setS(s => ({ ...s, xp: s.xp + n }))
@@ -241,12 +245,12 @@ export default function App() {
         </div>
       )}
       {levelUp && (
-        <div className="backdrop" onClick={() => setLevelUp(null)}>
+        <div className="backdrop" onClick={closeLevelUp}>
           <div className="sheet" role="dialog" aria-label="Level up" onClick={e => e.stopPropagation()}>
             <div className="level-badge">{levelUp}</div>
             <h2>Level {levelUp}</h2>
             <p className="muted">Every rep adds up. {50 * levelUp ** 2 - s.xp} XP to level {levelUp + 1}.</p>
-            <button className="cta" onClick={() => setLevelUp(null)}>Keep going</button>
+            <button className="cta" onClick={closeLevelUp}>Keep going</button>
           </div>
         </div>
       )}

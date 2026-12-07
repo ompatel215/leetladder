@@ -240,10 +240,15 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
 function Editor({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView>(null)
+  const initial = useRef(value)
+  const change = useRef(onChange)
+  useEffect(() => {
+    change.current = onChange
+  })
   // Mount once; external value changes (reset to starter) sync in the effect below.
   useEffect(() => {
     const v = new EditorView({
-      doc: value,
+      doc: initial.current,
       parent: host.current!,
       extensions: [
         basicSetup,
@@ -252,7 +257,7 @@ function Editor({ value, onChange }: { value: string; onChange: (s: string) => v
         EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
         isDark() ? oneDark : [],
-        EditorView.updateListener.of(u => u.docChanged && onChange(u.state.doc.toString())),
+        EditorView.updateListener.of(u => u.docChanged && change.current(u.state.doc.toString())),
       ],
     })
     view.current = v
