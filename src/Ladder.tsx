@@ -21,7 +21,15 @@ const isDark = () => {
   return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-export type PassSummary = { grade: Grade; days: number; xp: number; review: boolean }
+// What a solve returns: the app's suggested grade, and grade(g) to record the learner's pick.
+export type PassSummary = {
+  suggested: Grade
+  reason: string
+  xp: number
+  review: boolean // false for a practice rep of a problem that isn't due
+  preview: (g: Grade) => number // days until the next review for each grade
+  grade: (g: Grade) => void
+}
 
 type Props = {
   problem: Problem
@@ -35,12 +43,14 @@ type Props = {
 
 type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons'
 const RUNGS = ['Concept', 'Attempt', 'Understand', 'Rebuild', 'Code it']
-const GRADE_MSG = [
-  "You learned it today. Tomorrow you'll code it without help.",
-  'Solid. A few more reps and it sticks.',
-  'Nice, you know this one.',
-  'Clean solve: no hints, on time.',
+// The learner's grade decides when the problem comes back. One plain rule each.
+const GRADES: { name: string; rule: string }[] = [
+  { name: 'Again', rule: 'I couldn’t solve it on my own' },
+  { name: 'Hard', rule: 'I solved it, but it was a real struggle' },
+  { name: 'Good', rule: 'I solved it with some effort' },
+  { name: 'Easy', rule: 'I solved it quickly, no doubts' },
 ]
+const when = (days: number) => (days === 1 ? 'Tomorrow' : `${days} days`)
 const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
 export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
@@ -369,43 +379,80 @@ function FinishSheet({
   onClose: () => void
   onBack: () => void
 }) {
+  const [graded, setGraded] = useState<Grade | null>(s.review ? null : s.suggested)
   const [pick, setPick] = useState<string | null>(null)
   const choices = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)']
   const time = `${Math.floor(s.secs / 60)}:${String(s.secs % 60).padStart(2, '0')}`
+  const grade = (g: Grade) => {
+    s.grade(g)
+    setGraded(g)
+  }
+  // Leaving without picking keeps the suggestion, so a solve is never left unscheduled.
+  const leave = (then: () => void) => () => {
+    if (graded === null) grade(s.suggested)
+    then()
+  }
   return (
-    <div className="backdrop" onClick={onClose}>
+    <div className="backdrop" onClick={leave(onClose)}>
       <div className="sheet" role="dialog" aria-label="Problem solved" onClick={e => e.stopPropagation()}>
         <div className="seal">
           <Icon name="check" size={40} />
         </div>
         <h2>Solved</h2>
-        <p className="muted">{s.review ? GRADE_MSG[s.grade] : 'Practice rep. Your review schedule is unchanged.'}</p>
         <div className="tiles-row">
           <div className="stat xp"><b>+{s.xp}</b><span>XP</span></div>
           <div className="stat"><b>{time}</b><span>Time</span></div>
-          <div className="stat review"><b>{s.review ? `${s.days}d` : '—'}</b><span>Next review</span></div>
+          <div className="stat review">
+            <b>{!s.review ? '—' : graded === null ? '?' : `${s.preview(graded)}d`}</b>
+            <span>Next review</span>
+          </div>
         </div>
-        <p className="bonus">Bonus +5 XP: time complexity of the optimal solution?</p>
-        <div className="choices">
-          {choices.map(c => (
-            <button
-              key={c}
-              disabled={pick !== null}
-              className={`choice ${pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}`}
-              onClick={() => {
-                setPick(c)
-                if (c === p.complexity.time) {
-                  sfx.right()
-                  onXp(5)
-                } else sfx.wrong()
-              }}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <button className="cta" onClick={onBack}>Continue</button>
-        <button className="btn plain wide" onClick={onClose}>Look at my code</button>
+        {!s.review ? (
+          <p className="muted">Practice rep. Your review schedule is unchanged.</p>
+        ) : graded === null ? (
+          <>
+            <h3 className="grade-title">How did it go?</h3>
+            <p className="muted grade-hint">
+              Suggested: <b>{GRADES[s.suggested].name}</b>. {s.reason}.
+            </p>
+            <div className="grades">
+              {GRADES.map((g, i) => (
+                <button key={g.name} className={`grade g${i} ${i === s.suggested ? 'suggested' : ''}`} onClick={() => grade(i as Grade)}>
+                  <b>{g.name}</b>
+                  <small>{g.rule}</small>
+                  <span className="when">{when(s.preview(i as Grade))}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="muted">
+              {GRADES[graded].name}. See you {s.preview(graded) === 1 ? 'tomorrow' : `in ${s.preview(graded)} days`}.
+            </p>
+            <p className="bonus">Bonus +5 XP: time complexity of the optimal solution?</p>
+            <div className="choices">
+              {choices.map(c => (
+                <button
+                  key={c}
+                  disabled={pick !== null}
+                  className={`choice ${pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}`}
+                  onClick={() => {
+                    setPick(c)
+                    if (c === p.complexity.time) {
+                      sfx.right()
+                      onXp(5)
+                    } else sfx.wrong()
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <button className="cta" onClick={onBack}>Continue</button>
+            <button className="btn plain wide" onClick={onClose}>Look at my code</button>
+          </>
+        )}
       </div>
     </div>
   )
