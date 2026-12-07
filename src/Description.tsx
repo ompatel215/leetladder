@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { Problem } from './data'
 import { Icon } from './ui'
 
@@ -30,6 +30,13 @@ const params = (starter: string, fn: string): string[] =>
 const show = (x: unknown) => JSON.stringify(x)
 
 export default function Description({ p, hints }: { p: Problem; hints: number }) {
+  // Bring each newly opened hint into view; it's at the bottom of a long description.
+  const newest = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (!hints) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    newest.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' })
+  }, [hints])
   const names = params(p.starter, p.fn)
   const blocks: ReactNode[] = p.description.statement.split('\n\n').map((block, i) =>
     block.startsWith('- ') ? (
@@ -91,7 +98,7 @@ export default function Description({ p, hints }: { p: Problem; hints: number })
           <h4>Hints</h4>
           <ul className="list">
             {p.hints.slice(0, hints).map((h, i) => (
-              <li key={h} className="row hint">
+              <li key={h} ref={i === hints - 1 ? newest : undefined} className="row hint">
                 <span className="row-icon">{i + 1}</span>
                 <Rich text={h} />
               </li>

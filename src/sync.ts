@@ -67,6 +67,7 @@ export function mergeStates(local: State, remote: State): State {
     prior: { ...remote.prior, ...local.prior },
     // ponytail: this device's code wins per problem; the newer pass on another device is kept only if this one has none.
     mySolutions: { ...remote.mySolutions, ...local.mySolutions },
+    drafts: { ...remote.drafts, ...local.drafts },
     resume: local.resume,
   }
 }
