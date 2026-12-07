@@ -1,6 +1,6 @@
 # ADR-0003: Keep progress in the browser, with export/import, until accounts are needed
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR-0014](0014-optional-accounts-and-sync.md)
 - **Date:** 2026-12-06
 
 ## Context
@@ -20,6 +20,6 @@ The whole state is one JSON object in localStorage, saved on every change. On lo
 ## Consequences
 - Zero backend, zero cost, works offline.
 - Progress lives on one device; clearing site data loses it unless exported.
-- Revisit when: real users ask for multi-device sync. Planned: Supabase (Postgres + auth) with local-first sync (issue #12).
+- Revisit when: real users ask for multi-device sync. Done in ADR-0014: optional sign-in syncs this same blob through Supabase; local storage is still the default.
 
 Code: `src/storage.ts`

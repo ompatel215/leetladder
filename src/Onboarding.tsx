@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { LISTS, NC250_PENDING, inList, type ListId } from './catalog'
 import type { Prior } from './srs'
 import type { Experience } from './storage'
@@ -29,7 +29,7 @@ const PRIOR_OPTIONS: { v: Prior | 'new'; label: string }[] = [
 ]
 const count = (l: ListId) => inList(l).length + (l === 'nc250' ? NC250_PENDING : 0)
 
-export default function Onboarding({ onFinish }: { onFinish: (s: Setup) => void }) {
+export default function Onboarding({ onFinish, signIn }: { onFinish: (s: Setup) => void; signIn?: ReactNode }) {
   const [step, setStep] = useState(0)
   const [exp, setExp] = useState<Experience>('some')
   const [path, setPath] = useState<ListId | 'auto'>('auto')
@@ -77,6 +77,12 @@ export default function Onboarding({ onFinish }: { onFinish: (s: Setup) => void 
           ))}
         </ul>
         <button className="cta" onClick={() => setStep(1)}>Get started</button>
+        {signIn && (
+          <div className="onboarding-signin">
+            <p className="muted">Already have an account? Sign in to pick up where you left off.</p>
+            {signIn}
+          </div>
+        )}
       </>
     )
   else if (step === 1)

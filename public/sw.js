@@ -35,16 +35,20 @@ async function networkFirst(req) {
   try {
     return await fetchAndCache(req)
   } catch {
-    // Offline: any page URL gets the app shell.
-    return (await match(req)) ?? (req.mode === 'navigate' ? match('/') : Response.error())
+    // Offline: a page falls back to the app shell (the SPA handles its own routes).
+    return (await match(pageKey(req))) ?? (req.mode === 'navigate' ? match('/') : Response.error())
   }
 }
+
+// Pages are cached by path, without the query (e.g. the one-time ?code= after signing in), each under its
+// own key, so visiting /privacy.html can't replace the app shell at /.
+const pageKey = req => (req.mode === 'navigate' ? new URL(req.url).pathname : req)
 
 async function fetchAndCache(req) {
   const res = await fetch(req)
   if (res.ok) {
     const copy = res.clone()
-    caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? '/' : req, copy))
+    caches.open(CACHE).then(c => c.put(pageKey(req), copy))
   }
   return res
 }

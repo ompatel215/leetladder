@@ -13,6 +13,7 @@ A static app that needs preview links per PR, easy rollback, error visibility an
 | CI | **GitHub Actions** | Lives next to the code and PRs; branch protection uses its checks | CircleCI/Jenkins: another system to run |
 | Errors | **Sentry** | Stack traces per environment (production/preview/dev) | Log-only: no grouping or alerts |
 | Analytics | **PostHog** | Custom events and funnels (does onboarding finish? which patterns stall?); free tier | Vercel Analytics: page views only on the free plan; Google Analytics: heavier, privacy concerns |
+| Accounts + sync | **Supabase** | Google/GitHub sign-in and Postgres with row-level security, no server code; free tier ([ADR-0014](0014-optional-accounts-and-sync.md)) | Firebase (NoSQL, more lock-in), own backend (a server to run) |
 
 Production deploys stay off (previews only) until launch. Sentry and PostHog are wired but stay off until their keys are set, and load lazily so they don't grow the first download. Events are anonymous: `onboarding_completed`, `problem_solved`; no autocapture.
 
