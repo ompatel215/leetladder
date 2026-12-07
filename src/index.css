@@ -506,3 +506,4 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .grade:active { transform: translateY(3px); box-shadow: none; }
 @media (hover: hover) { .grade:hover { border-color: var(--accent); } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .grade:hover:not(:active) { transform: translateY(-2px); } }
+.lesson-offer { width: 100%; text-align: left; }

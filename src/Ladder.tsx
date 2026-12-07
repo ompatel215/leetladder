@@ -33,7 +33,6 @@ export type PassSummary = {
 
 type Props = {
   problem: Problem
-  showLesson: boolean
   onLessonDone: () => void
   onXp: (n: number) => void
   onItem: () => void
@@ -53,8 +52,8 @@ const GRADES: { name: string; rule: string }[] = [
 const when = (days: number) => (days === 1 ? 'Tomorrow' : `${days} days`)
 const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
-export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
-  const [step, setStep] = useState<Step>(showLesson ? 'lesson' : 'code')
+export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
+  const [step, setStep] = useState<Step>('code') // the lesson is optional, opened from the pattern pill
   const [code, setCode] = useState(p.starter)
   const [hints, setHints] = useState(0)
   const [viewedSolution, setViewedSolution] = useState(false)

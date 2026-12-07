@@ -34,7 +34,7 @@ import { Heatmap, HeatLegend, Icon, Logo, WeekStrip, type IconName } from './ui'
 const Ladder = lazy(() => import('./Ladder'))
 
 type Tab = 'today' | 'learn' | 'mock' | 'progress'
-type View = { screen: Tab } | { screen: 'problem'; problem: Problem } | { screen: 'lesson'; pattern: string }
+type View = { screen: Tab } | { screen: 'problem'; problem: Problem } | { screen: 'lesson'; pattern: string; from: 'today' | 'learn' }
 
 const PRACTICE_XP = 10
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -79,8 +79,9 @@ export default function App() {
   // A soft click on every tap; answer buttons play their own right/wrong sounds instead.
   useEffect(() => {
     const onTap = (e: PointerEvent) => {
-      const b = (e.target as Element).closest('button, .row.link')
-      if (b && !b.matches('.choice, .line, :disabled')) sfx.tap()
+      // Action buttons only; menus, tabs and list rows stay quiet.
+      const b = (e.target as Element).closest('.btn, .cta, .grade')
+      if (b && !b.matches(':disabled')) sfx.tap()
     }
     document.addEventListener('pointerdown', onTap)
     return () => document.removeEventListener('pointerdown', onTap)
@@ -177,7 +178,7 @@ export default function App() {
       () => alert('Couldn’t load this problem. Check your connection and try again.'),
     )
   }
-  const tab: Tab = view.screen === 'problem' ? 'today' : view.screen === 'lesson' ? 'learn' : view.screen
+  const tab: Tab = view.screen === 'problem' ? 'today' : view.screen === 'lesson' ? view.from : view.screen
 
   let content: ReactNode
   if (view.screen === 'problem') {
@@ -187,7 +188,6 @@ export default function App() {
         <Ladder
           key={p.id}
           problem={p}
-          showLesson={hasLesson(p.pattern) && !s.seenPatterns.includes(p.pattern)}
           onLessonDone={() =>
             setS(s => logItem(s.seenPatterns.includes(p.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, p.pattern] }))
           }
@@ -199,11 +199,11 @@ export default function App() {
       </Suspense>
     )
   } else if (view.screen === 'lesson') {
-    const back = () => setView({ screen: 'learn' })
+    const back = () => setView({ screen: view.from })
     content = (
       <div className="page">
         <button className="back" onClick={back}>
-          <Icon name="chevronLeft" /> Learn
+          <Icon name="chevronLeft" /> {view.from === 'today' ? 'Today' : 'Learn'}
         </button>
         <Lesson
           pattern={patternById(view.pattern)}
@@ -220,6 +220,7 @@ export default function App() {
         s={s}
         day={day}
         open={open}
+        lesson={id => setView({ screen: 'lesson', pattern: id, from: 'today' })}
         // Ask once there's progress worth saving; never before.
         nudge={
           sync.status === 'signed-out' && !s.syncNudgeDismissed && Object.values(s.cards).some(c => !c.prior) ? (
@@ -229,7 +230,7 @@ export default function App() {
       />
     )
   else if (view.screen === 'learn')
-    content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
+    content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id, from: 'learn' })} />
   else if (view.screen === 'mock') content = <Mock cards={s.cards} />
   else content = <Progress s={s} setS={setS} day={day} account={<AccountSection sync={sync} />} />
 
@@ -277,7 +278,7 @@ export default function App() {
 
 const longDate = (d: string) => new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
-function Today({ s, day, open, nudge }: { s: State; day: string; open: (id: string) => void; nudge: ReactNode }) {
+function Today({ s, day, open, lesson, nudge }: { s: State; day: string; open: (id: string) => void; lesson: (id: string) => void; nudge: ReactNode }) {
   const t = todayOf(s, day)
   const ordered = pathProblems(s)
   const queue = dailyQueue(problems, s.cards, day, s.newPerDay - t.newCount, 4, ordered)
@@ -296,6 +297,8 @@ function Today({ s, day, open, nudge }: { s: State; day: string; open: (id: stri
   const hero = resume ?? queue[0] ?? practice
   const heroLabel = resume ? 'Continue where you left off' : queue[0] ? (s.cards[hero.id] ? 'Up next · Review' : 'Up next · New problem') : 'Practice more'
   const rest = queue.filter(p => p !== hero)
+  // Starting a pattern you haven't studied: offer its lesson as a separate, optional item (never forced).
+  const newPattern = hero && !s.cards[hero.id] && hasLesson(hero.pattern) && !s.seenPatterns.includes(hero.pattern) ? patternById(hero.pattern) : null
 
   // Fetch today's problems and the editor in the background, so they open instantly and work offline.
   const planIds = [hero, ...rest].filter(Boolean).map(p => p.id).join()
@@ -326,6 +329,19 @@ function Today({ s, day, open, nudge }: { s: State; day: string; open: (id: stri
             {resume ? 'Continue' : queue[0] ? 'Start' : 'Practice'}
           </button>
         </div>
+      )}
+
+      {newPattern && (
+        <button className="card row link lesson-offer" onClick={() => lesson(newPattern.id)}>
+          <span className="row-icon accent">
+            <Icon name="bulb" size={18} />
+          </span>
+          <span className="grow">
+            <b>New pattern: {newPattern.name}</b>
+            <small>Optional: test your knowledge first with a short lesson and quiz</small>
+          </span>
+          <Icon name="chevronRight" size={18} />
+        </button>
       )}
 
       {nudge}
@@ -482,8 +498,8 @@ function Learn({
                       <Icon name="bulb" size={18} />
                     </span>
                     <span className="grow">
-                      <b>Concept lesson</b>
-                      <small>{s.seenPatterns.includes(pat.id) ? 'Replay anytime' : 'Start here'}</small>
+                      <b>Test your knowledge</b>
+                      <small>{s.seenPatterns.includes(pat.id) ? 'Concept lesson and quiz · replay anytime' : 'Concept lesson and quiz · start here'}</small>
                     </span>
                     <Icon name="chevronRight" size={18} />
                   </button>
