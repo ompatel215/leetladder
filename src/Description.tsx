@@ -3,7 +3,7 @@ import type { Problem } from './data'
 import { Icon } from './ui'
 
 // Inline markup used in descriptions: `code` and **bold**.
-function Rich({ text }: { text: string }) {
+export function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) =>
