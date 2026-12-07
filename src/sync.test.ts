@@ -50,3 +50,9 @@ test('a new device that signs in before setup takes the account\'s settings and 
   expect(m).toMatchObject({ onboarded: true, path: 'blind75', newPerDay: 3, palette: 'ocean' })
   expect(m.cards.x).toEqual(account.cards.x)
 })
+
+test('saved solutions from both devices are kept; this device wins for the same problem', () => {
+  const local = st({ mySolutions: { a: 'local a', b: 'local b' } })
+  const remote = st({ mySolutions: { b: 'remote b', c: 'remote c' } })
+  expect(mergeStates(local, remote).mySolutions).toEqual({ a: 'local a', b: 'local b', c: 'remote c' })
+})

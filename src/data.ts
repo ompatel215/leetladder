@@ -29,6 +29,8 @@ export type Problem = {
   solution: string
   lineNotes: Record<string, string> // solution line number (1-based) -> why
   complexity: { time: string; space: string }
+  // Other valid approaches, each checked by scripts/verify.py like the main solution.
+  approaches?: { name: string; idea: string; time: string; space: string; code: string }[]
 }
 
 export type Quiz = { q: string; choices: string[]; answer: number; why: string }

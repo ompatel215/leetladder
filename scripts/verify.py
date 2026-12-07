@@ -75,7 +75,8 @@ def verify(path):
 
     # hand-written tests and examples, for both reference and brute force
     cases = p['tests'] + d['examples']
-    for label, code in (('solution', p['solution']), ('brute', p['brute'])):
+    alts = [(f"approach '{a['name']}'", a['code']) for a in p.get('approaches', [])]
+    for label, code in [('solution', p['solution']), ('brute', p['brute'])] + alts:
         try:
             ns, outs = run_all(code, p, cases)
         except Exception as e:
@@ -93,11 +94,17 @@ def verify(path):
     gen = H._generator(p)
     rns, ref = H._load(p['solution'], p)
     bns, brute = H._load(p['brute'], p)
+    others = [(label, *H._load(code, p)) for label, code in alts]
     rng = random.Random(7)
     for i in range(CROSS_CHECKS):
         case = H._case(p, gen(rng, False))
         try:
             exp = H._call(rns, ref, p, case)
+            for label, ans, alt in others:  # alternative approaches must agree with the reference too
+                if not H._same(p, rns, case, H._call(ans, alt, p, case), exp):
+                    errors.append(f'{label} disagrees with solution on random case {json.dumps(case)[:300]}')
+            if errors:
+                break
             got = H._call(bns, brute, p, case)
         except Exception as e:
             errors.append(f'random case crashed: {type(e).__name__}: {e} on {json.dumps(case)[:200]}')
@@ -120,6 +127,17 @@ def verify(path):
     ref_ms = (time.perf_counter() - t) * 1000
     if ref_ms > REF_BIG_LIMIT_MS:
         errors.append(f'reference takes {ref_ms:.0f}ms on big inputs (limit {REF_BIG_LIMIT_MS}ms): shrink them')
+    # Alternatives are shown as valid answers, so they must also pass the app's speed check on big inputs.
+    for label, ans, alt in others:
+        t = time.perf_counter()
+        outs = [H._call(ans, alt, p, c) for c in bigs]
+        ms = (time.perf_counter() - t) * 1000
+        if any(not H._same(p, rns, c, o, e) for c, o, e in zip(bigs, outs, exps)):
+            errors.append(f'{label} is wrong on a big input')
+        elif ms > H.SLOW_FACTOR * ref_ms + H.SLOW_GRACE_MS:
+            errors.append(f'{label} is too slow on big inputs ({ms:.0f}ms vs ref {ref_ms:.0f}ms)')
+        else:
+            notes.append(f'{label} {ms:.0f}ms')
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(BRUTE_BIG_TIMEOUT_S)
     t = time.perf_counter()

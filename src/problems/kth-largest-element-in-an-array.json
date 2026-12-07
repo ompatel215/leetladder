@@ -168,5 +168,14 @@
     "time": "O(n log k)",
     "space": "O(k)"
   },
-  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    nums = rand_ints(rng, n, -10**4, 10**4) if big else rand_ints(rng, n, -5, 5)\n    return [nums, rng.randint(1, n)]\n"
+  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    nums = rand_ints(rng, n, -10**4, 10**4) if big else rand_ints(rng, n, -5, 5)\n    return [nums, rng.randint(1, n)]\n",
+  "approaches": [
+    {
+      "name": "Quickselect",
+      "time": "O(n) average, O(n²) worst",
+      "space": "O(n)",
+      "idea": "Partition around a random pivot like quicksort, but only continue into the side that holds the kth largest. Faster on average than the heap; mention the worst case.",
+      "code": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        while True:\n            pivot = random.choice(nums)\n            big = [n for n in nums if n > pivot]\n            equal = sum(1 for n in nums if n == pivot)\n            if k <= len(big):\n                nums = big\n            elif k <= len(big) + equal:\n                return pivot\n            else:\n                k -= len(big) + equal\n                nums = [n for n in nums if n < pivot]"
+    }
+  ]
 }

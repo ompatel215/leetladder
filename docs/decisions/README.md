@@ -24,3 +24,4 @@ LeetLadder was built with an AI pair programmer (Claude Code). The owner set the
 | [0014](0014-optional-accounts-and-sync.md) | Optional Google/GitHub sign-in that syncs progress through Supabase |
 | [0015](0015-ai-mock-interviewer.md) | AI mock interviewer on the learner's own Anthropic key, called from the browser |
 | [0016](0016-learner-picks-the-grade.md) | The learner picks the grade (the app suggests one); review gaps are capped at 30/45/60 days |
+| [0017](0017-approaches-and-attribution.md) | Several verified approaches per problem, in original code with credit; the learner's passing code is saved |

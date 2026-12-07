@@ -3,7 +3,7 @@
 #
 # A problem's tests are hand-written cases plus, when it has a generator, RANDOM_CASES small random
 # inputs and BIG_CASES maximum-size inputs whose expected outputs come from the reference solution.
-import copy, inspect, json, random, sys, time, traceback
+import copy, inspect, json, linecache, random, sys, time, traceback
 
 RANDOM_CASES = 40
 BIG_CASES = 2
@@ -14,7 +14,7 @@ SLOW_GRACE_MS = 1000  # ...plus this much, before it's "too slow"
 PRELUDE = '''
 from typing import *
 from collections import *
-import heapq, math, bisect, itertools, functools, string, re
+import heapq, math, bisect, itertools, functools, string, re, random  # what LeetCode pre-imports
 from functools import cache, lru_cache
 from math import inf
 
@@ -165,7 +165,9 @@ def _load(code, p):
     # __decode__/__encode__ let a prelude's __invoke__ reuse the built-in adapters.
     ns = {'__decode__': lambda kind, v: _adapters(ns)[kind][0](v), '__encode__': lambda kind, v: _adapters(ns)[kind][1](v)}
     exec(PRELUDE + (p.get('prelude') or ''), ns)
-    exec(code, ns)
+    # Named and registered with linecache, so tracebacks point at the learner's own lines like a terminal would.
+    linecache.cache[USER_FILE] = (len(code), None, code.splitlines(True), USER_FILE)
+    exec(compile(code, USER_FILE, 'exec'), ns)
     if p.get('checker'):
         exec(p['checker'], ns)  # defines __check__(args, got, expected)
     # Design problems (and Codec-style problems with no Solution class) target the class itself.
@@ -247,8 +249,20 @@ def _generator(p):
     return g['gen']
 
 
+USER_FILE = 'solution.py'
+
+
+def _trace(e):
+    """A Python-style traceback showing only the learner's code (not the judge's frames)."""
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == USER_FILE]
+    tail = ''.join(traceback.format_exception_only(type(e), e))
+    if not frames:
+        return tail.strip()
+    return ('Traceback (most recent call last):\n' + ''.join(traceback.format_list(frames)) + tail).strip()
+
+
 def _err():
-    return traceback.format_exc(limit=0).strip()
+    return _trace(sys.exc_info()[1])
 
 
 _BIG = {}  # problem id -> (cases, expected outputs, reference ms), filled by 'bench'
@@ -268,7 +282,7 @@ def judge(code, problem_json, stage, seed=1):
                 got = _call(ns, target, p, case)
                 results.append({'pass': _same(p, ns, case, got, case['expected']), 'got': got})
             except Exception as e:
-                results.append({'pass': False, 'got': None, 'error': f'{type(e).__name__}: {e}'})
+                results.append({'pass': False, 'got': None, 'error': _trace(e)})
         return json.dumps({'results': results}, default=repr)
 
     rns, ref = _load(p['solution'], p)
@@ -284,7 +298,7 @@ def judge(code, problem_json, stage, seed=1):
                 ok = _same(p, ns, case, got, exp)
                 err = None
             except Exception as e:
-                got, ok, err = None, False, f'{type(e).__name__}: {e}'
+                got, ok, err = None, False, _trace(e)
             if not ok:
                 fail = {'case': case, 'expected': exp, 'got': got, 'error': err}
                 return json.dumps({'passed': i, 'total': RANDOM_CASES, 'fail': fail}, default=repr)
@@ -306,7 +320,7 @@ def judge(code, problem_json, stage, seed=1):
             try:
                 got = _call(ns, target, p, case)
             except Exception as e:
-                return json.dumps({'status': 'fail', 'error': f'{type(e).__name__}: {e}'})
+                return json.dumps({'status': 'fail', 'error': _trace(e)})
             if not _same(p, ns, case, got, exp):
                 return json.dumps({'status': 'fail'})
         ms = (time.perf_counter() - t) * 1000

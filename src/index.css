@@ -255,7 +255,6 @@ a.pill, button.pill { color: var(--accent); background: var(--accent-tint); }
 .results .fail .icon { color: var(--red); }
 .results .got { color: var(--red); }
 .error { color: var(--red); background: var(--red-tint); box-shadow: none; }
-.stdout { font-size: 13px; color: var(--secondary); }
 details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 details pre { margin-top: 12px; }
 .walk { list-style: none; margin: 0; }
@@ -516,3 +515,9 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .group-count.complete { color: var(--green-ink); font-weight: 600; }
 .group.complete h3 { color: var(--green-ink); }
 .group.complete > .list { box-shadow: var(--shadow), 0 0 0 2px var(--green); }
+
+/* Terminal-style output: tracebacks and print() */
+.trace { margin-top: 6px; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--red); }
+.trace.stdout { color: var(--label); }
+.approach p { margin: 10px 0 6px; font-size: 15px; line-height: 1.5; }
+.credit { font-size: 14px; line-height: 1.5; }
