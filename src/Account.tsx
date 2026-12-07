@@ -5,7 +5,7 @@ type Sync = ReturnType<typeof useSync>
 // Signing in and signing up are the same step: the first sign-in creates the account.
 export function SignInButtons() {
   return (
-    <div className="actions">
+    <div className="signin">
       <button className="btn tinted" onClick={() => signIn('google')}>Continue with Google</button>
       <button className="btn tinted" onClick={() => signIn('github')}>Continue with GitHub</button>
     </div>
@@ -19,7 +19,7 @@ export function SyncNudge({ onDismiss }: { onDismiss: () => void }) {
       <h3>Save your progress across devices</h3>
       <p className="muted">Sign in or sign up, free. Your progress also stays on this device either way.</p>
       <SignInButtons />
-      <button className="btn plain" onClick={onDismiss}>Not now</button>
+      <button className="btn plain wide" onClick={onDismiss}>Not now</button>
     </div>
   )
 }
