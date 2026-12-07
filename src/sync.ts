@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { addDays, type Card } from './srs'
-import type { State } from './storage'
+import { SETTINGS, type State } from './storage'
 
 const env = import.meta.env
 export const syncAvailable = Boolean(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_KEY)
@@ -43,8 +43,11 @@ const maxPerKey = (a: Record<string, number>, b: Record<string, number>) => {
 }
 
 export function mergeStates(local: State, remote: State): State {
-  // Settings come from whichever side has finished setup (local wins a tie: it's the device in hand).
-  const base = local.onboarded || !remote.onboarded ? local : remote
+  // Settings: a device that hasn't finished setup takes the account's; otherwise the most recently changed
+  // side wins (local wins a tie: it's the device in hand).
+  const remoteFirst = !local.onboarded ? remote.onboarded : remote.onboarded && (remote.settingsAt ?? 0) > (local.settingsAt ?? 0)
+  const from = remoteFirst ? remote : local
+  const settings = Object.fromEntries(SETTINGS.map(k => [k, from[k] ?? local[k]]))
   const cards = { ...remote.cards }
   for (const [id, c] of Object.entries(local.cards)) cards[id] = cards[id] ? newer(c, cards[id]) : c
   // Today's plan: the later day wins; the same day combines both devices' progress.
@@ -52,7 +55,9 @@ export function mergeStates(local: State, remote: State): State {
   let today = a.day > b.day ? a : b
   if (a.day === b.day) today = { day: a.day, newCount: Math.max(a.newCount, b.newCount), solved: union(a.solved, b.solved) }
   return {
-    ...base,
+    ...local,
+    ...settings,
+    settingsAt: Math.max(local.settingsAt ?? 0, remote.settingsAt ?? 0),
     cards,
     today,
     // ponytail: max undercounts when two devices both earn XP or activity on the same day offline;

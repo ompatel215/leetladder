@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { mergeStates } from './sync'
-import { EMPTY, type State } from './storage'
+import { EMPTY, stampSettings, type State } from './storage'
 import type { Card } from './srs'
 
 const card = (due: string, interval: number, reps: number): Card => ({ due, interval, ease: 2.5, reps, streak: reps, mastered: false })
@@ -55,4 +55,17 @@ test('saved solutions from both devices are kept; this device wins for the same 
   const local = st({ mySolutions: { a: 'local a', b: 'local b' } })
   const remote = st({ mySolutions: { b: 'remote b', c: 'remote c' } })
   expect(mergeStates(local, remote).mySolutions).toEqual({ a: 'local a', b: 'local b', c: 'remote c' })
+})
+
+test('settings follow the account: the most recently changed device wins', () => {
+  const phone = st({ theme: 'dark', palette: 'ocean', maxGap: 45, settingsAt: 2000 })
+  const laptop = st({ theme: 'light', palette: 'indigo', maxGap: 30, settingsAt: 1000 })
+  expect(mergeStates(laptop, phone)).toMatchObject({ theme: 'dark', palette: 'ocean', maxGap: 45, settingsAt: 2000 })
+  expect(mergeStates(phone, laptop)).toMatchObject({ theme: 'dark', palette: 'ocean', maxGap: 45, settingsAt: 2000 })
+})
+
+test('changing a setting stamps the time; other updates do not', () => {
+  const s = st({ settingsAt: 0 })
+  expect(stampSettings(s, { ...s, xp: 10 }).settingsAt).toBe(0)
+  expect(stampSettings(s, { ...s, theme: 'dark' }).settingsAt).toBeGreaterThan(0)
 })
