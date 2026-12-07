@@ -31,6 +31,7 @@ Reference files: `two-sum.json` (checker + generator), `reverse-linked-list.json
 | `solution` | the optimal solution, clean and idiomatic (NeetCode-style). Shown line by line in the walkthrough and used to compute expected outputs for random tests |
 | `lineNotes` | `{ "<1-based line number>": "why this line exists" }` for the 4–8 lines that matter |
 | `complexity` | `{ "time": "O(n)", "space": "O(1)" }` for `solution`. Use `·` for products (`O(m·n)`) |
+| `approaches` | optional: other valid approaches, `[{ "name", "idea", "time", "space", "code" }]`. `solution` is the recommended one (the standard approach interviewers expect); add alternatives only when they're genuinely different and worth knowing (heap vs bucket sort, quickselect). Each must pass every test, agree with `solution` on the random inputs, and pass the app's speed check on big inputs |
 | `generator` | Python source defining `gen(rng, big)`, see "Generator" |
 | `adapt` | optional: how to convert JSON args/results to node objects, see "Adapters" |
 | `compare` | optional: `sorted`, `nested-sorted` (order-insensitive lists) or `float` (1e-5 tolerance) |
@@ -39,6 +40,7 @@ Reference files: `two-sum.json` (checker + generator), `reverse-linked-list.json
 | `design` | `true` for design-class problems (LRU Cache, Trie, ...) |
 
 ## Writing rules
+- All code is written for LeetLadder. Don't copy solutions from LeetCode, NeetCode or elsewhere; the approaches themselves are standard algorithms, and the Understand tab credits NeetCode's video for another explanation.
 - **Never copy LeetCode's wording.** It's copyrighted and this repo is public. Write the statement fresh in plain, friendly English with the same information: what the inputs mean, what to return, edge rules, and guarantees ("exactly one answer exists"). Example inputs/outputs and constraint numbers are facts and may match LeetCode's.
 - `statement` markup: `` `code` ``, `**bold**`, paragraphs separated by a blank line, bullet lines starting with `- ` (a bullet block is its own paragraph).
 - `examples`: 2–3 (`{ "args": [...], "expected": ..., "explanation"?: "..." }`), with an explanation on at least the first. Design problems use `{ "ops": [...], "args": [...], "expected": [...] }` like LeetCode.

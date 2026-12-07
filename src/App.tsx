@@ -131,7 +131,8 @@ export default function App() {
   }
 
   // Solving counts right away (streak, today's plan); the learner's grade then sets the next review and awards XP.
-  function pass(p: Problem, a: Attempt): PassSummary {
+  function pass(p: Problem, a: Attempt, code: string): PassSummary {
+    setS(st => ({ ...st, mySolutions: { ...st.mySolutions, [p.id]: code } }))
     const suggested = gradeAttempt(a, p.difficulty)
     const reason = gradeReason(a, p.difficulty)
     const prev = s.cards[p.id]
@@ -193,7 +194,8 @@ export default function App() {
           }
           onXp={addXp}
           onItem={() => setS(logItem)}
-          onPass={a => pass(p, a)}
+          onPass={(a, code) => pass(p, a, code)}
+          mySolution={s.mySolutions[p.id]}
           onBack={() => setView({ screen: 'today' })}
         />
       </Suspense>

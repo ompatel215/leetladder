@@ -205,5 +205,14 @@
     "time": "O(n)",
     "space": "O(n)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 100000, -10**4, 10**4)\n    else:\n        nums = rand_ints(rng, rng.randint(1, 10), -3, 3)\n    counts = sorted(Counter(nums).values(), reverse=True)\n    # k is valid only where the k-th and (k+1)-th counts differ, so the top-k set is unique\n    ks = [k for k in range(1, len(counts) + 1) if k == len(counts) or counts[k - 1] > counts[k]]\n    return [nums, rng.choice(ks)]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 100000, -10**4, 10**4)\n    else:\n        nums = rand_ints(rng, rng.randint(1, 10), -3, 3)\n    counts = sorted(Counter(nums).values(), reverse=True)\n    # k is valid only where the k-th and (k+1)-th counts differ, so the top-k set is unique\n    ks = [k for k in range(1, len(counts) + 1) if k == len(counts) or counts[k - 1] > counts[k]]\n    return [nums, rng.choice(ks)]\n",
+  "approaches": [
+    {
+      "name": "Heap of the k most frequent",
+      "time": "O(n log k)",
+      "space": "O(n)",
+      "idea": "Count each number, then keep only the k largest counts with a heap. Simpler to write than buckets; the log k factor rarely matters in interviews, but say it.",
+      "code": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        count = Counter(nums)\n        return heapq.nlargest(k, count.keys(), key=count.get)"
+    }
+  ]
 }

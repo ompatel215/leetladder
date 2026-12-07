@@ -36,7 +36,8 @@ type Props = {
   onLessonDone: () => void
   onXp: (n: number) => void
   onItem: () => void
-  onPass: (a: Attempt) => PassSummary
+  onPass: (a: Attempt, code: string) => PassSummary
+  mySolution?: string // the learner's last passing code for this problem
   onBack: () => void
 }
 
@@ -59,7 +60,7 @@ const GRADES: { name: string; rule: string }[] = [
 const when = (days: number) => (days === 1 ? 'Tomorrow' : `${days} days`)
 const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
-export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, onBack }: Props) {
+export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, mySolution, onBack }: Props) {
   const [step, setStep] = useState<Step>('code') // the lesson is optional, opened from the pattern pill
   const [code, setCode] = useState(p.starter)
   const [blank, setBlank] = useState(p.starter) // separate editor, so switching tabs never loses the attempt
@@ -90,7 +91,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
       sfx.solve()
       confetti({ particleCount: 160, spread: 90, origin: { y: 0.7 }, colors: CONFETTI_COLORS })
       const secs = Math.round((Date.now() - start) / 1000)
-      setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }), secs })
+      setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }, editing), secs })
       setSheet(true)
     }
   }
@@ -141,12 +142,18 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
       </>
     ) : step === 'walkthrough' ? (
       <>
+        {mySolution && (
+          <details className="card">
+            <summary>Your solution (last time you passed)</summary>
+            <pre>{mySolution}</pre>
+          </details>
+        )}
         <details className="card">
           <summary>Start from brute force</summary>
           <pre>{p.brute}</pre>
         </details>
         <h3 className="section-title">
-          Optimal · {p.complexity.time} time · {p.complexity.space} space
+          Recommended · {p.complexity.time} time · {p.complexity.space} space
         </h3>
         <ol className="walk card">
           {p.solution.split('\n').map((line, i) => (
@@ -156,9 +163,27 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             </li>
           ))}
         </ol>
-        <a className="inline-link" href={p.videoUrl} target="_blank" rel="noreferrer">
-          Watch the NeetCode explanation <Icon name="external" size={14} />
-        </a>
+        {p.approaches && (
+          <>
+            <h3 className="section-title">Other approaches</h3>
+            {p.approaches.map(a => (
+              <details key={a.name} className="card approach">
+                <summary>
+                  {a.name} · {a.time} time · {a.space} space
+                </summary>
+                <p className="muted">{a.idea}</p>
+                <pre>{a.code}</pre>
+              </details>
+            ))}
+          </>
+        )}
+        <p className="muted credit">
+          Code written for LeetLadder and checked automatically. These are standard approaches; for another explanation,{' '}
+          <a className="inline-link" href={p.videoUrl} target="_blank" rel="noreferrer">
+            watch NeetCode's video <Icon name="external" size={14} />
+          </a>
+          .
+        </p>
         <div className="actions">
           <button className="btn filled" onClick={() => show('parsons')}>
             Rebuild it
@@ -283,8 +308,23 @@ export function Editor({ value, onChange }: { value: string; onChange: (s: strin
   return <div className="editor" ref={host} />
 }
 
+// What the learner's print() calls wrote, like a terminal.
+const Output = ({ text }: { text: string }) => (
+  <>
+    <h3 className="section-title">Output</h3>
+    <pre className="trace stdout">{text}</pre>
+  </>
+)
+
 function Results({ p, run }: { p: Problem; run: RunResult }) {
-  if (run.error) return <pre className="card error">{run.error}</pre>
+  if (run.error)
+    return (
+      <>
+        <h3 className="section-title">Error</h3>
+        <pre className="trace">{run.error}</pre>
+        {run.stdout && <Output text={run.stdout} />}
+      </>
+    )
   const show = (x: unknown) => JSON.stringify(x)
   // Design problems read as a call sequence: push(-2) · getMin() …
   const input = (i: number) => {
@@ -316,10 +356,13 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
         {run.results.map((r, i) => (
           <li key={i} className={`row ${r.pass ? 'pass' : 'fail'}`}>
             <Icon name={r.pass ? 'check' : 'x'} size={16} />
-            <code>
-              {input(i)} → {expected(i)}
-              {!r.pass && <span className="got"> · got {r.error ?? got(i)}</span>}
-            </code>
+            <span className="grow">
+              <code>
+                {input(i)} → {expected(i)}
+                {!r.pass && !r.error && <span className="got"> · got {got(i)}</span>}
+              </code>
+              {r.error && <pre className="trace">{r.error}</pre>}
+            </span>
           </li>
         ))}
       </ul>
@@ -341,9 +384,10 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
                   <code>
                     {rnd.fail.case.ops ? 'ops ' + show(rnd.fail.case.ops) + ' ' : ''}input {show(rnd.fail.case.args)} → expected{' '}
                     {show(rnd.fail.expected)}
-                    <span className="got"> · got {rnd.fail.error ?? show(rnd.fail.got)}</span>
+                    {!rnd.fail.error && <span className="got"> · got {show(rnd.fail.got)}</span>}
                   </code>
                 )}
+                {rnd.fail?.error && <pre className="trace">{rnd.fail.error}</pre>}
               </span>
             </li>
           )}
@@ -357,14 +401,15 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
                     ? `Fast enough (${((big.ms ?? 0) / 1000).toFixed(2)}s)`
                     : big.status === 'slow'
                       ? `Too slow on maximum-size inputs. Aim for ${p.complexity.time}.`
-                      : `Wrong answer on a maximum-size input${big.error ? `: ${big.error}` : ''}`}
+                      : 'Wrong answer or crash on a maximum-size input'}
                 </small>
+                {big.error && <pre className="trace">{big.error}</pre>}
               </span>
             </li>
           )}
         </ul>
       )}
-      {run.stdout && <pre className="card stdout">{run.stdout}</pre>}
+      {run.stdout && <Output text={run.stdout} />}
     </>
   )
 }
