@@ -16,7 +16,7 @@ A static app that needs preview links per PR, easy rollback, error visibility an
 | Accounts + sync | **Supabase** | Google/GitHub sign-in and Postgres with row-level security, no server code; free tier ([ADR-0014](0014-optional-accounts-and-sync.md)) | Firebase (NoSQL, more lock-in), own backend (a server to run) |
 | AI interviewer | **Anthropic API (Claude)**, learner's own key | No server or AI bill for the project ([ADR-0015](0015-ai-mock-interviewer.md)) | Project-paid proxy (cost and abuse), scripted interviewer (can't react) |
 
-Production deploys stay off (previews only) until launch. Sentry and PostHog are wired but stay off until their keys are set, and load lazily so they don't grow the first download. Events are anonymous: `onboarding_completed`, `problem_solved`; no autocapture.
+Every PR gets a preview deploy; merges to `main` deploy to production (turned on 2026-12-06 so the owner can use the app daily on one stable URL). Sentry and PostHog are wired but stay off until their keys are set, and load lazily so they don't grow the first download. Events are anonymous: `onboarding_completed`, `problem_solved`; no autocapture.
 
 ## Consequences
 - Near-zero cost until real traffic.
