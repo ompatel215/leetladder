@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
 import type { PassSummary } from './Ladder'
 import Lesson from './Lesson'
@@ -28,7 +28,7 @@ import {
   today,
   type Attempt,
 } from './srs'
-import { PALETTES, exportState, importState, load, save, type Palette, type State, type Theme } from './storage'
+import { PALETTES, exportState, importState, load, save, stampSettings, type Palette, type State, type Theme } from './storage'
 import { Heatmap, HeatLegend, Icon, Logo, WeekStrip, type IconName } from './ui'
 
 const Ladder = lazy(() => import('./Ladder'))
@@ -62,7 +62,12 @@ function applyPrior(s: State, day: string): State {
 }
 
 export default function App() {
-  const [s, setS] = useState<State>(() => applyPrior(load(), today()))
+  const [s, setRaw] = useState<State>(() => applyPrior(load(), today()))
+  // Every update goes through here, so changed settings get a timestamp for cross-device sync.
+  const setS = useCallback(
+    (u: State | ((s: State) => State)) => setRaw(prev => stampSettings(prev, typeof u === 'function' ? u(prev) : u)),
+    [],
+  )
   const [view, setView] = useState<View>({ screen: 'today' })
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
   const day = today()
@@ -114,7 +119,7 @@ export default function App() {
       setToast({ id: Date.now(), text: `Achievement: ${fresh[0].name}` })
       setS(s => ({ ...s, badges: [...new Set([...s.badges, ...fresh.map(a => a.id)])] }))
     }
-  }, [s.xp, s.cards, s.seenPatterns, s.activity, s.repaired, s.badges])
+  }, [s.xp, s.cards, s.seenPatterns, s.activity, s.repaired, s.badges, setS])
 
   const addXp = (n: number) => {
     setS(s => ({ ...s, xp: s.xp + n }))

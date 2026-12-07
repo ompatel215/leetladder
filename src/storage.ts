@@ -31,6 +31,27 @@ export type State = {
   syncNudgeDismissed: boolean // "save your progress across devices" banner
   mySolutions: Record<string, string> // problem id -> the learner's latest passing code
   drafts: Record<string, { code: string; blank: string }> // unsaved work per problem (Attempt / Code it editors)
+  settingsAt: number // when a setting last changed (ms), so the newest settings win across devices
+}
+
+// Preferences that follow the account: the most recently changed side wins when devices sync (sync.ts).
+export const SETTINGS = [
+  'onboarded',
+  'experience',
+  'list',
+  'path',
+  'newPerDay',
+  'maxGap',
+  'theme',
+  'palette',
+  'muted',
+  'navCollapsed',
+  'syncNudgeDismissed',
+] as const satisfies readonly (keyof State)[]
+
+// Stamps settingsAt whenever an update changes a setting.
+export function stampSettings(prev: State, next: State): State {
+  return SETTINGS.some(k => prev[k] !== next[k]) ? { ...next, settingsAt: Date.now() } : next
 }
 
 const KEY = 'leetladder'
@@ -59,6 +80,7 @@ export const EMPTY: State = {
   syncNudgeDismissed: false,
   mySolutions: {},
   drafts: {},
+  settingsAt: 0,
 }
 
 export function load(): State {
