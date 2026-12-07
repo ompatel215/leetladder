@@ -213,7 +213,7 @@ export default function App() {
     )
   else if (view.screen === 'learn')
     content = <Learn s={s} setS={setS} day={day} open={open} lesson={id => setView({ screen: 'lesson', pattern: id })} />
-  else if (view.screen === 'mock') content = <Mock />
+  else if (view.screen === 'mock') content = <Mock cards={s.cards} />
   else content = <Progress s={s} setS={setS} day={day} account={<AccountSection sync={sync} />} />
 
   return (

@@ -237,7 +237,7 @@ export default function Ladder({ problem: p, showLesson, onLessonDone, onXp, onI
   )
 }
 
-function Editor({ value, onChange }: { value: string; onChange: (s: string) => void }) {
+export function Editor({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView>(null)
   const initial = useRef(value)

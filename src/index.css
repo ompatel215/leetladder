@@ -457,3 +457,15 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .page-head h1 .pill { vertical-align: middle; margin-left: 8px; }
 .cta:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; transform: none; }
 .cta .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+
+/* Mock interview */
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--fill); align-self: flex-start; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: #fff; }
+.bubble.note { align-self: center; max-width: 100%; background: none; color: var(--secondary); font-size: 14px; text-align: center; padding: 2px 8px; }
+.bubble code { background: var(--fill); padding: 1px 5px; border-radius: 5px; font-size: 0.88em; }
+.chat-input, .key-input { display: flex; gap: 8px; align-items: flex-end; }
+.chat-input { position: sticky; bottom: -20px; margin: 4px -20px -20px; padding: 12px 20px 20px; background: var(--surface); border-top: 0.5px solid var(--separator); }
+.key-input { margin-top: 12px; align-items: center; }
+.chat-input textarea, .key-input input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--label); background: var(--fill); border: none; border-radius: 12px; padding: 10px 12px; resize: none; }
+.chat-input textarea:focus, .key-input input:focus { outline: 2px solid var(--accent); }
