@@ -507,3 +507,10 @@ details.group:not([open]) > summary { opacity: 0.6; }
 @media (hover: hover) { .grade:hover { border-color: var(--accent); } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .grade:hover:not(:active) { transform: translateY(-2px); } }
 .lesson-offer { width: 100%; text-align: left; }
+
+/* Learn: completed problems and fully solved patterns */
+.done-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.group-count { text-align: right; }
+.group-count.complete { color: var(--green-ink); font-weight: 600; }
+.group.complete h3 { color: var(--green-ink); }
+.group.complete > .list { box-shadow: var(--shadow), 0 0 0 2px var(--green); }

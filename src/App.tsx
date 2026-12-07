@@ -477,17 +477,21 @@ function Learn({
         const built = rows.flatMap(e => problemById.get(e.slug) ?? [])
         const pat = patterns.find(p => p.id === slugify(cat))
         const mastered = built.filter(p => s.cards[p.id]?.mastered).length
+        // Solved here at least once; setup-checklist cards (prior) don't count until solved for real.
+        const solved = built.filter(p => s.cards[p.id] && !s.cards[p.id].prior).length
+        const complete = built.length > 0 && solved === built.length
         return (
-          <details key={cat} className="group" open={built.length > 0}>
+          <details key={cat} className={`group ${complete ? 'complete' : ''}`} open={built.length > 0}>
             <summary className="group-head">
               <div>
                 <h3>
+                  {complete && <Icon name="check" size={20} />}
                   {cat} {pat && built.length > 0 && <MedalBadge m={medal(patternProblems(pat.id), s.cards)} />}
                 </h3>
                 <small className="muted">{pat ? pat.tagline : `${rows.length} problem${rows.length === 1 ? '' : 's'} · lesson coming soon`}</small>
               </div>
-              <small className="muted">
-                {built.length ? `${mastered}/${built.length} mastered` : ''}
+              <small className={complete ? 'group-count complete' : 'muted group-count'}>
+                {!built.length ? '' : complete ? `All ${built.length} solved · ${mastered} mastered` : `${solved}/${built.length} solved · ${mastered} mastered`}
               </small>
             </summary>
             <ul className="list">
@@ -535,6 +539,7 @@ function Learn({
                         <b>{p.title}</b>
                         <small>{p.difficulty}</small>
                       </span>
+                      {c && !c.prior && <span className="done-dot" role="img" aria-label="Completed" />}
                       <span className={`pill ${tone}`}>{label}</span>
                       <Icon name="chevronRight" size={18} />
                     </button>
