@@ -17,7 +17,9 @@ import {
   bestStreak,
   dailyQueue,
   gradeAttempt,
+  gradeReason,
   level,
+  MAX_GAPS,
   pullSibling,
   reigniteOffer,
   schedule,
@@ -127,23 +129,37 @@ export default function App() {
     return { ...st, activity }
   }
 
+  // Solving counts right away (XP, streak, today's plan); the learner's grade then sets the next review.
   function pass(p: Problem, a: Attempt): PassSummary {
-    const grade = gradeAttempt(a, p.difficulty)
+    const suggested = gradeAttempt(a, p.difficulty)
+    const reason = gradeReason(a, p.difficulty)
     const prev = s.cards[p.id]
     if (prev && prev.due > day) {
       // Not due: a practice rep earns a little XP but doesn't touch the schedule.
-      setS(logItem({ ...s, xp: s.xp + PRACTICE_XP, resume: null }))
-      return { grade, days: 0, xp: PRACTICE_XP, review: false }
+      setS(st => logItem({ ...st, xp: st.xp + PRACTICE_XP, resume: null }))
+      return { suggested, reason, xp: PRACTICE_XP, review: false, preview: () => 0, grade: () => {} }
     }
-    const card = schedule(prev, grade, day)
-    let cards = { ...s.cards, [p.id]: card }
-    if (grade === 0 && prev) cards = pullSibling(cards, problems, p, day)
-    const xp = Math.max(10, 50 - 10 * a.hints) + (grade === 3 ? 25 : 0)
-    const t = todayOf(s, day)
-    const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
-    setS(logItem({ ...s, xp: s.xp + xp, cards, today: plan, resume: null }))
-    track('problem_solved', { id: p.id, pattern: p.pattern, difficulty: p.difficulty, grade, hints: a.hints, review: !!prev })
-    return { grade, days: card.interval, xp, review: true }
+    const xp = Math.max(10, 50 - 10 * a.hints) + (suggested === 3 ? 25 : 0) // bonus from evidence, so it can't be self-awarded
+    setS(st => {
+      const t = todayOf(st, day)
+      const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
+      return logItem({ ...st, xp: st.xp + xp, today: plan, resume: null })
+    })
+    return {
+      suggested,
+      reason,
+      xp,
+      review: true,
+      preview: g => schedule(prev, g, day, s.maxGap).interval,
+      grade: g => {
+        setS(st => {
+          let cards = { ...st.cards, [p.id]: schedule(prev, g, day, st.maxGap) }
+          if (g === 0 && prev) cards = pullSibling(cards, problems, p, day)
+          return { ...st, cards }
+        })
+        track('problem_solved', { id: p.id, pattern: p.pattern, difficulty: p.difficulty, grade: g, hints: a.hints, review: !!prev })
+      },
+    }
   }
 
   const finishSetup = (setup: Setup) => {
@@ -683,6 +699,19 @@ function Progress({
             {[1, 2, 3].map(n => (
               <button key={n} className={s.newPerDay === n ? 'on' : ''} onClick={() => setS(s => ({ ...s, newPerDay: n }))}>
                 {n}
+              </button>
+            ))}
+          </div>
+        </li>
+        <li className="row">
+          <span className="grow">
+            <b>Longest gap between reviews</b>
+            <small>Even easy problems come back at least this often</small>
+          </span>
+          <div className="segmented small">
+            {MAX_GAPS.map(n => (
+              <button key={n} className={s.maxGap === n ? 'on' : ''} onClick={() => setS(s => ({ ...s, maxGap: n }))}>
+                {n}d
               </button>
             ))}
           </div>

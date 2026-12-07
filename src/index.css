@@ -489,3 +489,20 @@ details.group:not([open]) > summary { opacity: 0.6; }
   .choice:hover:not(:disabled):not(:active) { transform: translateY(-2px); }
   .google-btn:hover:not(:active) { transform: translateY(-1px); }
 }
+
+/* Finish sheet: the learner grades the solve */
+.grade-title { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.grade-hint { font-size: 15px; margin-top: -6px; }
+.grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.grade { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 14px; text-align: left; background: var(--surface); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge); transition: transform 0.08s, box-shadow 0.08s, border-color 0.15s; }
+.grade b { font-size: 17px; }
+.grade small { color: var(--secondary); font-size: 13.5px; line-height: 1.35; }
+.grade .when { margin-top: 6px; font-size: 13px; font-weight: 700; }
+.grade.g0 b, .grade.g0 .when { color: var(--red); }
+.grade.g1 b, .grade.g1 .when { color: var(--orange); }
+.grade.g2 b, .grade.g2 .when { color: var(--accent); }
+.grade.g3 b, .grade.g3 .when { color: var(--green-ink); }
+.grade.suggested { border-color: var(--accent); background: var(--accent-tint); }
+.grade:active { transform: translateY(3px); box-shadow: none; }
+@media (hover: hover) { .grade:hover { border-color: var(--accent); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .grade:hover:not(:active) { transform: translateY(-2px); } }

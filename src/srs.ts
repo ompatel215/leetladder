@@ -8,13 +8,19 @@ export type Prior = 'cold' | 'shaky'
 export type Attempt = { viewedSolution: boolean; hints: number; usedParsons: boolean; minutes: number }
 
 const TARGET_MIN: Record<Difficulty, number> = { Easy: 15, Medium: 25, Hard: 40 }
-const STEPS = [1, 3] // learning steps (days) for the first passes
+// Learning steps (days) for the first two passes, by grade (Again, Hard, Good, Easy), so the pick matters from day one.
+const STEPS = [
+  [1, 1, 2, 4],
+  [1, 2, 3, 7],
+]
 const MOD = [0, 0.8, 1.0, 1.3]
 const EASE_DELTA = [-0.2, -0.15, 0, 0.15]
 const MIN_EASE = 1.3
 const MASTERY_STREAK = 3
 const MASTERY_GAP = 21
-const KEEP_WARM = 60
+// The longest a problem can go unseen (a setting). Mastered problems come back at this gap to stay warm.
+export const MAX_GAPS = [30, 45, 60] as const
+export type MaxGap = (typeof MAX_GAPS)[number]
 
 export const today = (d = new Date()) => d.toLocaleDateString('en-CA') // YYYY-MM-DD, local time
 export function addDays(day: string, n: number) {
@@ -23,7 +29,7 @@ export function addDays(day: string, n: number) {
   return today(d)
 }
 
-// Grade comes from evidence of how you passed, not self-rating.
+// The suggested grade, from evidence of how you passed. The learner picks the final grade (ADR-0002).
 export function gradeAttempt(a: Attempt, d: Difficulty): Grade {
   if (a.viewedSolution) return 0
   if (a.hints >= 2 || a.usedParsons) return 1
@@ -31,15 +37,24 @@ export function gradeAttempt(a: Attempt, d: Difficulty): Grade {
   return 3
 }
 
-export function schedule(c: Card | undefined, g: Grade, day: string): Card {
+// One-line reason for the suggestion, shown next to it.
+export function gradeReason(a: Attempt, d: Difficulty) {
+  if (a.viewedSolution) return 'You opened the solution'
+  if (a.usedParsons) return 'You used the rebuild puzzle'
+  if (a.hints) return `You used ${a.hints} hint${a.hints > 1 ? 's' : ''}`
+  return a.minutes > TARGET_MIN[d] ? `No help, over the ${TARGET_MIN[d]} min target` : `No help, under the ${TARGET_MIN[d]} min target`
+}
+
+// Gaps grow exponentially: each pass multiplies the last gap by ease (2.5 to start, up with Easy, down with
+// Hard) times 0.8 / 1.0 / 1.3 for Hard / Good / Easy, capped at maxGap.
+export function schedule(c: Card | undefined, g: Grade, day: string, maxGap: number = MAX_GAPS[0]): Card {
   c ??= { due: day, interval: 0, ease: 2.5, reps: 0, streak: 0, mastered: false }
   const ease = Math.max(MIN_EASE, +(c.ease + EASE_DELTA[g]).toFixed(2))
   if (g === 0) return { due: addDays(day, 1), interval: 1, ease, reps: 0, streak: 0, mastered: false }
   const streak = g >= 2 ? c.streak + 1 : 0
   const mastered = c.mastered || (streak >= MASTERY_STREAK && c.interval >= MASTERY_GAP)
-  let interval =
-    c.reps < STEPS.length ? STEPS[c.reps] : Math.max(c.interval + 1, Math.round(c.interval * ease * MOD[g]))
-  if (mastered) interval = Math.max(interval, KEEP_WARM)
+  const grown = c.reps < STEPS.length ? STEPS[c.reps][g] : Math.max(c.interval + 1, Math.round(c.interval * ease * MOD[g]))
+  const interval = mastered ? maxGap : Math.min(grown, maxGap)
   return { due: addDays(day, interval), interval, ease, reps: c.reps + 1, streak, mastered }
 }
 

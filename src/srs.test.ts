@@ -26,8 +26,10 @@ test('grade comes from evidence', () => {
   expect(gradeAttempt({ ...a, viewedSolution: true }, 'Easy')).toBe(0)
 })
 
-test('learning steps 1d then 3d, then interval x ease', () => {
-  expect(run([2]).interval).toBe(1)
+test('first two passes use learning steps by grade, then interval x ease', () => {
+  expect(run([2]).interval).toBe(2)
+  expect(run([1]).interval).toBe(1)
+  expect(run([3]).interval).toBe(4)
   expect(run([2, 2]).interval).toBe(3)
   expect(run([2, 2, 2]).interval).toBe(8) // 3 * 2.5 = 7.5
   expect(run([3, 3, 3]).interval).toBeGreaterThan(run([2, 2, 2]).interval)
@@ -41,10 +43,10 @@ test('again resets to tomorrow and lowers ease, floored at 1.3', () => {
 })
 
 test('mastery needs 3 good passes in a row with the last gap >= 21d', () => {
-  expect(run([2, 2, 2, 2, 2]).mastered).toBe(false) // gaps 1, 3, 8, 20, 50
-  const m = run([2, 2, 2, 2, 2, 2]) // reviewed after the 50d gap
+  expect(run([2, 2, 2, 2, 2]).mastered).toBe(false) // gaps 2, 3, 8, 20, 30 (capped)
+  const m = run([2, 2, 2, 2, 2, 2]) // reviewed after the 30d gap
   expect(m.mastered).toBe(true)
-  expect(m.interval).toBeGreaterThanOrEqual(60)
+  expect(m.interval).toBe(30) // mastered problems come back at the cap
   expect(run([2, 2, 2, 2, 1, 2]).mastered).toBe(false) // a Hard breaks the streak
   expect(schedule(m, 0, D).mastered).toBe(false)
 })
@@ -52,6 +54,22 @@ test('mastery needs 3 good passes in a row with the last gap >= 21d', () => {
 const P = (id: string, pattern: string) => ({ id, pattern }) as ProblemMeta
 const probs = [P('a', 'x'), P('b', 'x'), P('c', 'y'), P('d', 'x')]
 const card = (due: string) => ({ due, interval: 5, ease: 2.5, reps: 3, streak: 1, mastered: false })
+
+test('gaps grow exponentially but never pass the max gap', () => {
+  const gaps = (grades: Grade[], max?: number) => {
+    let c: Card | undefined
+    let day = D
+    return grades.map(g => {
+      c = schedule(c, g, day, max)
+      day = c.due
+      return c.interval
+    })
+  }
+  expect(gaps([3, 3, 3, 3, 3])).toEqual([4, 7, 27, 30, 30]) // Easy: 27 -> 105 is capped at 30
+  expect(gaps([3, 3, 3, 3, 3], 60)).toEqual([4, 7, 27, 60, 60])
+  expect(gaps([2, 2, 2, 2])).toEqual([2, 3, 8, 20])
+  expect(gaps([1, 1, 1, 1, 1])).toEqual([1, 2, 3, 5, 7]) // Hard still grows, slower
+})
 
 test('failing pulls the earliest-due same-pattern sibling to tomorrow', () => {
   const cards = { a: card(D), b: card('2026-02-01'), c: card('2026-01-10'), d: card('2026-03-01') }

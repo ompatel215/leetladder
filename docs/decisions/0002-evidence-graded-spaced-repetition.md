@@ -1,6 +1,6 @@
 # ADR-0002: Grade attempts from evidence and schedule reviews with spaced repetition
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR-0016](0016-learner-picks-the-grade.md) (the learner now picks the grade; this grade is the suggestion)
 - **Date:** 2026-12-06
 
 ## Context

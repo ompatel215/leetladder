@@ -1,5 +1,5 @@
 import type { ListId } from './catalog'
-import type { Activity, Card, Prior } from './srs'
+import type { Activity, Card, MaxGap, Prior } from './srs'
 
 export type Experience = 'beginner' | 'some' | 'ready'
 export type Theme = 'system' | 'light' | 'dark'
@@ -23,6 +23,7 @@ export type State = {
   theme: Theme
   palette: Palette
   newPerDay: number
+  maxGap: MaxGap // longest a problem goes before it comes back
   navCollapsed: boolean
   muted: boolean
   badges: string[] // achievements already unlocked
@@ -48,6 +49,7 @@ export const EMPTY: State = {
   theme: 'system',
   palette: 'indigo',
   newPerDay: 2,
+  maxGap: 30,
   navCollapsed: false,
   muted: false,
   badges: [],
