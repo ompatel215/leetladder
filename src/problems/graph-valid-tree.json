@@ -249,5 +249,14 @@
     "time": "O(V + E)",
     "space": "O(V + E)"
   },
-  "generator": "def gen(rng, big):\n    n = 2000 if big else rng.randint(1, 7)\n    edges = set()\n    for i in range(1, n):  # a random tree; big ones are long and stringy\n        j = rng.randint(max(0, i - 3), i - 1) if big else rng.randrange(i)\n        edges.add((j, i))\n    kind = rng.random()\n    if kind < 0.3 and n > 2:  # add an edge: creates a cycle\n        a, b = rng.sample(range(n), 2)\n        edges.add((min(a, b), max(a, b)))\n    elif kind < 0.55 and edges:  # drop an edge: disconnects it\n        edges.discard(rng.choice(sorted(edges)))\n    elif kind < 0.8 and n > 2 and edges:  # drop one, add one: right count, maybe wrong shape\n        edges.discard(rng.choice(sorted(edges)))\n        a, b = rng.sample(range(n), 2)\n        edges.add((min(a, b), max(a, b)))\n    edges = [[a, b] if rng.random() < 0.5 else [b, a] for a, b in edges]\n    rng.shuffle(edges)\n    return [n, edges]\n"
+  "generator": "def gen(rng, big):\n    n = 2000 if big else rng.randint(1, 7)\n    edges = set()\n    for i in range(1, n):  # a random tree; big ones are long and stringy\n        j = rng.randint(max(0, i - 3), i - 1) if big else rng.randrange(i)\n        edges.add((j, i))\n    kind = rng.random()\n    if kind < 0.3 and n > 2:  # add an edge: creates a cycle\n        a, b = rng.sample(range(n), 2)\n        edges.add((min(a, b), max(a, b)))\n    elif kind < 0.55 and edges:  # drop an edge: disconnects it\n        edges.discard(rng.choice(sorted(edges)))\n    elif kind < 0.8 and n > 2 and edges:  # drop one, add one: right count, maybe wrong shape\n        edges.discard(rng.choice(sorted(edges)))\n        a, b = rng.sample(range(n), 2)\n        edges.add((min(a, b), max(a, b)))\n    edges = [[a, b] if rng.random() < 0.5 else [b, a] for a, b in edges]\n    rng.shuffle(edges)\n    return [n, edges]\n",
+  "approaches": [
+    {
+      "name": "Union-find",
+      "idea": "A tree has exactly n - 1 edges and no cycle. Join the endpoints of each edge; if they were already connected, that edge closes a cycle.",
+      "time": "O(E·α(V))",
+      "space": "O(V)",
+      "code": "class Solution:\n    def validTree(self, n: int, edges: List[List[int]]) -> bool:\n        if len(edges) != n - 1:\n            return False\n        par = list(range(n))\n\n        def find(x):\n            while x != par[x]:\n                par[x] = par[par[x]]\n                x = par[x]\n            return x\n\n        for a, b in edges:\n            ra, rb = find(a), find(b)\n            if ra == rb:\n                return False\n            par[ra] = rb\n        return True"
+    }
+  ]
 }

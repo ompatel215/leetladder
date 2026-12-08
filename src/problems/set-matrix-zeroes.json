@@ -384,5 +384,14 @@
   "adapt": {
     "inplace": 0
   },
-  "generator": "def gen(rng, big):\n    if big:\n        m = n = 200\n        return [[[0 if rng.random() < 0.3 else rng.randint(-2**31, 2**31 - 1) for _ in range(n)] for _ in range(m)]]\n    m, n = rng.randint(1, 5), rng.randint(1, 5)\n    return [[rand_ints(rng, n, 0, 4) for _ in range(m)]]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 200\n        return [[[0 if rng.random() < 0.3 else rng.randint(-2**31, 2**31 - 1) for _ in range(n)] for _ in range(m)]]\n    m, n = rng.randint(1, 5), rng.randint(1, 5)\n    return [[rand_ints(rng, n, 0, 4) for _ in range(m)]]\n",
+  "approaches": [
+    {
+      "name": "Remember zero rows and columns",
+      "idea": "First note which rows and columns contain a zero, then clear them. The usual first answer; the recommended one stores those marks in the first row and column to use O(1) space.",
+      "time": "O(m·n)",
+      "space": "O(m + n)",
+      "code": "class Solution:\n    def setZeroes(self, matrix: List[List[int]]) -> None:\n        rows, cols = set(), set()\n        for r, row in enumerate(matrix):\n            for c, v in enumerate(row):\n                if v == 0:\n                    rows.add(r)\n                    cols.add(c)\n        for r, row in enumerate(matrix):\n            for c in range(len(row)):\n                if r in rows or c in cols:\n                    row[c] = 0"
+    }
+  ]
 }

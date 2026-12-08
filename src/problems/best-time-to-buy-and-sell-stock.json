@@ -159,5 +159,14 @@
     "time": "O(n)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    return [rand_ints(rng, n, 0, 10000 if big else 10)]\n"
+  "generator": "def gen(rng, big):\n    n = 100000 if big else rng.randint(1, 10)\n    return [rand_ints(rng, n, 0, 10000 if big else 10)]\n",
+  "approaches": [
+    {
+      "name": "Track the lowest price so far",
+      "idea": "Same as the recommended one, phrased as: the best sale today uses the cheapest day before it.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        low, best = float('inf'), 0\n        for p in prices:\n            low = min(low, p)\n            best = max(best, p - low)\n        return best"
+    }
+  ]
 }

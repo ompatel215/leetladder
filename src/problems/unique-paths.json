@@ -116,5 +116,14 @@
     "time": "O(m·n)",
     "space": "O(n)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        return [17, 17]\n    return [rng.randint(1, 7), rng.randint(1, 7)]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        return [17, 17]\n    return [rng.randint(1, 7), rng.randint(1, 7)]\n",
+  "approaches": [
+    {
+      "name": "Count with combinations",
+      "idea": "Every path is m - 1 downs and n - 1 rights in some order, so the answer is C(m + n - 2, m - 1). A nice follow-up once the DP is on the board.",
+      "time": "O(min(m, n))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        return math.comb(m + n - 2, m - 1)"
+    }
+  ]
 }

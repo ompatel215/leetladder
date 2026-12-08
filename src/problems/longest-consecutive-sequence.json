@@ -182,5 +182,14 @@
     "time": "O(n)",
     "space": "O(n)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        start = rng.randint(-10**9, 10**9 - 60000)\n        nums = list(range(start, start + 50000)) + rand_ints(rng, 50000, -10**9, 10**9)\n        rng.shuffle(nums)\n        return [nums]\n    return [rand_ints(rng, rng.randint(0, 10), -6, 6)]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        start = rng.randint(-10**9, 10**9 - 60000)\n        nums = list(range(start, start + 50000)) + rand_ints(rng, 50000, -10**9, 10**9)\n        rng.shuffle(nums)\n        return [nums]\n    return [rand_ints(rng, rng.randint(0, 10), -6, 6)]\n",
+  "approaches": [
+    {
+      "name": "Sort, then count runs",
+      "idea": "Sorted, a consecutive run is a stretch of +1 steps (skip duplicates). Simple, but the problem asks for O(n).",
+      "time": "O(n log n)",
+      "space": "O(1) extra",
+      "code": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        if not nums:\n            return 0\n        nums.sort()\n        best = run = 1\n        for i in range(1, len(nums)):\n            if nums[i] == nums[i - 1]:\n                continue\n            run = run + 1 if nums[i] == nums[i - 1] + 1 else 1\n            best = max(best, run)\n        return best"
+    }
+  ]
 }

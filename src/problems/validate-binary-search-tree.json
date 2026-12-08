@@ -193,5 +193,14 @@
     "time": "O(n)",
     "space": "O(h)"
   },
-  "generator": "def gen(rng, big):\n    n = 10**4 if big else rng.randint(1, 8)\n    lo, hi = (-2**31, 2**31 - 1) if big else (-10, 10)\n    r = rng.random()\n    if not big and r < 0.2:\n        return [rand_tree(rng, n, -3, 3)]\n    vals = rand_bst(rng, n, lo, hi)\n    if r < 0.6:\n        # break it: overwrite one node with a duplicate or a random value (often, not always, invalid)\n        present = [i for i, v in enumerate(vals) if v is not None]\n        i = rng.choice(present)\n        vals[i] = vals[rng.choice(present)] if rng.random() < 0.5 else rng.randint(lo, hi)\n    return [vals]\n"
+  "generator": "def gen(rng, big):\n    n = 10**4 if big else rng.randint(1, 8)\n    lo, hi = (-2**31, 2**31 - 1) if big else (-10, 10)\n    r = rng.random()\n    if not big and r < 0.2:\n        return [rand_tree(rng, n, -3, 3)]\n    vals = rand_bst(rng, n, lo, hi)\n    if r < 0.6:\n        # break it: overwrite one node with a duplicate or a random value (often, not always, invalid)\n        present = [i for i, v in enumerate(vals) if v is not None]\n        i = rng.choice(present)\n        vals[i] = vals[rng.choice(present)] if rng.random() < 0.5 else rng.randint(lo, hi)\n    return [vals]\n",
+  "approaches": [
+    {
+      "name": "In-order values must increase",
+      "idea": "An in-order walk of a valid BST visits values in strictly increasing order, so compare each value with the previous one.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "code": "class Solution:\n    def isValidBST(self, root: Optional[TreeNode]) -> bool:\n        stack, node, prev = [], root, None\n        while stack or node:\n            while node:\n                stack.append(node)\n                node = node.left\n            node = stack.pop()\n            if prev is not None and node.val <= prev:\n                return False\n            prev = node.val\n            node = node.right\n        return True"
+    }
+  ]
 }

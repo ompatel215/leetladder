@@ -16,7 +16,7 @@ test('app loads without console errors', async ({ page }) => {
 
 // The real in-browser judge (Pyodide), not CPython: catches bugs scripts/verify.py can't see
 // (32-bit overflow, small stack, JS turning 2.0 into 2).
-test('every reference solution passes every judge stage in the browser', async ({ page }) => {
+test('every reference solution and alternative passes every judge stage in the browser', async ({ page }) => {
   await page.goto('/')
   const fails = await page.evaluate(async ([RUNNER, DATA]) => {
     const { runTests, allPassed } = await import(RUNNER)
@@ -24,9 +24,12 @@ test('every reference solution passes every judge stage in the browser', async (
     const out: string[] = []
     for (const { id } of problems) {
       const p = await loadProblem(id)
-      const r = await runTests(p, p.solution)
-      const full = !p.generator || (r.random && r.big?.status === 'pass')
-      if (!allPassed(r) || !full) out.push(`${p.id}: ${JSON.stringify({ e: r.error, random: r.random?.passed, big: r.big })}`)
+      // The recommended solution and every alternative approach shown to learners.
+      for (const [label, code] of [['solution', p.solution], ...(p.approaches ?? []).map((a: { name: string; code: string }) => [a.name, a.code])]) {
+        const r = await runTests(p, code)
+        const full = !p.generator || (r.random && r.big?.status === 'pass')
+        if (!allPassed(r) || !full) out.push(`${p.id} (${label}): ${JSON.stringify({ e: r.error, random: r.random?.passed, big: r.big })}`)
+      }
     }
     return out
   }, [RUNNER, DATA])

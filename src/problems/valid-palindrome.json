@@ -119,5 +119,14 @@
     "time": "O(n)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        half = rand_str(rng, 50000, 'abcXYZ019 ,:')\n        return [half + half[::-1].swapcase()]\n    a = 'aAb1 ,.'\n    half = rand_str(rng, rng.randint(0, 5), a)\n    if rng.random() < 0.5:\n        return [half + rand_str(rng, rng.randint(0, 1), a) + half[::-1].swapcase()]\n    return [rand_str(rng, rng.randint(1, 8), a)]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        half = rand_str(rng, 50000, 'abcXYZ019 ,:')\n        return [half + half[::-1].swapcase()]\n    a = 'aAb1 ,.'\n    half = rand_str(rng, rng.randint(0, 5), a)\n    if rng.random() < 0.5:\n        return [half + rand_str(rng, rng.randint(0, 1), a) + half[::-1].swapcase()]\n    return [rand_str(rng, rng.randint(1, 8), a)]\n",
+  "approaches": [
+    {
+      "name": "Clean, then reverse",
+      "idea": "Keep only letters and digits, lowercased, and compare with its reverse. Easy to read; uses extra space the two-pointer version avoids.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        clean = [c.lower() for c in s if c.isalnum()]\n        return clean == clean[::-1]"
+    }
+  ]
 }

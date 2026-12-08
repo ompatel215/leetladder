@@ -185,5 +185,14 @@
       "cyclelist"
     ]
   },
-  "prelude": "\ndef __cyclelist(arg):\n    vals, pos = arg\n    nodes = [ListNode(v) for v in vals]\n    for a, b in zip(nodes, nodes[1:]):\n        a.next = b\n    if nodes and pos >= 0:\n        nodes[-1].next = nodes[pos]\n    return nodes[0] if nodes else None\n\n__adapters__ = {'cyclelist': (__cyclelist, None)}\n"
+  "prelude": "\ndef __cyclelist(arg):\n    vals, pos = arg\n    nodes = [ListNode(v) for v in vals]\n    for a, b in zip(nodes, nodes[1:]):\n        a.next = b\n    if nodes and pos >= 0:\n        nodes[-1].next = nodes[pos]\n    return nodes[0] if nodes else None\n\n__adapters__ = {'cyclelist': (__cyclelist, None)}\n",
+  "approaches": [
+    {
+      "name": "Remember visited nodes",
+      "idea": "Walk the list and keep a set of nodes seen; meeting one again means a cycle. The usual first answer; fast and slow pointers drop the extra space.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        seen = set()\n        while head:\n            if head in seen:\n                return True\n            seen.add(head)\n            head = head.next\n        return False"
+    }
+  ]
 }

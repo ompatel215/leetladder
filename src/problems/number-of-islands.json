@@ -297,5 +297,14 @@
     "time": "O(m·n)",
     "space": "O(m·n)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        m = n = 300\n        p = 0.62\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        p = rng.random()\n    return [[[\"1\" if rng.random() < p else \"0\" for _ in range(n)] for _ in range(m)]]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        m = n = 300\n        p = 0.62\n    else:\n        m, n = rng.randint(1, 6), rng.randint(1, 6)\n        p = rng.random()\n    return [[[\"1\" if rng.random() < p else \"0\" for _ in range(n)] for _ in range(m)]]\n",
+  "approaches": [
+    {
+      "name": "Sink each island (DFS)",
+      "idea": "When you find land, flood it to '0' so it's never counted twice. No visited set, but it changes the input grid (say so in an interview).",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "code": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        islands = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] != \"1\":\n                    continue\n                islands += 1\n                stack = [(r, c)]\n                grid[r][c] = \"0\"\n                while stack:\n                    row, col = stack.pop()\n                    for nr, nc in ((row + 1, col), (row - 1, col), (row, col + 1), (row, col - 1)):\n                        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == \"1\":\n                            grid[nr][nc] = \"0\"\n                            stack.append((nr, nc))\n        return islands"
+    }
+  ]
 }
