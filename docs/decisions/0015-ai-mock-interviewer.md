@@ -1,6 +1,6 @@
 # ADR-0015: AI mock interviewer on the learner's own Anthropic key, called from the browser
 
-- **Status:** Accepted
+- **Status:** Accepted, then amended 2026-12-07: the bring-your-own-key UI is removed before launch. The Interview tab is a waitlist; the interviewer will run as a paid tier on LeetLadder's own API key behind a small server (never on a personal Claude subscription), with one free interview per account. The prompt, streaming and cost code below is kept for that.
 - **Date:** 2026-12-06
 
 ## Context
