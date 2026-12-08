@@ -8,6 +8,7 @@ import { EditorState } from '@codemirror/state'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { hasLesson, patternById, type Problem } from './data'
+import { FeedbackButton } from './Account'
 import Description from './Description'
 import Lesson from './Lesson'
 import { allPassed, runTests, warmUp, type RunResult } from './runner'
@@ -246,6 +247,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           <a className="pill" href={p.leetcodeUrl} target="_blank" rel="noreferrer">
             LeetCode <Icon name="external" size={14} />
           </a>
+          <FeedbackButton page={p.id} className="pill" label="Report an issue" />
         </div>
       </div>
 

@@ -24,6 +24,17 @@ export const signIn = async (provider: Provider) =>
     options: { redirectTo: location.origin },
   })
 
+// Launch extras (supabase/migrations/20261207000000_waitlist_feedback.sql). The waitlist takes the email from
+// the sign-in token server-side; feedback works signed in or not.
+const DUPLICATE = '23505'
+export const onWaitlist = async () => Boolean((await (await sb()).from('waitlist').select('user_id').maybeSingle()).data)
+export const joinWaitlist = async () => {
+  const { error } = await (await sb()).from('waitlist').insert({})
+  return !error || error.code === DUPLICATE
+}
+export const sendFeedback = async (message: string, page: string) =>
+  !(await (await sb()).from('feedback').insert({ message, page })).error
+
 // --- Merge -------------------------------------------------------------------------------------------------
 // Two devices can both make progress, so syncing merges instead of overwriting. Every rule only ever moves
 // "forward" (newer review, max, union), so merging is safe to repeat and the order doesn't matter.

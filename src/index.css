@@ -521,3 +521,11 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .trace.stdout { color: var(--label); }
 .approach p { margin: 10px 0 6px; font-size: 15px; line-height: 1.5; }
 .credit { font-size: 14px; line-height: 1.5; }
+
+/* Launch: waitlist and feedback */
+.waitlist-done { display: flex; gap: 8px; align-items: center; font-weight: 600; color: var(--green-ink); }
+.sheet.feedback { text-align: left; align-items: stretch; }
+.sheet.feedback h2 { text-align: center; }
+.sheet.feedback textarea { font: inherit; font-size: 16px; color: var(--label); background: var(--fill); border: none; border-radius: 12px; padding: 12px; resize: vertical; }
+.sheet.feedback textarea:focus { outline: 2px solid var(--accent); }
+button.inline-link { color: var(--accent); }

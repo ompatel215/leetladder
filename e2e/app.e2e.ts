@@ -91,47 +91,11 @@ test('works offline after the first visit', async ({ page, context }) => {
   await runReverseLinkedList(page)
 })
 
-// A fake Anthropic API: each reply streams as server-sent events, like the real Messages API.
-function sse(text: string) {
-  const ev = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`
-  const usage = { input_tokens: 1000, output_tokens: 0 }
-  return [
-    ev('message_start', { message: { id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [], stop_reason: null, usage } }),
-    ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }),
-    ...text.split(' ').map(w => ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: w + ' ' } })),
-    ev('content_block_stop', { index: 0 }),
-    ev('message_delta', { delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 50 } }),
-    ev('message_stop', {}),
-  ].join('')
-}
-
-// The mock interview end to end under the production CSP, with the API faked so CI spends nothing.
-test('mock interview streams replies and keeps the key off the synced state', async ({ page }) => {
-  const violations: string[] = []
-  page.on('console', m => /Content Security Policy|Refused to/.test(m.text()) && violations.push(m.text()))
-  const bodies: { model: string; messages: unknown[] }[] = []
-  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' }
-  await page.route('https://api.anthropic.com/**', route => {
-    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-    bodies.push(route.request().postDataJSON())
-    const reply = bodies.length === 1 ? 'Today we will look at a problem. Any clarifying questions?' : 'Good question, assume the input fits in memory.'
-    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse(reply) })
-  })
-
-  await page.goto('http://localhost:4173/')
+// Before launch, AI interviews are a waitlist: no API key is ever asked for.
+test('the Interview tab is a waitlist, not an API key form', async ({ page }) => {
+  await page.goto('/')
   await onboard(page)
   await click(page, 'Interview')
-  await page.getByPlaceholder('sk-ant-…').fill('sk-ant-test-key')
-  await click(page, 'Save')
-  await click(page, /Start a mock interview/)
-  await expect(page.getByText('Any clarifying questions?')).toBeVisible()
-
-  await page.getByPlaceholder(/Ask a question/).fill('Does the input fit in memory?')
-  await page.keyboard.press('Enter')
-  await expect(page.getByText('assume the input fits in memory.')).toBeVisible()
-
-  expect(bodies[0].model).toBe('claude-opus-5-5')
-  expect(bodies[1].messages).toHaveLength(3) // opener, interviewer's reply, the question
-  expect(await page.evaluate(() => localStorage.getItem('leetladder'))).not.toContain('sk-ant-test-key')
-  expect(violations).toEqual([])
+  await expect(page.getByText('Coming soon')).toBeVisible()
+  await expect(page.getByPlaceholder(/sk-ant/)).toHaveCount(0)
 })
