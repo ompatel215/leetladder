@@ -90,17 +90,33 @@ export function useSync(s: State, setS: (f: (s: State) => State) => void) {
   useEffect(() => {
     latest.current = s
   })
+  // The cloud copy's updated_at exactly as stored, after our last pull or push. Coming back to the tab asks only
+  // for this value and downloads the whole state only if it differs, i.e. another device wrote since. Comparing
+  // for equality, not order, keeps it correct even when devices' clocks disagree.
+  const seen = useRef('')
 
   const push = useCallback(async (uid: string, state: State) => {
-    const { error } = await (await sb()).from('progress').upsert({ user_id: uid, state, updated_at: new Date().toISOString() })
+    const { data, error } = await (await sb())
+      .from('progress')
+      .upsert({ user_id: uid, state, updated_at: new Date().toISOString() })
+      .select('updated_at')
+      .single()
+    if (data) seen.current = data.updated_at
     setStatus(error ? 'error' : 'synced')
   }, [])
 
   const pullAndMerge = useCallback(
     async (uid: string) => {
+      const db = (await sb()).from('progress')
+      if (seen.current) {
+        const { data, error } = await db.select('updated_at').eq('user_id', uid).maybeSingle()
+        if (error) return setStatus('error')
+        if (data?.updated_at === seen.current) return // nothing new from other devices
+      }
       setStatus('syncing')
-      const { data, error } = await (await sb()).from('progress').select('state').eq('user_id', uid).maybeSingle()
+      const { data, error } = await (await sb()).from('progress').select('state, updated_at').eq('user_id', uid).maybeSingle()
       if (error) return setStatus('error')
+      if (data) seen.current = data.updated_at
       const next = data ? mergeStates(latest.current, data.state as State) : latest.current
       setS(() => next)
       await push(uid, next)
@@ -116,6 +132,7 @@ export function useSync(s: State, setS: (f: (s: State) => State) => void) {
       const { data } = c.auth.onAuthStateChange((event, session) => {
         setUser(session?.user ?? null)
         if (!session) {
+          seen.current = ''
           setMerged(false)
           return setStatus('signed-out')
         }
