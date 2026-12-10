@@ -236,7 +236,7 @@ a.pill, button.pill { color: var(--accent); background: var(--accent-tint); }
 .heat-legend .heat { width: 11px; height: 11px; }
 
 /* ---------- problem ---------- */
-.stepper { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.stepper { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stepper button { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 6px; font-size: 13px; font-weight: 600; color: var(--secondary); text-align: left; border-radius: 6px; }
 .stepper i { height: 4px; border-radius: 99px; background: var(--fill); transition: background 0.3s; }
 .stepper button.done i { background: var(--green); }

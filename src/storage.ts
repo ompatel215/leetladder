@@ -30,7 +30,7 @@ export type State = {
   levelSeen: number // highest level already celebrated
   syncNudgeDismissed: boolean // "save your progress across devices" banner
   mySolutions: Record<string, string> // problem id -> the learner's latest passing code
-  drafts: Record<string, { code: string; blank: string }> // unsaved work per problem (Attempt / Code it editors)
+  drafts: Record<string, { code: string; blank?: string }> // unsaved code per problem (blank: from the old second editor)
   settingsAt: number // when a setting last changed (ms), so the newest settings win across devices
 }
 
