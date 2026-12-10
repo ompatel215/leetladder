@@ -556,3 +556,6 @@ button.inline-link { color: var(--accent); }
 .sim-chip.off { background: var(--orange-tint); color: var(--orange); }
 .sim-tape { font-family: var(--mono); font-size: 15px; padding: 6px 10px; border-radius: 8px; background: var(--fill); overflow-wrap: anywhere; }
 .sim-tape .faded { opacity: 0.4; }
+.grade.picked { border-color: var(--label); }
+.bonus-card { display: flex; flex-direction: column; gap: 10px; }
+.bonus-card .bonus { margin: 0; }
