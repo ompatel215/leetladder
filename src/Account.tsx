@@ -1,4 +1,5 @@
-import { signIn, type useSync } from './sync'
+import { useState } from 'react'
+import { sendFeedback, signIn, syncAvailable, type useSync } from './sync'
 
 type Sync = ReturnType<typeof useSync>
 
@@ -75,8 +76,56 @@ export function AccountSection({ sync }: { sync: Sync }) {
         </ul>
       )}
       <p className="muted list-note">
-        <a className="inline-link" href="/privacy.html">Privacy</a>
+        <a className="inline-link" href="/privacy.html">Privacy</a> · <a className="inline-link" href="/terms.html">Terms</a> ·{' '}
+        <FeedbackButton page="progress" className="inline-link" />
       </p>
+    </>
+  )
+}
+
+// A small sheet for bug reports and ideas; page says where it was sent from (a tab or a problem id).
+export function FeedbackButton({ page, className = 'btn plain', label = 'Send feedback' }: { page: string; className?: string; label?: string }) {
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  if (!syncAvailable) return null
+  const close = () => {
+    setOpen(false)
+    if (state === 'sent') {
+      setText('')
+      setState('idle')
+    }
+  }
+  const send = async () => {
+    setState('sending')
+    setState((await sendFeedback(text.trim(), page)) ? 'sent' : 'error')
+  }
+  return (
+    <>
+      <button className={className} onClick={() => setOpen(true)}>{label}</button>
+      {open && (
+        <div className="backdrop" onClick={close}>
+          <div className="sheet feedback" role="dialog" aria-label="Send feedback" onClick={e => e.stopPropagation()}>
+            <h2>Send feedback</h2>
+            {state === 'sent' ? (
+              <>
+                <p className="muted">Thanks! Every message gets read.</p>
+                <button className="cta" onClick={close}>Done</button>
+              </>
+            ) : (
+              <>
+                <p className="muted">Something broken, confusing, or missing? Tell us. No email needed.</p>
+                <textarea value={text} rows={5} maxLength={4000} placeholder="What happened, or what would make this better?" onChange={e => setText(e.target.value)} />
+                {state === 'error' && <p className="muted">Couldn’t send. Check your connection and try again.</p>}
+                <button className="cta" disabled={!text.trim() || state === 'sending'} onClick={send}>
+                  {state === 'sending' ? 'Sending…' : 'Send'}
+                </button>
+                <button className="btn plain wide" onClick={close}>Cancel</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

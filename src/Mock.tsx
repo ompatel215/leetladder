@@ -1,14 +1,13 @@
-import { Suspense, lazy, useState } from 'react'
-import { loadProblem, problemById, problems, type Problem } from './data'
-import { getKey, setKey } from './interviewer'
-import type { Card } from './srs'
+import { useEffect, useState } from 'react'
+import { SignInButtons } from './Account'
+import { joinWaitlist, onWaitlist, syncAvailable, type useSync } from './sync'
 import { Icon } from './ui'
 
-// The session screen pulls in the editor and the Anthropic SDK, so it loads only when an interview starts.
-const Interview = lazy(() => import('./Interview'))
+// AI interviews launch as a paid tier on LeetLadder's own API key (ADR-0015); until then this is a waitlist,
+// which also measures demand. Waitlist rows: supabase/migrations/20261207000000_waitlist_feedback.sql.
 
 const STEPS = [
-  ['Get a problem', 'Picked from patterns you’ve practiced, one you haven’t solved yet. A 45-minute clock starts.'],
+  ['Get a problem', 'One you haven’t solved yet, from patterns you’ve practiced. A 45-minute clock starts.'],
   ['Clarify', 'The AI interviewer presents the problem. Ask about edge cases and input sizes, like a real interview.'],
   ['Explain your approach first', 'Talk through your plan and its complexity before coding. Expect “can you do better?”'],
   ['Code it', 'No hints and no solution. Submit when ready; the interviewer sees your code and the test results.'],
@@ -16,88 +15,49 @@ const STEPS = [
   ['Scorecard', 'Problem solving, communication, code quality and testing, plus what to practice next.'],
 ]
 
-// Unsolved problems in the patterns you've practiced; Easy ones if you haven't practiced any yet.
-function pick(cards: Record<string, Card>) {
-  const practiced = new Set(Object.keys(cards).flatMap(id => (cards[id].prior ? [] : [problemById.get(id)?.pattern])))
-  const fresh = problems.filter(p => !cards[p.id])
-  const pool = practiced.size ? fresh.filter(p => practiced.has(p.pattern)) : fresh.filter(p => p.difficulty === 'Easy')
-  const from = pool.length ? pool : problems
-  return from[Math.floor(Math.random() * from.length)].id
-}
+export default function Mock({ sync }: { sync: ReturnType<typeof useSync> }) {
+  const signedIn = sync.status === 'synced' || sync.status === 'syncing' || sync.status === 'error'
+  const [joined, setJoined] = useState<boolean | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (signedIn) onWaitlist().then(setJoined)
+  }, [signedIn])
 
-export default function Mock({ cards }: { cards: Record<string, Card> }) {
-  const [key, setKeyState] = useState(getKey)
-  const [draft, setDraft] = useState('')
-  const [session, setSession] = useState<Problem | null>(null)
-  const [loading, setLoading] = useState(false)
-
-  if (session)
-    return (
-      <Suspense>
-        <Interview problem={session} apiKey={key} onBack={() => setSession(null)} />
-      </Suspense>
-    )
-
-  const save = (k: string) => {
-    setKey(k)
-    setKeyState(k)
-    setDraft('')
-  }
-  const start = async () => {
-    setLoading(true)
-    const [p] = await Promise.all([loadProblem(pick(cards)), import('./Interview')])
-    setLoading(false)
-    setSession(p)
+  const join = async () => {
+    setBusy(true)
+    setJoined(await joinWaitlist())
+    setBusy(false)
   }
 
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Mock Interview</h1>
+        <h1>
+          Mock Interview <span className="pill orange">Coming soon</span>
+        </h1>
       </header>
       <div className="card hero">
         <small className="eyebrow">The finish line</small>
         <h2>Practice the real thing</h2>
         <p className="muted">
-          Everything in LeetLadder builds toward this: solving a problem you haven't seen, out loud, against the clock.
+          An AI interviewer that presents a problem you haven't seen, pushes back on your approach, watches your code
+          run, and gives you a scorecard. Like a real coding interview, whenever you want one.
         </p>
-        <button className="cta" disabled={!key || loading} onClick={start}>
-          <Icon name="mic" size={18} /> {loading ? 'Getting a problem…' : 'Start a mock interview'}
-        </button>
-      </div>
-
-      <h3 className="section-title">AI interviewer</h3>
-      {key ? (
-        <ul className="list">
-          <li className="row">
-            <span className="grow">
-              <b>Anthropic API key saved</b>
-              <small>Stored on this device only, never synced. Interviews are billed to your Anthropic account, usually well under $1 each.</small>
-            </span>
-            <button className="btn plain" onClick={() => save('')}>Remove</button>
-          </li>
-        </ul>
-      ) : (
-        <form
-          className="card"
-          onSubmit={e => {
-            e.preventDefault()
-            if (draft.trim()) save(draft.trim())
-          }}
-        >
-          <p className="muted">
-            The interviewer runs on Claude with your own Anthropic API key. Create one at{' '}
-            <a className="inline-link" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
-              console.anthropic.com <Icon name="external" size={14} />
-            </a>
-            . It’s stored on this device only and sent only to Anthropic. A typical interview costs well under $1.
+        {!syncAvailable ? null : !signedIn ? (
+          <>
+            <p className="muted">Sign in to join the waitlist. We'll email you when it launches, with a free interview to try.</p>
+            <SignInButtons />
+          </>
+        ) : joined ? (
+          <p className="waitlist-done">
+            <Icon name="check" size={18} /> You're on the list. We'll email {sync.email ?? 'you'} when it launches.
           </p>
-          <div className="key-input">
-            <input type="password" autoComplete="off" placeholder="sk-ant-…" value={draft} onChange={e => setDraft(e.target.value)} />
-            <button className="btn filled" disabled={!draft.trim()}>Save</button>
-          </div>
-        </form>
-      )}
+        ) : (
+          <button className="cta" disabled={busy || joined === null} onClick={join}>
+            <Icon name="mic" size={18} /> {busy ? 'Joining…' : 'Join the waitlist'}
+          </button>
+        )}
+      </div>
 
       <h3 className="section-title">How it works</h3>
       <ol className="list steps">

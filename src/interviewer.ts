@@ -1,5 +1,5 @@
-// AI mock interviewer (ADR-0015). Runs on the learner's own Anthropic API key, called straight from the browser:
-// there is no LeetLadder server, so the key never leaves this device except to go to Anthropic.
+// AI mock interviewer (ADR-0015): prompt, streaming turn and cost tracking. Not wired to the UI while AI interviews
+// are a waitlist; the hosted tier and the owner's local helper reuse this.
 import type Anthropic from '@anthropic-ai/sdk'
 import type { Problem } from './data'
 
@@ -7,24 +7,6 @@ import type { Problem } from './data'
 export const PROMPT_VERSION = 'interviewer-v1'
 export const MODEL = 'claude-opus-5-5'
 const PRICE = { input: 4, output: 20 } // $ per million tokens
-
-// Kept out of the synced progress blob (sync.ts) on purpose: the key stays on this device.
-const KEY = 'leetladder-anthropic-key'
-export const getKey = () => {
-  try {
-    return localStorage.getItem(KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-export const setKey = (k: string) => {
-  try {
-    if (k) localStorage.setItem(KEY, k)
-    else localStorage.removeItem(KEY)
-  } catch {
-    // private browsing: the key works for this session only
-  }
-}
 
 export function systemPrompt(p: Problem) {
   const d = p.description
