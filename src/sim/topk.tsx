@@ -1,4 +1,4 @@
-import type { Sim } from './Simulate'
+import { Chip, type Sim } from './Simulate'
 
 // Top K Frequent Elements: count every number, drop each into the bucket for its count, then take from the
 // highest bucket down until there are k.
@@ -84,16 +84,7 @@ const topk: Sim<State, Input> = {
 
   View: ({ s, onTap, hot }) => {
     const placed = bucketed(s)
-    const chip = (target: string, label: string, used: boolean) => (
-      <button
-        key={target}
-        className={`sim-chip ${used ? 'used' : ''} ${hot.includes(target) ? 'hot' : ''}`}
-        disabled={!onTap || used}
-        onClick={() => onTap?.(target)}
-      >
-        {label}
-      </button>
-    )
+    const chip = (target: string, label: string, used: boolean) => <Chip key={target} id={target} label={label} used={used} hot={hot} onTap={onTap} />
     const max = Math.max(1, ...s.count.map(([, c]) => c))
     return (
       <div className="sim-board">

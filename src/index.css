@@ -551,3 +551,8 @@ button.inline-link { color: var(--accent); }
 .sim-say { font-size: 15.5px; line-height: 1.5; min-height: 2.6em; }
 .sim-say.nudge { color: var(--orange); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .sim-chip:not(:disabled):not(.used):hover { transform: translateY(-2px); } }
+.sim-chip.cur { border-color: var(--accent); }
+.sim-chip.faded { opacity: 0.4; }
+.sim-chip.off { background: var(--orange-tint); color: var(--orange); }
+.sim-tape { font-family: var(--mono); font-size: 15px; padding: 6px 10px; border-radius: 8px; background: var(--fill); overflow-wrap: anywhere; }
+.sim-tape .faded { opacity: 0.4; }

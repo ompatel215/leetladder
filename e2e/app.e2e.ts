@@ -102,3 +102,35 @@ test('the Interview tab is a waitlist, not an API key form', async ({ page }) =>
   await expect(page.getByText('Coming soon')).toBeVisible()
   await expect(page.getByPlaceholder(/sk-ant/)).toHaveCount(0)
 })
+
+// Every simulation can be played to the end in the browser: each demo step highlights a real button, and each
+// valid move of "your turn" has a button to tap (ADR-0019).
+const SIMS = '/src/sim/index.ts'
+test('every simulation plays through in the browser', async ({ page }) => {
+  await page.goto('/')
+  const ids: string[] = await page.evaluate(async SIMS => Object.keys((await import(SIMS)).sims), SIMS)
+  await page.evaluate(() => localStorage.setItem('leetladder', JSON.stringify({ onboarded: true, list: 'nc150', path: 'nc150', levelSeen: 99 })))
+  for (const id of ids) {
+    const title: string = await page.evaluate(async ([DATA, id]) => (await import(DATA)).problemById.get(id).title, [DATA, id])
+    await page.goto('/')
+    await click(page, 'Learn')
+    await page.getByRole('button', { name: new RegExp('^' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
+    await page.getByRole('tab', { name: 'Simulate' }).click()
+    while (await page.getByRole('button', { name: 'Next' }).count()) {
+      await expect(page.locator('.sim-chip.hot'), `${id} demo`).not.toHaveCount(0)
+      await click(page, 'Next')
+    }
+    await page.getByRole('button', { name: 'Your turn' }).first().click()
+    const targets: string[] = await page.evaluate(
+      async ([SIMS, id]) => {
+        const sim = (await import(SIMS)).sims[id]
+        const out = []
+        for (let s = sim.start(sim.practice), m = sim.moves(s); m.length; s = m[0].next, m = sim.moves(s)) out.push(m[0].target)
+        return out
+      },
+      [SIMS, id],
+    )
+    for (const t of targets) await page.locator(`.sim [data-id="${t}"]:not(:disabled)`).first().click()
+    await expect(page.getByText('You ran the algorithm yourself'), id).toBeVisible()
+  }
+})
