@@ -213,9 +213,10 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
       </>
     ) : (
       <>
-        <p className="hint-text">Tap the lines in order. Tap a placed line to send it back.</p>
+        <p className="hint-text">Tap the lines in order. Some lines can go in more than one place; any order that works counts. Tap a placed line to send it back.</p>
         <Parsons
           solution={p.solution}
+          check={async code => allPassed(await runTests(p, code))}
           onSolved={() => {
             onXp(10)
             onItem()
@@ -536,22 +537,43 @@ const shuffle = <T,>(a: T[]) => {
   return a
 }
 
-function Parsons({ solution, onSolved }: { solution: string; onSolved: () => void }) {
+// The rebuild puzzle. Many lines can go in more than one place (e.g. res = [] anywhere before it's used), so an
+// order counts as solved when it matches the reference or, failing that, when the arranged code passes the tests.
+function Parsons({ solution, onSolved, check }: { solution: string; onSolved: () => void; check: (code: string) => Promise<boolean> }) {
   const lines = useMemo(() => solution.split('\n').filter(l => l.trim()), [solution])
   const [pool, setPool] = useState<Line[]>(() => shuffle(lines.map((t, i) => ({ t, i }))))
   const [placed, setPlaced] = useState<Line[]>([])
-  const solved = placed.length === lines.length && placed.every((l, k) => l.t === lines[k])
+  const [status, setStatus] = useState<'building' | 'checking' | 'solved' | 'wrong'>('building')
+  const solved = status === 'solved'
 
-  function place(l: Line) {
+  function win() {
+    setStatus('solved')
+    sfx.solve()
+    confetti({ particleCount: 70, spread: 60, colors: CONFETTI_COLORS })
+    onSolved()
+  }
+
+  async function place(l: Line) {
     const next = [...placed, l]
     setPlaced(next)
     setPool(pool.filter(x => x !== l))
-    if (next.length === lines.length && next.every((x, k) => x.t === lines[k])) {
-      sfx.solve()
-      confetti({ particleCount: 70, spread: 60, colors: CONFETTI_COLORS })
-      onSolved()
-    } else if (l.t === lines[next.length - 1]) sfx.right()
-    else sfx.wrong()
+    if (next.length < lines.length) {
+      if (l.t === lines[next.length - 1]) sfx.right()
+      return
+    }
+    if (next.every((x, k) => x.t === lines[k])) return win()
+    setStatus('checking')
+    if (await check(next.map(x => x.t).join('\n'))) win()
+    else {
+      setStatus('wrong')
+      sfx.wrong()
+    }
+  }
+
+  function unplace(l: Line) {
+    setPlaced(placed.filter(x => x !== l))
+    setPool([...pool, l])
+    setStatus('building')
   }
 
   return (
@@ -559,19 +581,14 @@ function Parsons({ solution, onSolved }: { solution: string; onSolved: () => voi
       <div className={`placed ${solved ? 'solved' : ''}`}>
         {placed.length === 0 && <p className="placeholder">Your solution builds here</p>}
         {placed.map((l, k) => (
-          <button
-            key={l.i}
-            className={`line ${l.t === lines[k] ? 'right' : 'wrong'}`}
-            disabled={solved}
-            onClick={() => {
-              setPlaced(placed.filter(x => x !== l))
-              setPool([...pool, l])
-            }}
-          >
+          // Green when it matches the reference position; other positions may still be valid, so no red.
+          <button key={l.i} className={`line ${l.t === lines[k] ? 'right' : ''}`} disabled={solved || status === 'checking'} onClick={() => unplace(l)}>
             {l.t}
           </button>
         ))}
         {solved && <p className="solved-msg"><Icon name="check" size={16} /> Rebuilt. +10 XP</p>}
+        {status === 'checking' && <p className="muted">Different order from ours. Running it to check…</p>}
+        {status === 'wrong' && <p className="muted">That order doesn't pass the tests. Tap a line to send it back and try again.</p>}
       </div>
       {pool.length > 0 && (
         <div className="pool">
