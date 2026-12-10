@@ -209,7 +209,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
         </p>
         <div className="actions">
           <button className="btn filled" onClick={() => show('parsons')}>
-            Rebuild it
+            {sim ? 'Simulate it' : 'Rebuild it'}
           </button>
           <button className="btn plain" onClick={tryAgain}>Try again</button>
         </div>
