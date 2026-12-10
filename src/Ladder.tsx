@@ -273,6 +273,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             setVisited(v => (v.includes('lesson') ? v : [...v, 'lesson']))
             setStep('code')
           }}
+          onSkip={() => setStep('code')}
         />
       ) : (
         <>

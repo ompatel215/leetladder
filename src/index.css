@@ -529,3 +529,14 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .sheet.feedback textarea { font: inherit; font-size: 16px; color: var(--label); background: var(--fill); border: none; border-radius: 12px; padding: 12px; resize: vertical; }
 .sheet.feedback textarea:focus { outline: 2px solid var(--accent); }
 button.inline-link { color: var(--accent); }
+
+/* Lessons: prose, pictures, Python tables */
+.lesson-prose { display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.55; color: var(--secondary); }
+.lesson-prose b { color: var(--label); }
+.lesson-prose ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.lesson-prose code, .lesson-table code { background: var(--fill); padding: 1px 6px; border-radius: 6px; font-size: 0.88em; color: var(--label); }
+.lesson-code { background: var(--code-bg); padding: 14px; border-radius: 12px; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; white-space: pre; overflow-x: auto; color: var(--label); }
+.lesson-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.lesson-table td { padding: 9px 6px; border-top: 0.5px solid var(--separator); vertical-align: top; }
+.lesson-table td:first-child { color: var(--secondary); }
+.lesson-table td:last-child { text-align: right; font-weight: 700; white-space: nowrap; color: var(--accent); }

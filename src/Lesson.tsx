@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import type { Pattern } from './data'
+import type { Pattern, Section } from './data'
+import { Rich } from './Description'
 import { sfx } from './sound'
-import { Icon } from './ui'
 
 // A sandbox is a scripted walk through one example where the learner makes every move.
 type Move = { view: ReactNode; prompt: string; choices: string[]; answer: number; why: string }
@@ -168,11 +168,66 @@ function MovePlayer({ moves, onDone }: { moves: Move[]; onDone: () => void }) {
   )
 }
 
-export default function Lesson({ pattern, onXp, onDone }: { pattern: Pattern; onXp: (n: number) => void; onDone: () => void }) {
+// Paragraphs separated by blank lines; lines starting with "- " become a bulleted list.
+function Prose({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('\n\n').map((block, i) =>
+        block.startsWith('- ') ? (
+          <ul key={i}>
+            {block.split('\n').map(l => (
+              <li key={l}>
+                <Rich text={l.slice(2)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>
+            <Rich text={block} />
+          </p>
+        ),
+      )}
+    </>
+  )
+}
+
+function SectionCard({ c, onNext }: { c: Section; onNext: () => void }) {
+  return (
+    <div className="lesson-card" key={c.title}>
+      <h2>{c.title}</h2>
+      <div className="lesson-prose">
+        <Prose text={c.body} />
+      </div>
+      {c.code && <pre className="lesson-code">{c.code}</pre>}
+      {c.table && (
+        <table className="lesson-table">
+          <tbody>
+            {c.table.map(([what, code, cost]) => (
+              <tr key={what}>
+                <td>{what}</td>
+                <td>
+                  <code>{code}</code>
+                </td>
+                <td>{cost}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button className="cta" onClick={onNext}>Continue</button>
+    </div>
+  )
+}
+
+// Beginner lesson for a pattern: what it is, Python operations, how to spot it, a hands-on example, common
+// mistakes, then a quiz. Skippable at any point; only finishing marks it done.
+export default function Lesson({ pattern, onXp, onDone, onSkip }: { pattern: Pattern; onXp: (n: number) => void; onDone: () => void; onSkip: () => void }) {
   const sandbox = SANDBOXES[pattern.id]
   const [moves] = useState(() => sandbox?.() ?? [])
-  const cards = pattern.intro.length
-  const stages = cards + (sandbox ? 1 : 0) + pattern.quiz.length
+  const before = pattern.intro.filter(c => !c.after)
+  const after = pattern.intro.filter(c => c.after)
+  const cards = before.length
+  const stages = cards + (sandbox ? 1 : 0) + after.length + pattern.quiz.length
   const [stage, setStage] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [combo, setCombo] = useState(0)
@@ -183,16 +238,11 @@ export default function Lesson({ pattern, onXp, onDone }: { pattern: Pattern; on
   }
 
   let body: ReactNode
+  const afterStart = cards + (sandbox ? 1 : 0)
   if (stage < cards) {
-    const c = pattern.intro[stage]
-    body = (
-      <div className="lesson-card" key={stage}>
-        <Icon name="bulb" size={28} />
-        <h2>{c.title}</h2>
-        <p>{c.body}</p>
-        <button className="cta" onClick={next}>Continue</button>
-      </div>
-    )
+    body = <SectionCard key={stage} c={before[stage]} onNext={next} />
+  } else if (stage >= afterStart && stage < afterStart + after.length) {
+    body = <SectionCard key={stage} c={after[stage - afterStart]} onNext={next} />
   } else if (sandbox && stage === cards) {
     body = (
       <div className="lesson-card wide">
@@ -207,7 +257,7 @@ export default function Lesson({ pattern, onXp, onDone }: { pattern: Pattern; on
       </div>
     )
   } else {
-    const q = pattern.quiz[stage - cards - (sandbox ? 1 : 0)]
+    const q = pattern.quiz[stage - afterStart - after.length]
     const right = picked === q.answer
     body = (
       <div className="lesson-card" key={stage}>
@@ -253,6 +303,7 @@ export default function Lesson({ pattern, onXp, onDone }: { pattern: Pattern; on
       <div className="lesson-top">
         <span className="eyebrow">{pattern.name}</span>
         <div className="bar"><i style={{ width: `${(stage / stages) * 100}%` }} /></div>
+        <button className="btn plain" onClick={onSkip}>Skip lesson</button>
       </div>
       {body}
     </section>

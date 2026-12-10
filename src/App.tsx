@@ -225,6 +225,7 @@ export default function App() {
             setS(s => logItem(s.seenPatterns.includes(view.pattern) ? s : { ...s, seenPatterns: [...s.seenPatterns, view.pattern] }))
             back()
           }}
+          onSkip={back}
         />
       </div>
     )

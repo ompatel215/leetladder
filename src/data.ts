@@ -34,7 +34,10 @@ export type Problem = {
 }
 
 export type Quiz = { q: string; choices: string[]; answer: number; why: string }
-export type Pattern = { id: string; name: string; tagline: string; intro: { title: string; body: string }[]; quiz: Quiz[] }
+// A lesson section: text (paragraphs, "- " bullets, `code`, **bold**), an optional picture or code block, and an
+// optional table of [what, Python, cost]. `after` sections come after the hands-on example (e.g. common mistakes).
+export type Section = { title: string; body: string; code?: string; table?: [string, string, string][]; after?: boolean }
+export type Pattern = { id: string; name: string; tagline: string; intro: Section[]; quiz: Quiz[] }
 
 import patternData from './patterns.json'
 export const patterns = patternData as Pattern[]
