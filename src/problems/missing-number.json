@@ -145,5 +145,21 @@
     "time": "O(n)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    n = 10000 if big else rng.randint(1, 8)\n    nums = list(range(n + 1))\n    nums.pop(rng.randint(0, n))\n    rng.shuffle(nums)\n    return [nums]\n"
+  "generator": "def gen(rng, big):\n    n = 10000 if big else rng.randint(1, 8)\n    nums = list(range(n + 1))\n    nums.pop(rng.randint(0, n))\n    rng.shuffle(nums)\n    return [nums]\n",
+  "approaches": [
+    {
+      "name": "Gauss sum",
+      "idea": "0 + 1 + ... + n is n(n + 1)/2; subtract the numbers you have and the missing one is left.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        n = len(nums)\n        return n * (n + 1) // 2 - sum(nums)"
+    },
+    {
+      "name": "XOR everything",
+      "idea": "x ^ x = 0, so XOR-ing every index 0..n with every value cancels the pairs and leaves the missing number.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        res = len(nums)\n        for i, n in enumerate(nums):\n            res ^= i ^ n\n        return res"
+    }
+  ]
 }

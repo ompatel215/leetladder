@@ -156,5 +156,14 @@
     "time": "O(n)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 10000, 1, 10000)\n        for _ in range(20):  # a few traps; the path can still jump over them\n            nums[rng.randrange(10000)] = 0\n        return [nums]\n    return [rand_ints(rng, rng.randint(1, 8), 0, 3)]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        nums = rand_ints(rng, 10000, 1, 10000)\n        for _ in range(20):  # a few traps; the path can still jump over them\n            nums[rng.randrange(10000)] = 0\n        return [nums]\n    return [rand_ints(rng, rng.randint(1, 8), 0, 3)]\n",
+  "approaches": [
+    {
+      "name": "Track the farthest reach",
+      "idea": "Walk forward keeping the farthest index you can reach; if you ever stand past it, you are stuck.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:\n        reach = 0\n        for i, n in enumerate(nums):\n            if i > reach:\n                return False\n            reach = max(reach, i + n)\n        return True"
+    }
+  ]
 }

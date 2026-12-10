@@ -216,5 +216,14 @@
     "time": "O(n·k)",
     "space": "O(n·k)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        return [[rand_str(rng, rng.randint(0, 60), 'abcdefghijklmnopqrstuvwxyz') for _ in range(10000)]]\n    return [[rand_str(rng, rng.randint(0, 3), 'abc') for _ in range(rng.randint(1, 8))]]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        return [[rand_str(rng, rng.randint(0, 60), 'abcdefghijklmnopqrstuvwxyz') for _ in range(10000)]]\n    return [[rand_str(rng, rng.randint(0, 3), 'abc') for _ in range(rng.randint(1, 8))]]\n",
+  "approaches": [
+    {
+      "name": "Sorted string as the key",
+      "idea": "Anagrams sort to the same string, so use it as the dictionary key. The most common first answer; the counting key avoids the sort.",
+      "time": "O(n·k log k)",
+      "space": "O(n·k)",
+      "code": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        groups = defaultdict(list)\n        for s in strs:\n            groups[''.join(sorted(s))].append(s)\n        return list(groups.values())"
+    }
+  ]
 }

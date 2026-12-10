@@ -221,5 +221,14 @@
     "time": "O(n log n)",
     "space": "O(n)"
   },
-  "generator": "def gen(rng, big):\n    n, hi, w = (10000, 10**6, 5000) if big else (rng.randint(1, 6), 20, 6)\n    out = []\n    for _ in range(n):\n        s = rng.randint(0, hi - 1)\n        out.append([s, min(hi, s + rng.randint(1, w))])\n    return [out]\n"
+  "generator": "def gen(rng, big):\n    n, hi, w = (10000, 10**6, 5000) if big else (rng.randint(1, 6), 20, 6)\n    out = []\n    for _ in range(n):\n        s = rng.randint(0, hi - 1)\n        out.append([s, min(hi, s + rng.randint(1, w))])\n    return [out]\n",
+  "approaches": [
+    {
+      "name": "Min-heap of end times",
+      "idea": "Sort by start; keep the end times of meetings in progress in a min-heap. If the earliest-ending room is free by the next start, reuse it; the heap size is the rooms needed.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minMeetingRooms(self, intervals: List[List[int]]) -> int:\n        ends = []\n        for start, end in sorted(intervals):\n            if ends and ends[0] <= start:\n                heapq.heapreplace(ends, end)\n            else:\n                heapq.heappush(ends, end)\n        return len(ends)"
+    }
+  ]
 }

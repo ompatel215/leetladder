@@ -140,5 +140,14 @@
     "time": "O(n)",
     "space": "O(n)"
   },
-  "generator": "def gen(rng, big):\n    return [100000 if big else rng.randint(0, 20)]\n"
+  "generator": "def gen(rng, big):\n    return [100000 if big else rng.randint(0, 20)]\n",
+  "approaches": [
+    {
+      "name": "Drop the last bit",
+      "idea": "i has the same bits as i >> 1, plus its last bit. One line per number, no offsets to track.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countBits(self, n: int) -> List[int]:\n        dp = [0] * (n + 1)\n        for i in range(1, n + 1):\n            dp[i] = dp[i >> 1] + (i & 1)\n        return dp"
+    }
+  ]
 }

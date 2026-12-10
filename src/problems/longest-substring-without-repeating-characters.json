@@ -118,5 +118,14 @@
     "time": "O(n)",
     "space": "O(min(n, alphabet))"
   },
-  "generator": "def gen(rng, big):\n    pool = [chr(c) for c in range(32, 127)]\n    if big:\n        out = []\n        while len(out) < 50000:\n            rng.shuffle(pool)\n            out += pool[:rng.randint(60, 95)]\n        return [''.join(out[:50000])]\n    return [rand_str(rng, rng.randint(0, 10), rng.choice(['ab', 'abc', 'abcd', 'a b']))]\n"
+  "generator": "def gen(rng, big):\n    pool = [chr(c) for c in range(32, 127)]\n    if big:\n        out = []\n        while len(out) < 50000:\n            rng.shuffle(pool)\n            out += pool[:rng.randint(60, 95)]\n        return [''.join(out[:50000])]\n    return [rand_str(rng, rng.randint(0, 10), rng.choice(['ab', 'abc', 'abcd', 'a b']))]\n",
+  "approaches": [
+    {
+      "name": "Jump with last-seen index",
+      "idea": "Remember where each character was last seen; on a repeat, jump the left edge past it instead of stepping one at a time.",
+      "time": "O(n)",
+      "space": "O(min(n, alphabet))",
+      "code": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        last = {}\n        l = best = 0\n        for r, c in enumerate(s):\n            if last.get(c, -1) >= l:\n                l = last[c] + 1\n            last[c] = r\n            best = max(best, r - l + 1)\n        return best"
+    }
+  ]
 }

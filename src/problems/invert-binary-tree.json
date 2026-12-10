@@ -183,5 +183,14 @@
     "time": "O(n)",
     "space": "O(h)"
   },
-  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 2000 if big else rng.randint(0, 12))]\n"
+  "generator": "def gen(rng, big):\n    return [rand_tree(rng, 2000 if big else rng.randint(0, 12))]\n",
+  "approaches": [
+    {
+      "name": "Swap level by level (BFS)",
+      "idea": "Visit every node with a queue and swap its children. Same result without recursion.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        q = deque([root] if root else [])\n        while q:\n            node = q.popleft()\n            node.left, node.right = node.right, node.left\n            if node.left:\n                q.append(node.left)\n            if node.right:\n                q.append(node.right)\n        return root"
+    }
+  ]
 }

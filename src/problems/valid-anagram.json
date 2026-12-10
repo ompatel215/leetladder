@@ -109,5 +109,21 @@
     "time": "O(n)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    if big:\n        s = rand_str(rng, 50000, 'abcdefghijklmnopqrstuvwxyz')\n        t = list(s)\n        rng.shuffle(t)\n        return [s, ''.join(t)]\n    s = rand_str(rng, rng.randint(1, 8), 'abc')\n    r = rng.random()\n    if r < 0.4:\n        t = list(s)\n        rng.shuffle(t)\n        t = ''.join(t)\n    elif r < 0.6:\n        t = s[:-1] + rng.choice('abc')\n    else:\n        t = rand_str(rng, rng.randint(1, 8), 'abc')\n    return [s, t]\n"
+  "generator": "def gen(rng, big):\n    if big:\n        s = rand_str(rng, 50000, 'abcdefghijklmnopqrstuvwxyz')\n        t = list(s)\n        rng.shuffle(t)\n        return [s, ''.join(t)]\n    s = rand_str(rng, rng.randint(1, 8), 'abc')\n    r = rng.random()\n    if r < 0.4:\n        t = list(s)\n        rng.shuffle(t)\n        t = ''.join(t)\n    elif r < 0.6:\n        t = s[:-1] + rng.choice('abc')\n    else:\n        t = rand_str(rng, rng.randint(1, 8), 'abc')\n    return [s, t]\n",
+  "approaches": [
+    {
+      "name": "Sort both strings",
+      "idea": "Anagrams sort to the same string. Shortest to write; slower than counting.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        return sorted(s) == sorted(t)"
+    },
+    {
+      "name": "Two counters",
+      "idea": "Count each string separately and compare the counts. Same idea as the recommended one, in two passes.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        return Counter(s) == Counter(t)"
+    }
+  ]
 }

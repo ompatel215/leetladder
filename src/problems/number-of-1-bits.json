@@ -97,5 +97,14 @@
     "time": "O(1)",
     "space": "O(1)"
   },
-  "generator": "def gen(rng, big):\n    if big or rng.random() < 0.5:\n        return [rng.randint(1, 2**31 - 1)]\n    return [rng.randint(1, 64)]\n"
+  "generator": "def gen(rng, big):\n    if big or rng.random() < 0.5:\n        return [rng.randint(1, 2**31 - 1)]\n    return [rng.randint(1, 64)]\n",
+  "approaches": [
+    {
+      "name": "Check each bit",
+      "idea": "Look at the lowest bit, shift right, repeat. Simpler than n & (n - 1), which skips straight from one set bit to the next.",
+      "time": "O(1) (32 steps)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def hammingWeight(self, n: int) -> int:\n        res = 0\n        while n:\n            res += n & 1\n            n >>= 1\n        return res"
+    }
+  ]
 }

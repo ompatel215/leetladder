@@ -201,21 +201,33 @@
   ],
   "hints": [
     "You already know how to test whether two trees are identical (Same Tree).",
-    "Try every node of root as a possible match for subRoot. To go faster, turn both trees into strings so the question becomes 'is one string inside the other?'.",
-    "Pattern: DFS + Same Tree check (O(m·n)), or preorder serialization with null markers + substring search (O(m + n)).",
-    "Serialize preorder, writing '#' for missing children and separating values with commas (so 2 doesn't match inside 12). Return ',' + sub + ',' in ',' + tree + ','."
+    "subRoot could start at any node of root. Try each one as a possible match.",
+    "Pattern: DFS over root, calling Same Tree at every node.",
+    "isSubtree(root): if sameTree(root, subRoot) is true, you're done; otherwise return isSubtree(root.left) or isSubtree(root.right). Handle an empty root (False) and an empty subRoot (True)."
   ],
-  "brute": "class Solution:\n    def isSubtree(self, root, subRoot):\n        # Try every node of root as the top of a match: O(m·n)\n        def same(p, q):\n            if not p or not q:\n                return p is q\n            return p.val == q.val and same(p.left, q.left) and same(p.right, q.right)\n\n        if not root:\n            return False\n        return same(root, subRoot) or self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)",
-  "solution": "class Solution:\n    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:\n        def serialize(node, out):\n            if not node:\n                out.append(\"#\")\n                return\n            out.append(str(node.val))\n            serialize(node.left, out)\n            serialize(node.right, out)\n\n        a, b = [], []\n        serialize(root, a)\n        serialize(subRoot, b)\n        return \",\" + \",\".join(b) + \",\" in \",\" + \",\".join(a) + \",\"",
+  "brute": "class Solution:\n    def isSubtree(self, root, subRoot):\n        # Describe subRoot as nested tuples, then compare that description with the subtree at every node\n        def dump(node):\n            return (node.val, dump(node.left), dump(node.right)) if node else None\n\n        target = dump(subRoot)\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            if node:\n                if dump(node) == target:\n                    return True\n                stack += [node.left, node.right]\n        return False",
+  "solution": "class Solution:\n    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:\n        if not subRoot:\n            return True\n        if not root:\n            return False\n        if self.sameTree(root, subRoot):\n            return True\n        return self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)\n\n    def sameTree(self, p, q):\n        if not p and not q:\n            return True\n        if not p or not q or p.val != q.val:\n            return False\n        return self.sameTree(p.left, q.left) and self.sameTree(p.right, q.right)",
   "lineNotes": {
-    "5": "Null markers make the string pin down the exact shape.",
-    "7": "Preorder: node first, then its left and right subtrees.",
-    "13": "A subtree's preorder is a contiguous block of the whole tree's preorder.",
-    "14": "Wrap in commas so a value like 2 can't match the tail of 12; `in` does the substring search."
+    "3": "An empty tree is a subtree of anything.",
+    "5": "Ran out of nodes to try here: no match below this point.",
+    "7": "Does the tree starting at this node match subRoot exactly?",
+    "9": "If not, try every node below it: the match can start in either subtree.",
+    "11": "Same Tree, reused as a helper: identical shape and identical values.",
+    "14": "One side ended early, or the values differ.",
+    "16": "Both pairs of children must match too."
   },
   "complexity": {
-    "time": "O(m + n)",
-    "space": "O(m + n)"
+    "time": "O(m·n)",
+    "space": "O(h)"
   },
-  "generator": "\ndef _tree(vals):\n    if not vals:\n        return None\n    it = iter(vals)\n    root = TreeNode(next(it))\n    q = [root]\n    for n in q:\n        for side in ('left', 'right'):\n            v = next(it, None)\n            if v is not None:\n                c = TreeNode(v)\n                setattr(n, side, c)\n                q.append(c)\n    return root\n\ndef _lo(root):\n    out, q = [], [root]\n    for n in q:\n        out.append(n.val if n else None)\n        if n:\n            q += [n.left, n.right]\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\n\ndef gen(rng, big):\n    hi = 1 if big else 3\n    vals = rand_tree(rng, 2000 if big else rng.randint(1, 10), 0, hi)\n    r = rng.random()\n    if r < 0.65:\n        nodes = [_tree(vals)]\n        for n in nodes:\n            nodes += [c for c in (n.left, n.right) if c]\n        sub = _lo(rng.choice(nodes))\n        if r < 0.3:\n            i = rng.choice([i for i, v in enumerate(sub) if v is not None])\n            sub[i] = rng.randint(0, hi)\n    else:\n        sub = rand_tree(rng, rng.randint(1, 30 if big else 4), 0, hi)\n    return [vals, sub]\n"
+  "generator": "\ndef _tree(vals):\n    if not vals:\n        return None\n    it = iter(vals)\n    root = TreeNode(next(it))\n    q = [root]\n    for n in q:\n        for side in ('left', 'right'):\n            v = next(it, None)\n            if v is not None:\n                c = TreeNode(v)\n                setattr(n, side, c)\n                q.append(c)\n    return root\n\ndef _lo(root):\n    out, q = [], [root]\n    for n in q:\n        out.append(n.val if n else None)\n        if n:\n            q += [n.left, n.right]\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\n\ndef gen(rng, big):\n    hi = 1 if big else 3\n    vals = rand_tree(rng, 2000 if big else rng.randint(1, 10), 0, hi)\n    r = rng.random()\n    if r < 0.65:\n        nodes = [_tree(vals)]\n        for n in nodes:\n            nodes += [c for c in (n.left, n.right) if c]\n        sub = _lo(rng.choice(nodes))\n        if r < 0.3:\n            i = rng.choice([i for i, v in enumerate(sub) if v is not None])\n            sub[i] = rng.randint(0, hi)\n    else:\n        sub = rand_tree(rng, rng.randint(1, 30 if big else 4), 0, hi)\n    return [vals, sub]\n",
+  "approaches": [
+    {
+      "name": "Serialize, then substring search",
+      "time": "O(m + n)",
+      "space": "O(m + n)",
+      "idea": "Write both trees as preorder strings with '#' for missing children and commas around values (so 2 can't match inside 12). A subtree's string is then a contiguous piece of the whole tree's string. Faster in theory; worth mentioning as a follow-up after the standard answer.",
+      "code": "class Solution:\n    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:\n        def serialize(node, out):\n            if not node:\n                out.append(\"#\")\n                return\n            out.append(str(node.val))\n            serialize(node.left, out)\n            serialize(node.right, out)\n\n        a, b = [], []\n        serialize(root, a)\n        serialize(subRoot, b)\n        return \",\" + \",\".join(b) + \",\" in \",\" + \",\".join(a) + \",\""
+    }
+  ]
 }
