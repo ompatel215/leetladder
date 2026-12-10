@@ -18,6 +18,24 @@ export type Sim<S, I> = {
   View: (props: { s: S; onTap?: (target: string) => void; hot: string[] }) => ReactNode
 }
 
+// A labelled row of the board, and the placeholder for an empty one.
+export const Row = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="sim-row">
+    <small>{label}</small>
+    <div className="sim-chips">{children}</div>
+  </div>
+)
+export const Empty = () => <span className="muted">empty</span>
+
+// A tappable token on the board. `used` dims it; `hot` outlines it (the demo's next move).
+export function Chip({ id, label, used = false, hot, onTap }: { id: string; label: ReactNode; used?: boolean; hot: string[]; onTap?: (id: string) => void }) {
+  return (
+    <button data-id={id} className={`sim-chip ${used ? 'used' : ''} ${hot.includes(id) ? 'hot' : ''}`} disabled={!onTap || used} onClick={() => onTap?.(id)}>
+      {label}
+    </button>
+  )
+}
+
 export default function Simulate<S, I>({ sim, onDone }: { sim: Sim<S, I>; onDone: () => void }) {
   const [mode, setMode] = useState<'demo' | 'practice'>('demo')
   return (
