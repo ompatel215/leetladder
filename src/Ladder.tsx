@@ -39,19 +39,18 @@ type Props = {
   onItem: () => void
   onPass: (a: Attempt, code: string) => PassSummary
   mySolution?: string // the learner's last passing code for this problem
-  draft?: { code: string; blank: string } // code left from an earlier visit
-  onDraft: (d: { code: string; blank: string }) => void
+  draft?: { code: string; blank?: string } // code left from an earlier visit
+  onDraft: (d: { code: string }) => void
   onBack: () => void
 }
 
-// The rungs, in order. Each is a tab you can open anytime; 'code' is your attempt, 'blank' is coding it from scratch.
-type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons' | 'blank'
+// Three tabs, open in any order. One editor holds your code throughout; the concept lesson opens from the
+// pattern tag (and from Learn and Today), not as a step.
+type Step = 'lesson' | 'code' | 'walkthrough' | 'parsons'
 const RUNGS: { name: string; step: Step }[] = [
-  { name: 'Concept', step: 'lesson' },
-  { name: 'Attempt', step: 'code' },
-  { name: 'Understand', step: 'walkthrough' },
+  { name: 'Code', step: 'code' },
+  { name: 'Solution', step: 'walkthrough' },
   { name: 'Rebuild', step: 'parsons' },
-  { name: 'Code it', step: 'blank' },
 ]
 // The learner's grade decides when the problem comes back. One plain rule each.
 const GRADES: { name: string; rule: string }[] = [
@@ -65,8 +64,8 @@ const CONFETTI_COLORS = ['#5856D6', '#34C759', '#FF9500', '#007AFF', '#FF2D55']
 
 export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass, mySolution, draft, onDraft, onBack }: Props) {
   const [step, setStep] = useState<Step>('code') // the lesson is optional, opened from the pattern pill
-  const [code, setCode] = useState(draft?.code ?? p.starter)
-  const [blank, setBlank] = useState(draft?.blank ?? p.starter) // separate editor, so switching tabs never loses the attempt
+  // Drafts from the old two-editor layout keep whichever editor had work in it.
+  const [code, setCode] = useState(draft ? (draft.code === p.starter && draft.blank ? draft.blank : draft.code) : p.starter)
   const [visited, setVisited] = useState<Step[]>(['code'])
   const [hints, setHints] = useState(0)
   const [viewedSolution, setViewedSolution] = useState(false)
@@ -84,19 +83,18 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   useEffect(() => {
     save.current = onDraft
   })
-  const changed = code !== (draft?.code ?? p.starter) || blank !== (draft?.blank ?? p.starter)
+  const changed = code !== (draft?.code ?? p.starter)
   useEffect(() => {
     if (!changed || passed) return
-    const id = setTimeout(() => save.current({ code, blank }), 500)
+    const id = setTimeout(() => save.current({ code }), 500)
     return () => clearTimeout(id)
-  }, [code, blank, changed, passed])
+  }, [code, changed, passed])
 
-  const editing = step === 'blank' ? blank : code
   const pattern = patternById(p.pattern)
 
   async function runIt() {
     setRunning(true)
-    const r = await runTests(p, editing)
+    const r = await runTests(p, code)
     setRun(r)
     setRunning(false)
     const allPass = allPassed(r)
@@ -106,7 +104,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
       sfx.solve()
       confetti({ particleCount: 160, spread: 90, origin: { y: 0.7 }, colors: CONFETTI_COLORS })
       const secs = Math.round((Date.now() - start) / 1000)
-      setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }, editing), secs })
+      setPassed({ ...onPass({ viewedSolution, hints, usedParsons, minutes: secs / 60 }, code), secs })
       setSheet(true)
     }
   }
@@ -116,17 +114,16 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   function show(st: Step) {
     if (st === 'walkthrough') setViewedSolution(true)
     if (st === 'parsons') setUsedParsons(true)
-    if ((st === 'code' || st === 'blank') && st !== step) setRun(null)
     setVisited(v => (v.includes(st) ? v : [...v, st]))
     setStep(st)
     setPane('work')
   }
-  const fromBlank = () => show('blank')
+  const tryAgain = () => show('code') // back to your own code, kept as you left it
 
   const work =
-    step === 'code' || step === 'blank' ? (
+    step === 'code' ? (
       <>
-        <Editor key={step} value={editing} onChange={step === 'blank' ? setBlank : setCode} />
+        <Editor value={code} onChange={setCode} />
         <div className="actions">
           <button className="btn filled" onClick={runIt} disabled={running}>
             <Icon name="play" size={16} /> {running ? 'Running…' : 'Run tests'}
@@ -143,7 +140,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             </button>
           )}
           {viewedSolution ? (
-            <button className="btn plain" onClick={() => show('walkthrough')}>Walkthrough</button>
+            <button className="btn plain" onClick={() => show('walkthrough')}>See solution</button>
           ) : (
             <button className="btn plain" onClick={() => show('walkthrough')}>
               I'm stuck, show me
@@ -152,10 +149,10 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           {passed && !sheet && (
             <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
           )}
-          {editing !== p.starter && (
+          {code !== p.starter && (
             <button
               className="btn plain"
-              onClick={() => confirm('Reset this editor to the starter code?') && (step === 'blank' ? setBlank : setCode)(p.starter)}
+              onClick={() => confirm('Reset your code to the starter code?') && setCode(p.starter)}
             >
               Reset
             </button>
@@ -211,7 +208,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           <button className="btn filled" onClick={() => show('parsons')}>
             Rebuild it
           </button>
-          <button className="btn plain" onClick={fromBlank}>Code it from blank</button>
+          <button className="btn plain" onClick={tryAgain}>Try again</button>
         </div>
       </>
     ) : (
@@ -225,7 +222,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           }}
         />
         <div className="actions">
-          <button className="btn filled" onClick={fromBlank}>Now code it from blank</button>
+          <button className="btn filled" onClick={tryAgain}>Try again</button>
         </div>
       </>
     )
@@ -257,9 +254,8 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             key={r.name}
             role="tab"
             aria-selected={step === r.step}
-            disabled={r.step === 'lesson' && !hasLesson(p.pattern)}
             className={step === r.step ? 'now' : visited.includes(r.step) ? 'done' : ''}
-            onClick={() => (r.step === 'lesson' ? setStep('lesson') : show(r.step))}
+            onClick={() => show(r.step)}
           >
             <i />
             <span>{r.name}</span>
