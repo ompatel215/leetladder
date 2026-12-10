@@ -40,7 +40,7 @@ export function gradeAttempt(a: Attempt, d: Difficulty): Grade {
 // One-line reason for the suggestion, shown next to it.
 export function gradeReason(a: Attempt, d: Difficulty) {
   if (a.viewedSolution) return 'You opened the solution'
-  if (a.usedParsons) return 'You used the rebuild puzzle'
+  if (a.usedParsons) return 'You used the Rebuild/Simulate step'
   if (a.hints) return `You used ${a.hints} hint${a.hints > 1 ? 's' : ''}`
   return a.minutes > TARGET_MIN[d] ? `No help, over the ${TARGET_MIN[d]} min target` : `No help, under the ${TARGET_MIN[d]} min target`
 }

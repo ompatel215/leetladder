@@ -529,3 +529,25 @@ details.group:not([open]) > summary { opacity: 0.6; }
 .sheet.feedback textarea { font: inherit; font-size: 16px; color: var(--label); background: var(--fill); border: none; border-radius: 12px; padding: 12px; resize: vertical; }
 .sheet.feedback textarea:focus { outline: 2px solid var(--accent); }
 button.inline-link { color: var(--accent); }
+
+/* Simulate: act out the algorithm (ADR-0019) */
+.sim { display: flex; flex-direction: column; gap: 12px; }
+.sim-phase { font-weight: 700; font-size: 16px; color: var(--accent); }
+.sim-board { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.sim-row { display: flex; flex-direction: column; gap: 6px; }
+.sim-row > small { color: var(--secondary); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.sim-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 36px; }
+.sim-chip { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 10px; font-family: var(--mono); font-weight: 600; font-size: 15px; background: var(--fill); color: var(--label); border: 2px solid transparent; box-shadow: 0 2px 0 var(--edge); transition: transform 0.08s, opacity 0.2s, border-color 0.2s; }
+.sim-chip:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.sim-chip.used { opacity: 0.35; box-shadow: none; }
+.sim-chip.hot { border-color: var(--accent); background: var(--accent-tint); }
+.sim-chip.done { background: var(--green-tint); color: var(--green-ink); box-shadow: none; display: inline-grid; place-items: center; }
+.sim-chip:disabled:not(.used):not(.hot) { cursor: default; }
+.sim-buckets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.sim-bucket { flex: 1 0 64px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 84px; padding: 8px; border-radius: 12px; border: 2px dashed var(--edge); }
+.sim-bucket > small { text-align: center; color: var(--secondary); font-weight: 700; font-size: 13px; }
+.sim-bucket.active { border-color: var(--accent); border-style: solid; }
+.sim-bucket .sim-chips { justify-content: center; min-height: 0; }
+.sim-say { font-size: 15.5px; line-height: 1.5; min-height: 2.6em; }
+.sim-say.nudge { color: var(--orange); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .sim-chip:not(:disabled):not(.used):hover { transform: translateY(-2px); } }
