@@ -76,6 +76,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   const [running, setRunning] = useState(false)
   const [passed, setPassed] = useState<(PassSummary & { secs: number }) | null>(null)
   const [sheet, setSheet] = useState(false)
+  const [graded, setGraded] = useState<Grade | null>(null) // the learner's pick; changeable after closing the sheet
   const [start] = useState(() => Date.now())
   const [pane, setPane] = useState<'problem' | 'work'>('problem') // phones show one pane at a time
   useEffect(warmUp, [])
@@ -150,7 +151,9 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             </button>
           )}
           {passed && !sheet && (
-            <button className="btn tinted" onClick={() => setSheet(true)}>Results</button>
+            <button className="btn tinted" onClick={() => setSheet(true)}>
+              {passed.review && graded !== null ? `Graded: ${GRADES[graded].name} · Change` : 'Results'}
+            </button>
           )}
           {code !== p.starter && (
             <button
@@ -161,6 +164,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             </button>
           )}
         </div>
+        {passed && <ComplexityCard answer={p.complexity.time} onXp={onXp} />}
         {run && <Results p={p} run={run} />}
       </>
     ) : step === 'walkthrough' ? (
@@ -306,7 +310,18 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
         </>
       )}
 
-      {sheet && passed && <FinishSheet p={p} s={passed} onXp={onXp} onClose={() => setSheet(false)} onBack={onBack} />}
+      {sheet && passed && (
+        <FinishSheet
+          s={passed}
+          graded={passed.review ? graded : passed.suggested}
+          onGrade={g => {
+            passed.grade(g)
+            setGraded(g)
+          }}
+          onClose={() => setSheet(false)}
+          onBack={onBack}
+        />
+      )}
     </div>
   )
 }
@@ -450,32 +465,32 @@ function Results({ p, run }: { p: Problem; run: RunResult }) {
   )
 }
 
+// After a pass: XP, time, and the learner's grade. Closing without picking keeps the suggestion; the grade can
+// be changed later from the "Graded" button next to Run tests.
 function FinishSheet({
-  p,
   s,
-  onXp,
+  graded,
+  onGrade,
   onClose,
   onBack,
 }: {
-  p: Problem
   s: PassSummary & { secs: number }
-  onXp: (n: number) => void
+  graded: Grade | null
+  onGrade: (g: Grade) => void
   onClose: () => void
   onBack: () => void
 }) {
-  const [graded, setGraded] = useState<Grade | null>(s.review ? null : s.suggested)
-  const [pick, setPick] = useState<string | null>(null)
-  const choices = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)']
+  const [changing, setChanging] = useState(false)
   const time = `${Math.floor(s.secs / 60)}:${String(s.secs % 60).padStart(2, '0')}`
-  const grade = (g: Grade) => {
-    s.grade(g)
-    setGraded(g)
+  const pickGrade = (g: Grade) => {
+    onGrade(g)
+    setChanging(false)
   }
-  // Leaving without picking keeps the suggestion, so a solve is never left unscheduled.
   const leave = (then: () => void) => () => {
-    if (graded === null) grade(s.suggested)
+    if (graded === null) onGrade(s.suggested)
     then()
   }
+  const picking = s.review && (graded === null || changing)
   return (
     <div className="backdrop" onClick={leave(onClose)}>
       <div className="sheet" role="dialog" aria-label="Problem solved" onClick={e => e.stopPropagation()}>
@@ -493,7 +508,7 @@ function FinishSheet({
         </div>
         {!s.review ? (
           <p className="muted">Practice rep. Your review schedule is unchanged.</p>
-        ) : graded === null ? (
+        ) : picking ? (
           <>
             <h3 className="grade-title">How did it go?</h3>
             <p className="muted grade-hint">
@@ -501,7 +516,11 @@ function FinishSheet({
             </p>
             <div className="grades">
               {GRADES.map((g, i) => (
-                <button key={g.name} className={`grade g${i} ${i === s.suggested ? 'suggested' : ''}`} onClick={() => grade(i as Grade)}>
+                <button
+                  key={g.name}
+                  className={`grade g${i} ${i === s.suggested ? 'suggested' : ''} ${i === graded ? 'picked' : ''}`}
+                  onClick={() => pickGrade(i as Grade)}
+                >
                   <b>{g.name}</b>
                   <small>{g.rule}</small>
                   <span className="when">{when(s.preview(i as Grade))}</span>
@@ -510,34 +529,54 @@ function FinishSheet({
             </div>
           </>
         ) : (
-          <>
+          graded !== null && (
             <p className="muted">
-              {GRADES[graded].name}. See you {s.preview(graded) === 1 ? 'tomorrow' : `in ${s.preview(graded)} days`}.
+              {GRADES[graded].name}. See you {s.preview(graded) === 1 ? 'tomorrow' : `in ${s.preview(graded)} days`}.{' '}
+              <button className="inline-link" onClick={() => setChanging(true)}>
+                Change
+              </button>
             </p>
-            <p className="bonus">Bonus +5 XP: time complexity of the optimal solution?</p>
-            <div className="choices">
-              {choices.map(c => (
-                <button
-                  key={c}
-                  disabled={pick !== null}
-                  className={`choice ${pick === null ? '' : c === p.complexity.time ? 'right' : c === pick ? 'wrong' : ''}`}
-                  onClick={() => {
-                    setPick(c)
-                    if (c === p.complexity.time) {
-                      sfx.right()
-                      onXp(5)
-                    } else sfx.wrong()
-                  }}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+          )
+        )}
+        {!picking && (
+          <>
             <button className="cta" onClick={onBack}>Continue</button>
             <button className="btn plain wide" onClick={onClose}>Look at my code</button>
           </>
         )}
       </div>
+    </div>
+  )
+}
+
+// Bonus question under the editor after a pass, so the learner can read their loops while answering.
+const BIG_O = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)']
+function ComplexityCard({ answer, onXp }: { answer: string; onXp: (n: number) => void }) {
+  const [pick, setPick] = useState<string | null>(null)
+  // Answers outside the five common ones (O(n·k), O(m·n)...) replace the last choice, so one is always right.
+  const choices = BIG_O.includes(answer) ? BIG_O : [...BIG_O.slice(0, 4), answer]
+  return (
+    <div className="card bonus-card">
+      <p className="bonus">Bonus +5 XP: what's the time complexity of the optimal solution?</p>
+      <div className="choices">
+        {choices.map(c => (
+          <button
+            key={c}
+            disabled={pick !== null}
+            className={`choice ${pick === null ? '' : c === answer ? 'right' : c === pick ? 'wrong' : ''}`}
+            onClick={() => {
+              setPick(c)
+              if (c === answer) {
+                sfx.right()
+                onXp(5)
+              } else sfx.wrong()
+            }}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      {pick !== null && <p className="muted">{pick === answer ? 'Right.' : `It's ${answer}.`} The Solution tab explains why, line by line.</p>}
     </div>
   )
 }

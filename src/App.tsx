@@ -156,18 +156,23 @@ export default function App() {
       const plan = { day, newCount: t.newCount + (prev ? 0 : 1), solved: [...t.solved, p.id] }
       return logItem({ ...st, today: plan, resume: null })
     })
+    let paid = false
     return {
       suggested,
       reason,
       xp,
       review: true,
       preview: g => schedule(prev, g, day, s.maxGap).interval,
+      // Can be called again to change the grade: it reschedules from the card as it was before this solve,
+      // and the XP is only paid the first time.
       grade: g => {
+        const pay = !paid
+        paid = true
         setS(st => {
           let cards = { ...st.cards, [p.id]: schedule(prev, g, day, st.maxGap) }
           if (g === 0 && prev) cards = pullSibling(cards, problems, p, day)
           // XP lands with the grade, so a level-up popup can't cover the grade buttons.
-          return { ...st, cards, xp: st.xp + xp }
+          return { ...st, cards, xp: st.xp + (pay ? xp : 0) }
         })
         track('problem_solved', { id: p.id, pattern: p.pattern, difficulty: p.difficulty, grade: g, hints: a.hints, review: !!prev })
       },
