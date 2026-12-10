@@ -10,6 +10,8 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { hasLesson, patternById, type Problem } from './data'
 import { FeedbackButton } from './Account'
 import Description from './Description'
+import { sims } from './sim'
+import Simulate from './sim/Simulate'
 import Lesson from './Lesson'
 import { allPassed, runTests, warmUp, type RunResult } from './runner'
 import { sfx } from './sound'
@@ -91,6 +93,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
   }, [code, changed, passed])
 
   const pattern = patternById(p.pattern)
+  const sim = sims[p.id] // an interactive simulation replaces the code puzzle where one exists
 
   async function runIt() {
     setRunning(true)
@@ -213,6 +216,16 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
       </>
     ) : (
       <>
+        {sim ? (
+          <Simulate
+            sim={sim}
+            onDone={() => {
+              onXp(10)
+              onItem()
+            }}
+          />
+        ) : (
+          <>
         <p className="hint-text">Tap the lines in order. Some lines can go in more than one place; any order that works counts. Tap a placed line to send it back.</p>
         <Parsons
           solution={p.solution}
@@ -222,6 +235,8 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             onItem()
           }}
         />
+          </>
+        )}
         <div className="actions">
           <button className="btn filled" onClick={tryAgain}>Try again</button>
         </div>
@@ -259,7 +274,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
             onClick={() => show(r.step)}
           >
             <i />
-            <span>{r.name}</span>
+            <span>{r.step === 'parsons' && sim ? 'Simulate' : r.name}</span>
           </button>
         ))}
       </div>
@@ -279,7 +294,7 @@ export default function Ladder({ problem: p, onLessonDone, onXp, onItem, onPass,
           <div className="segmented pane-switch" role="tablist">
             <button className={pane === 'problem' ? 'on' : ''} onClick={() => setPane('problem')}>Problem</button>
             <button className={pane === 'work' ? 'on' : ''} onClick={() => setPane('work')}>
-              {step === 'walkthrough' ? 'Solution' : step === 'parsons' ? 'Rebuild' : 'Code'}
+              {step === 'walkthrough' ? 'Solution' : step === 'parsons' ? (sim ? 'Simulate' : 'Rebuild') : 'Code'}
             </button>
           </div>
           <div className={`workspace show-${pane}`}>
