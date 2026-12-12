@@ -559,3 +559,19 @@ button.inline-link { color: var(--accent); }
 .grade.picked { border-color: var(--label); }
 .bonus-card { display: flex; flex-direction: column; gap: 10px; }
 .bonus-card .bonus { margin: 0; }
+
+/* Example pictures (ExampleVisual) */
+.viz-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; overflow-x: auto; }
+.viz { height: 150px; width: auto; max-width: 100%; display: block; }
+.viz-bar { fill: var(--secondary); opacity: 0.55; }
+.viz-bar.hi { fill: var(--accent); opacity: 1; }
+.viz-water { fill: #0a84ff; opacity: 0.35; }
+.viz-label { font-size: 9px; text-anchor: middle; fill: var(--secondary); font-family: var(--mono); }
+.viz-cells { display: flex; gap: 4px; flex-wrap: nowrap; }
+.viz-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; max-width: 34px; }
+.viz-cell span { display: grid; place-items: center; width: 100%; height: 28px; padding: 0 2px; border-radius: 7px; background: var(--fill); font-family: var(--mono); font-size: 13px; font-weight: 600; border: 2px solid transparent; }
+.viz-cell small { font-size: 10px; color: var(--secondary); font-family: var(--mono); }
+.viz-cell.hi span { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+.viz-cell.good span { background: var(--green-tint); color: var(--green-ink); }
+.viz-cell.bad span { background: var(--red-tint); border-color: var(--red); color: var(--red); }
+.viz-caption { font-size: 13.5px; line-height: 1.45; color: var(--secondary); margin: 0; }
