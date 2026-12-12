@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Problem } from './data'
+import ExampleVisual from './ExampleVisual'
 import { Icon } from './ui'
 
 // Inline markup used in descriptions: `code` and **bold**.
@@ -74,6 +75,7 @@ export default function Description({ p, hints }: { p: Problem; hints: number })
               </>
             )}
           </pre>
+          {!e.ops && <ExampleVisual id={p.id} args={e.args} expected={e.expected} />}
         </div>
       ))}
 
