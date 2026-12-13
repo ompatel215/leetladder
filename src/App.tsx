@@ -15,7 +15,9 @@ import {
   REIGNITE_ITEMS,
   addDays,
   bestStreak,
+  backlog,
   dailyQueue,
+  daysLate,
   gradeAttempt,
   gradeReason,
   level,
@@ -313,7 +315,20 @@ function Today({ s, day, open, lesson, nudge }: { s: State; day: string; open: (
     ordered.find(p => !s.cards[p.id]) ??
     [...problems].filter(p => s.cards[p.id]).sort((a, b) => s.cards[a.id].due.localeCompare(s.cards[b.id].due))[0]
   const hero = resume ?? queue[0] ?? practice
-  const heroLabel = resume ? 'Continue where you left off' : queue[0] ? (s.cards[hero.id] ? 'Up next · Review' : 'Up next · New problem') : 'Practice more'
+  // "· 3 days late" on reviews past their due date.
+  const late = (id: string) => {
+    const n = s.cards[id] ? daysLate(s.cards[id], day) : 0
+    return n ? ` · ${n} day${n > 1 ? 's' : ''} late` : ''
+  }
+  const heroLabel = resume
+    ? 'Continue where you left off'
+    : queue[0]
+      ? s.cards[hero.id]
+        ? `Up next · Review${late(hero.id)}`
+        : 'Up next · New problem'
+      : 'Practice more'
+  // More reviews due than fit in a day: new problems wait (srs.ts dailyQueue).
+  const behind = backlog(problems, s.cards, day, 4)
   const rest = queue.filter(p => p !== hero)
   // Starting a pattern you haven't studied: offer its lesson as a separate, optional item (never forced).
   const newPattern = hero && !s.cards[hero.id] && hasLesson(hero.pattern) && !s.seenPatterns.includes(hero.pattern) ? patternById(hero.pattern) : null
@@ -346,6 +361,16 @@ function Today({ s, day, open, lesson, nudge }: { s: State; day: string; open: (
           <button className="cta" onClick={() => open(hero.id)}>
             {resume ? 'Continue' : queue[0] ? 'Start' : 'Practice'}
           </button>
+        </div>
+      )}
+
+      {behind > 0 && s.newPerDay - t.newCount > 0 && (
+        <div className="card catchup">
+          <b>Catching up</b>
+          <p className="muted">
+            {behind} more review{behind > 1 ? 's are' : ' is'} waiting after today's. New problems pause until you're caught up, so what you've
+            already learned doesn't slip.
+          </p>
         </div>
       )}
 
@@ -397,7 +422,7 @@ function Today({ s, day, open, lesson, nudge }: { s: State; day: string; open: (
                   <span className="grow">
                     <b>{p.title}</b>
                     <small>
-                      {patternById(p.pattern).name} · {isNew ? 'New' : 'Review'}
+                      {patternById(p.pattern).name} · {isNew ? 'New' : `Review${late(p.id)}`}
                     </small>
                   </span>
                   <Icon name="chevronRight" size={18} />
@@ -547,9 +572,11 @@ function Learn({
                   ? ['New', '']
                   : c.mastered
                     ? ['Mastered', 'green']
-                    : c.due <= day
-                      ? ['Due', 'orange']
-                      : [`In ${daysUntil(day, c.due)}d`, '']
+                    : c.due < day
+                      ? [`${daysLate(c, day)}d late`, daysLate(c, day) >= 7 ? 'red' : 'orange']
+                      : c.due === day
+                        ? ['Due', 'orange']
+                        : [`In ${daysUntil(day, c.due)}d`, '']
                 return (
                   <li key={p.id}>
                     <button className="row link" onClick={() => open(p.id)}>

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { CATALOG, inList, slugify } from './catalog'
 import { problems, type ProblemMeta } from './data'
 import { medal } from './rewards'
-import { addDays, bestStreak, dailyQueue, gradeAttempt, pullSibling, reigniteOffer, schedule, seedCard, streakCount, type Card, type Grade } from './srs'
+import { addDays, backlog, bestStreak, dailyQueue, daysLate, gradeAttempt, pullSibling, reigniteOffer, schedule, seedCard, streakCount, type Card, type Grade } from './srs'
 
 const D = '2026-01-01'
 const run = (grades: Grade[]) => {
@@ -83,7 +83,31 @@ test('daily queue: due reviews oldest first, plus the remaining new problems', (
   const cards = { a: card('2025-12-30'), b: card('2025-12-31'), c: card('2026-05-01') }
   expect(dailyQueue(probs, cards, D, 1).map(p => p.id)).toEqual(['a', 'b', 'd'])
   expect(dailyQueue(probs, cards, D, 0).map(p => p.id)).toEqual(['a', 'b'])
-  expect(dailyQueue(probs, cards, D, 1, 1).map(p => p.id)).toEqual(['a', 'd'])
+  // catch-up: 2 reviews due but room for 1, so new problems wait until the backlog is cleared
+  expect(dailyQueue(probs, cards, D, 1, 1).map(p => p.id)).toEqual(['a'])
+  expect(backlog(probs, cards, D, 1)).toBe(1)
+  // setup check-ins (prior) don't count toward the backlog
+  const prior = { a: { ...card('2025-12-30'), prior: true }, b: card('2025-12-31') }
+  expect(dailyQueue(probs, prior, D, 1, 1).map(p => p.id)).toEqual(['a', 'c'])
+})
+
+test('late reviews: days late, and credit for remembering past the due date', () => {
+  const c = { due: D, interval: 5, ease: 2.5, reps: 3, streak: 1, mastered: false }
+  expect(daysLate(c, D)).toBe(0)
+  expect(daysLate(c, addDays(D, 6))).toBe(6)
+  const on = (g: Grade) => schedule(c, g, D).interval
+  const late = (g: Grade) => schedule(c, g, addDays(D, 6)).interval
+  expect(late(3)).toBeGreaterThan(on(3)) // Easy: all 6 extra days count
+  expect(late(2)).toBeGreaterThan(on(2)) // Good: half of them
+  expect(late(1)).toBe(on(1)) // Hard: none
+  expect(schedule(c, 0, addDays(D, 6)).interval).toBe(1) // Again: tomorrow, late or not
+  expect(late(3)).toBeLessThanOrEqual(30) // never past the max gap
+})
+
+test('mastery counts the real gap, including lateness', () => {
+  const c = { due: D, interval: 15, ease: 2.5, reps: 4, streak: 2, mastered: false }
+  expect(schedule(c, 2, D).mastered).toBe(false) // a 15-day gap isn't enough
+  expect(schedule(c, 2, addDays(D, 7)).mastered).toBe(true) // remembered after 22 days
 })
 
 test('streak: consecutive active days, today optional until done', () => {

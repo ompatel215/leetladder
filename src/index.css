@@ -575,3 +575,5 @@ button.inline-link { color: var(--accent); }
 .viz-cell.good span { background: var(--green-tint); color: var(--green-ink); }
 .viz-cell.bad span { background: var(--red-tint); border-color: var(--red); color: var(--red); }
 .viz-caption { font-size: 13.5px; line-height: 1.45; color: var(--secondary); margin: 0; }
+.pill.red { background: var(--red-tint); color: var(--red); }
+.catchup { display: flex; flex-direction: column; gap: 4px; border-left: 4px solid var(--orange); }
