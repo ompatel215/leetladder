@@ -45,15 +45,21 @@ export function gradeReason(a: Attempt, d: Difficulty) {
   return a.minutes > TARGET_MIN[d] ? `No help, over the ${TARGET_MIN[d]} min target` : `No help, under the ${TARGET_MIN[d]} min target`
 }
 
+// Days a review is past its due date (0 if not due yet).
+export const daysLate = (c: Card, day: string) => Math.max(0, Math.round((Date.parse(day + 'T00:00') - Date.parse(c.due + 'T00:00')) / 864e5))
+
 // Gaps grow exponentially: each pass multiplies the last gap by ease (2.5 to start, up with Easy, down with
-// Hard) times 0.8 / 1.0 / 1.3 for Hard / Good / Easy, capped at maxGap.
+// Hard) times 0.8 / 1.0 / 1.3 for Hard / Good / Easy, capped at maxGap. A late review that still went well earns
+// credit for the extra days it was remembered (as Anki does): all of them for Easy, half for Good, none for Hard.
 export function schedule(c: Card | undefined, g: Grade, day: string, maxGap: number = MAX_GAPS[0]): Card {
   c ??= { due: day, interval: 0, ease: 2.5, reps: 0, streak: 0, mastered: false }
   const ease = Math.max(MIN_EASE, +(c.ease + EASE_DELTA[g]).toFixed(2))
   if (g === 0) return { due: addDays(day, 1), interval: 1, ease, reps: 0, streak: 0, mastered: false }
   const streak = g >= 2 ? c.streak + 1 : 0
-  const mastered = c.mastered || (streak >= MASTERY_STREAK && c.interval >= MASTERY_GAP)
-  const grown = c.reps < STEPS.length ? STEPS[c.reps][g] : Math.max(c.interval + 1, Math.round(c.interval * ease * MOD[g]))
+  const late = daysLate(c, day)
+  const mastered = c.mastered || (streak >= MASTERY_STREAK && c.interval + late >= MASTERY_GAP) // the real gap counts
+  const base = c.interval + (g === 3 ? late : g === 2 ? Math.floor(late / 2) : 0)
+  const grown = c.reps < STEPS.length ? STEPS[c.reps][g] : Math.max(c.interval + 1, Math.round(base * ease * MOD[g]))
   const interval = mastered ? maxGap : Math.min(grown, maxGap)
   return { due: addDays(day, interval), interval, ease, reps: c.reps + 1, streak, mastered }
 }
@@ -117,6 +123,11 @@ export function bestStreak(a: Activity, repaired: string[]) {
 }
 
 // Due reviews (oldest first, capped) plus today's remaining new problems, taken in `newOrder` (the chosen list).
+// Reviews (excluding setup check-ins) due today or earlier, beyond what fits in one day; 0 means no backlog.
+export const backlog = (problems: ProblemMeta[], cards: Record<string, Card>, day: string, maxReviews = 4) =>
+  Math.max(0, problems.filter(p => cards[p.id] && !cards[p.id].prior && cards[p.id].due <= day).length - maxReviews)
+const catchingUp = (problems: ProblemMeta[], cards: Record<string, Card>, day: string, maxReviews: number) => backlog(problems, cards, day, maxReviews) > 0
+
 export function dailyQueue(
   problems: ProblemMeta[],
   cards: Record<string, Card>,
@@ -125,10 +136,10 @@ export function dailyQueue(
   maxReviews = 4,
   newOrder = problems,
 ) {
-  const due = problems
-    .filter(p => cards[p.id] && cards[p.id].due <= day)
-    .sort((a, b) => cards[a.id].due.localeCompare(cards[b.id].due))
-    .slice(0, maxReviews)
-  const fresh = newOrder.filter(p => !cards[p.id]).slice(0, Math.max(0, newLeft))
+  const dueAll = problems.filter(p => cards[p.id] && cards[p.id].due <= day).sort((a, b) => cards[a.id].due.localeCompare(cards[b.id].due))
+  const due = dueAll.slice(0, maxReviews)
+  // Catch-up: with more reviews due than fit in a day, new problems wait. Setup check-ins (prior) don't count,
+  // so a long "already solved" checklist doesn't hold a new learner back.
+  const fresh = catchingUp(problems, cards, day, maxReviews) ? [] : newOrder.filter(p => !cards[p.id]).slice(0, Math.max(0, newLeft))
   return [...due, ...fresh]
 }

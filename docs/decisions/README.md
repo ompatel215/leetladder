@@ -27,3 +27,4 @@ LeetLadder was built with an AI pair programmer (Claude Code). The owner set the
 | [0017](0017-approaches-and-attribution.md) | Several verified approaches per problem, in original code with credit; the learner's passing code is saved |
 | [0018](0018-three-tabs-per-problem.md) | Three tabs per problem (Code, Solution, Rebuild) with one editor; Try again returns to your code |
 | [0019](0019-simulate-the-algorithm.md) | Simulate the algorithm on real data (watch, then do it yourself) instead of ordering code lines |
+| [0020](0020-late-reviews-and-catch-up.md) | Late reviews show how late they are and earn credit; a backlog pauses new problems |
