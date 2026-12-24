@@ -2,7 +2,7 @@
   "id": "generate-parentheses",
   "title": "Generate Parentheses",
   "difficulty": "Medium",
-  "pattern": "stack",
+  "pattern": "backtracking",
   "leetcodeUrl": "https://leetcode.com/problems/generate-parentheses/",
   "videoUrl": "https://www.youtube.com/results?search_query=neetcode+generate+parentheses",
   "description": {
